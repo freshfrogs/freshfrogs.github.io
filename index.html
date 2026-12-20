@@ -1018,7 +1018,61 @@ footer {
   }
 }
 
-[hidden]{display:none!important}#previewImg{width:256px;height:256px;object-fit:contain;image-rendering:pixelated}.morph-layer{position:absolute;width:256px;height:256px;image-rendering:pixelated}#frogContainer4{height:256px;position:relative}.frog_token .frogImg3{position:static}button:focus-visible,[role=button]:focus-visible,a:focus-visible{outline:2px solid #21445d;outline-offset:2px}dialog{background:antiquewhite;border:1px solid #333;border-radius:5px;color:#333;max-width:360px;padding:20px}dialog::backdrop{background:#0009}#feed-status{margin-top:7px;color:#333;font-size:small}#feed-controls button{min-width:72px}#thePad .frog_token{max-width:calc(100vw - 78px)}.frog_token a{color:inherit}#console-pre{overflow-wrap:anywhere}</style></head>
+[hidden]{display:none!important}#previewImg{width:256px;height:256px;object-fit:contain;image-rendering:pixelated}.morph-layer{position:absolute;width:256px;height:256px;image-rendering:pixelated}#frogContainer4{height:256px;position:relative}.frog_token .frogImg3{position:static}button:focus-visible,[role=button]:focus-visible,a:focus-visible{outline:2px solid #21445d;outline-offset:2px}dialog{background:antiquewhite;border:1px solid #333;border-radius:5px;color:#333;max-width:360px;padding:20px}dialog::backdrop{background:#0009}#feed-status{margin-top:7px;color:#333;font-size:small}#feed-controls button{min-width:72px}#thePad .frog_token{max-width:calc(100vw - 78px)}.frog_token a{color:inherit}#console-pre{overflow-wrap:anywhere}</style><style>
+/* Responsive continuation of the 2022 layout. The desktop preview, cards, colors and artwork stay the same. */
+#pre { box-sizing:border-box; width:calc(80% + 34px); max-width:calc(100% - 20px); }
+#pre .wallet-main, #pre #mint { max-width:100%; width:270px; box-sizing:border-box; min-height:40px; padding:8px; line-height:1.25; margin:8px auto; box-shadow:3px 3px rgb(122 122 122 / 20%); }
+#pre #mint { display:block; }
+#pre #console-pre:empty, #pre #feed-status:empty, #pre #feed-controls:empty { display:none; }
+#pre #console-pre:not(:empty), #pre #feed-status:not(:empty) { margin-top:8px; }
+#pre #wallet-counts { display:block; }
+#pre #wallet-owned { display:block; margin:5px auto 0; }
+#pre #disconnect-wallet { width:auto; height:auto; min-height:24px; margin:5px auto 0; display:inline; padding:4px 8px; text-decoration:underline; text-underline-offset:2px; }
+#pre #vault-summary { border:1px solid black; background:white; color:#333; border-radius:5px; padding:7px 8px; box-shadow:3px 3px rgb(122 122 122 / 20%); width:270px; box-sizing:border-box; max-width:100%; margin:0 auto 4px; line-height:1.3; }
+#pre #vault-summary strong { display:block; }
+#pre .account-divider { background:black; margin:12px auto 5px; }
+#pre #mint-info { overflow-wrap:anywhere; line-height:1.45; }
+#pre #mint-info a { height:auto; display:inline; padding:0; text-decoration:underline; }
+#pre #wallet-detail .home-account { margin:6px auto; line-height:1.4; }
+#thisheader .quantity-label { display:block; line-height:1; font-size:inherit; }
+#thisheader .quantity-controls { display:flex; justify-content:center; align-items:center; gap:3px; padding:0; line-height:1; height:21px; }
+#thisheader .quantity-controls button { color:#333; font:inherit; font-weight:700; background:transparent; border:0; padding:1px 5px; min-width:20px; border-radius:3px; cursor:pointer; }
+#thisheader .quantity-controls button:disabled { opacity:.35; cursor:default; }
+#thisheader .quantity-controls button:hover:not(:disabled) { background:#7cc1ff; }
+#thisheader a[role=button] { cursor:pointer; }
+#thePad:empty { display:none; }
+@media screen and (max-width:960px) {
+  body.bodyb { padding:12px; margin:0 auto; }
+  #original-layout .wrapper { width:100%; max-width:500px; margin:0 auto; }
+  #content { background:transparent; border:0; width:100%; margin:0; }
+  #content > .downloads.pre { width:100%; margin:0; padding:0; }
+  #content > .downloads.pre > br { display:none; }
+  #netStatus { box-sizing:border-box; border-radius:7px; background:#7cc1ff; padding:12px 0 16px; margin:0 auto 12px; }
+  #netStatus > br { display:none; }
+  #netStatus > h1 { margin-top:14px; margin-bottom:12px; }
+  #netStatus > p { margin-bottom:12px; }
+  #netStatus > a { height:auto; min-height:25px; box-sizing:border-box; padding:6px 0 8px; }
+  #netStatus .recent_mints { width:92%; max-width:410px; margin:0 auto; display:flex; gap:8px; justify-content:center; }
+  #netStatus .recentMint { box-sizing:border-box; display:block; width:calc((100% - 16px)/3); max-width:128px; height:auto; aspect-ratio:1; margin:0; }
+  #netStatus #pre { width:90%; margin:10px auto 0; padding:12px; }
+  #thisheader { position:static; float:none; box-sizing:border-box; width:298px; max-width:100%; padding:0 13px !important; margin:0 auto 12px !important; scroll-margin-top:12px; }
+  #thisheader .downloads.pre { width:100%; padding:0; margin:0; }
+  #thisheader ul.downloads2 { box-sizing:border-box; width:100%; max-width:270px; position:static; display:flex; margin:12px auto 0; }
+  #thisheader .downloads2 li, #thisheader .downloads2 li + li + li { box-sizing:border-box; width:auto; flex:1; min-width:0; float:none; }
+  #thisheader .downloads2 a { overflow:hidden; white-space:nowrap; }
+  #thisheader .mintingTray, #thisheader .bigContainer { max-width:100%; }
+  #thePad { box-sizing:border-box; width:100%; padding:4px; border-radius:7px; }
+  #thePad .frog_token { box-sizing:border-box; width:266px; max-width:calc(100% - 20px); margin:12px auto; }
+  #thePad .frog_token .trait_list { overflow-wrap:anywhere; }
+  #thePad .frog_token .trait_list > div:last-child:not([hidden]) { display:flex; width:100% !important; gap:6px; }
+  #thePad .frog_token .trait_list button { flex:1; min-width:0; margin:0; padding:5px 2px; white-space:nowrap; }
+  #confirm-dialog { box-sizing:border-box; max-width:calc(100vw - 24px); }
+}
+@media screen and (max-width:340px) {
+  body.bodyb { padding:8px; }
+  #netStatus #pre { width:94%; padding:8px; }
+}
+</style></head>
 <body class="bodyb">
 <template id="pond-layout"><div class="wrapper">
       <header id="thisheader">
@@ -1050,15 +1104,15 @@ footer {
             opensea.io/collection/fresh-frogs<a class="pointer" href="https://opensea.io/collection/fresh-frogs" target="_blank"><strong style="color: white;">Shop on OpenSea ⛵</strong></a>
             <br>
             <div id="pre" class="mintingTextWhite2"><div id="account-controls">
- <button id="connect-wallet" class="frog_button" style="list-style: none; min-height: 40px; padding: 8px; border-radius: 5px; border: 1px solid black; width: 270px; box-shadow: 3px 3px rgb(122 122 122 / 20%); margin: 16px; margin-left: auto; margin-right: auto; line-height: 1; text-align: center; vertical-align: middle;" type="button"><strong>Stake and Earn Rewards!</strong><br>Connect Ethereum Wallet</button>
+ <div id="vault-summary" hidden><strong>FreshFrogsNFT Staking Vault</strong><span id="vault-count">Fetching staked frogs…</span></div>
+ <button id="connect-wallet" class="frog_button wallet-main" type="button"><strong>Stake and Earn Rewards!</strong><br>Connect Ethereum Wallet</button>
  <div id="wallet-detail" hidden>
- <button id="claim-rewards" class="frog_button" style="list-style: none; min-height: 40px; padding: 8px; border-radius: 5px; border: 1px solid black; width: 270px; box-shadow: 3px 3px rgb(122 122 122 / 20%); margin: 16px; margin-left: auto; margin-right: auto; line-height: 1; text-align: center; vertical-align: middle;"><strong id="account-text"></strong><br><span id="wallet-counts"></span></button><br>
- <button type="button" id="disconnect-wallet" class="frog_button">Disconnect</button>
+ <button id="claim-rewards" class="frog_button wallet-main" type="button" title="Claim available $FLYZ rewards"><strong id="account-text"></strong><span id="wallet-counts"></span></button>
+ <span id="wallet-owned"></span><a href="#" id="disconnect-wallet" class="pointer">Disconnect</a>
  </div>
  </div>
- <div id="mint-controls" hidden><button id="qty-minus" class="frog_button" type="button" style="min-width:24px">−</button><b id="mint-qty">1 Frog</b><button id="qty-plus" class="frog_button" type="button" style="min-width:24px">+</button>
- <br><button class="frog_button" id="mint" style="list-style: none; min-height: 40px; padding: 8px; border-radius: 5px; border: 1px solid black; width: 270px; box-shadow: 3px 3px rgb(122 122 122 / 20%); margin: 16px; margin-left: auto; margin-right: auto; line-height: 1; text-align: center; vertical-align: middle;" type="button" disabled>Mint Fresh Frogs</button><div id="mint-info"></div></div>
- <br><hr style="background:black;">
+ <div id="mint-controls" hidden><div id="mint-info"></div><button class="frog_button" id="mint" type="button" disabled>Check Mint Availability</button></div>
+ <hr class="account-divider">
  <div class="console_pre" id="console-pre" role="status"></div>
  <div id="feed-title" hidden></div>
  <div id="feed-controls"></div>
@@ -1105,12 +1159,11 @@ footer {
             <div id="pre" class="mintingTextWhite2"><div id="account-controls">
  <div id="waiting-web3"><strong></strong><br>Waiting to Connect Web3...<a class="pointer" id="connect-wallet" href="#home"><b>Connect Wallet 🔌</b></a></div>
  <div id="wallet-detail" hidden>
- <button id="claim-rewards" class="frog_button" style="list-style: none; min-height: 40px; padding: 8px; border-radius: 5px; border: 1px solid black; width: 270px; box-shadow: 3px 3px rgb(122 122 122 / 20%); margin: 16px; margin-left: auto; margin-right: auto; line-height: 1; text-align: center; vertical-align: middle;"><strong id="account-text"></strong><br><span id="wallet-counts"></span></button><br>
- <button type="button" id="disconnect-wallet" class="frog_button">Disconnect</button>
+ <div class="home-account"><strong id="account-text"></strong><span id="wallet-counts" hidden></span><span id="wallet-owned" hidden></span></div><button type="button" id="claim-rewards" hidden>Claim Rewards</button>
+ <a href="#" id="disconnect-wallet" class="pointer">Disconnect</a>
  </div>
  </div>
- <div id="mint-controls" hidden><button id="qty-minus" class="frog_button" type="button" style="min-width:24px">−</button><b id="mint-qty">1 Frog</b><button id="qty-plus" class="frog_button" type="button" style="min-width:24px">+</button>
- <br><button class="frog_button" id="mint" style="list-style: none; min-height: 40px; padding: 8px; border-radius: 5px; border: 1px solid black; width: 270px; box-shadow: 3px 3px rgb(122 122 122 / 20%); margin: 16px; margin-left: auto; margin-right: auto; line-height: 1; text-align: center; vertical-align: middle;" type="button" disabled>Mint Fresh Frogs</button><div id="mint-info"></div></div>
+ <div id="mint-controls" hidden><div id="mint-info"></div><button class="frog_button" id="mint" type="button" disabled>Check Mint Availability</button></div>
  
  <div class="console_pre" id="console-pre" role="status"></div>
  <div id="feed-title" hidden></div>
@@ -1154,6 +1207,16 @@ const NFT='0xbe4bef8735107db540de269ff82c7de9ef68c51b',PAD='0xcb1ee125cff4051a10
 const SIG={owner:'6352211e',balance:'70a08231',staker:'94067045',staked:'63c28db1',rewards:'f854a27f',stake:'a694fc3a',withdraw:'2e1a7d4d',claim:'372500ab',approved:'e985e9c5',approve:'a22cb465',tokenApproved:'081812fc',approveToken:'095ea7b3'};
 const localIds=new Set(Object.keys(EMBEDDED_ART).map(Number));
 const $=id=>document.getElementById(id);
+const narrowLayout=matchMedia('(max-width:960px)');
+function placePreview(){
+ const head=$('thisheader'),wrap=$('original-layout').querySelector('.wrapper'),content=$('content');
+ if(narrowLayout.matches){$('netStatus').after(head);}
+ else{wrap.insertBefore(head,content);}
+}
+placePreview();
+narrowLayout.addEventListener('change',placePreview);
+function revealPreview(){if(narrowLayout.matches)$('thisheader').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+
 const element=(tag,className,value)=>{const node=document.createElement(tag);if(className)node.className=className;if(value!==undefined)node.textContent=value;return node};
 const valid=id=>Number.isInteger(id)&&id>=1&&id<=TOTAL;
 const addr=s=>typeof s==='string'&&/^0x[a-fA-F0-9]{40}$/.test(s);
@@ -1432,19 +1495,19 @@ rarity=COLLECTION_COUNTS;const initialized=Promise.resolve();LIVE_API=true;
 async function traits(id){if(metadata.has(id))return metadata.get(id);try{const r=await fetch('https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/json/'+id+'.json',{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();const j=await r.json();if(!Array.isArray(j.attributes))throw Error();metadata.set(id,j.attributes);return j.attributes}catch{return null}}
 function rate(t){const group=rarity[t.trait_type]||rarity[t.trait_type.toLowerCase()];let count=group?.[t.value]??group?.[t.value.toLowerCase()];if(count===undefined&&group&&typeof group==='object'){const key=Object.keys(group).find(k=>k.toLowerCase()===t.value.toLowerCase());if(key)count=group[key]}if(typeof count==='number'){const pct=count/TOTAL*100;return pct<1?'<1':Math.round(pct)}return null}
 async function lookup(id){const cached=liveCache.get(id);if(cached&&Date.now()-cached.time<60000)return cached.value;const data=await api('frog?id='+id);liveCache.set(id,{time:Date.now(),value:data});return data}
-async function selectFrog(id,{ignoreMorph=false}={}){if(!valid(id))return;if(morphBase&&!ignoreMorph&&id!==morphBase){await renderMorph(morphBase,id);return}
- selected=id;const version=++selectVersion,head=$('thisheader'),container=$('frogContainer4');head.style.backgroundImage='url("'+art(id)+'")';head.style.backgroundSize='2048px 2048px';head.style.backgroundPosition='left top';const im=image(id);im.id='previewImg';im.className='frogImgMint';im.loading='eager';container.replaceChildren(im);if(page==='home')return;$('button_left').replaceChildren(element('strong','','Frog #'+id),element('span','','Fresh Frogs'));$('button_middle').href=market(id);$('button_middle').replaceChildren(element('strong','','Opensea'),document.createTextNode('View On'));$('button_right').href=ORIGINAL+'/frog/'+id+'.png';$('button_right').replaceChildren(element('strong','','Image'),document.createTextNode('View'));
- const attrs=await traits(id);if(version!==selectVersion)return;const species=attrs?.find(a=>['Frog','SpecialFrog'].includes(a.trait_type));if(species)$('button_left').querySelector('span').textContent=species.value.slice(0,11);
- if(innerWidth<=700&&selectVersion>1)head.scrollIntoView({behavior:'smooth',block:'start'});
+async function selectFrog(id,{ignoreMorph=false,reveal=false}={}){if(!valid(id))return;if(morphBase&&!ignoreMorph&&id!==morphBase){await renderMorph(morphBase,id);if(reveal)revealPreview();return}
+ selected=id;const version=++selectVersion,head=$('thisheader'),container=$('frogContainer4');head.style.backgroundImage='url("'+art(id)+'")';head.style.backgroundSize='2048px 2048px';head.style.backgroundPosition='left top';const im=image(id);im.id='previewImg';im.className='frogImgMint';im.loading='eager';container.replaceChildren(im);if(page==='home'){if(reveal)revealPreview();return;}$('button_left').replaceChildren(element('strong','','Frog #'+id),element('span','','Fresh Frogs'));$('button_middle').href=market(id);$('button_middle').replaceChildren(element('strong','','Opensea'),document.createTextNode('View On'));$('button_right').href=ORIGINAL+'/frog/'+id+'.png';$('button_right').replaceChildren(element('strong','','Image'),document.createTextNode('View'));
+ if(reveal)revealPreview();const attrs=await traits(id);if(version!==selectVersion)return;const species=attrs?.find(a=>['Frog','SpecialFrog'].includes(a.trait_type));if(species)$('button_left').querySelector('span').textContent=species.value.slice(0,11);
+ 
 }
 async function renderMorph(base,sub){const a=await traits(base),b=await traits(sub);if(!a||!b){say('Could not load both frogs for morph preview.');return}const map=arr=>Object.fromEntries(arr.map(t=>[t.trait_type,t.value])),m=map(a),n=map(b);const combo={Frog:n.Frog,SpecialFrog:n.SpecialFrog,Trait:n.Trait,Accessory:m.Accessory||n.Accessory,Eyes:m.Eyes||n.Eyes,Hat:m.Hat||n.Hat,Mouth:m.Mouth||n.Mouth};const box=$('frogContainer4');box.replaceChildren();$('thisheader').style.backgroundImage='url("'+art(sub)+'")';$('thisheader').style.backgroundSize='2048px 2048px';
  for(const type of ['Frog','SpecialFrog','Trait','Accessory','Eyes','Hat','Mouth']){const value=combo[type];if(!value||!/^[A-Za-z0-9()_ -]+$/.test(value))continue;const im=element('img',type==='Trait'?'frogImg5':'frogImg4');im.alt='';im.src=EMBEDDED_LAYERS[type+'/'+value]||ORIGINAL+'/the-pad/'+type+'/'+encodeURIComponent(value)+'.png';im.onerror=()=>{im.onerror=null;im.src='https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/1bde0bcf958faf3b39367267b09defbf8ec92f94/the-pond/'+type+'/'+encodeURIComponent(value)+'.png'};box.append(im)}
  $('button_left').replaceChildren(element('strong','','Frog #'+base),element('span','','Base'));$('button_middle').replaceChildren(element('strong','','Frog #'+sub),element('span','','Second frog'));$('button_middle').href=market(sub);$('button_right').replaceChildren(element('strong','','Morph'),element('span','','Reset'));$('button_right').href='#';say('Morph preview only. No NFT or on-chain attributes have changed.');selected=base;
 }
-function startMorph(id){morphBase=id;selectFrog(id,{ignoreMorph:true}).then(()=>{$('button_middle').replaceChildren(element('strong','','Select'),element('span','','2nd Frog'));$('button_right').replaceChildren(element('strong','','Morph'),element('span','','Reset'));$('button_right').href='#';say('Select a second frog to preview the morph.')})}
-$('button_left').addEventListener('click',e=>{if(page==='home'){e.preventDefault();if(account)$('mint').click();else connect();return}const card=document.getElementById('card-'+selected);if(card){e.preventDefault();card.scrollIntoView({behavior:'smooth',block:'center'})}});
+function startMorph(id){morphBase=id;selectFrog(id,{ignoreMorph:true,reveal:true}).then(()=>{$('button_middle').replaceChildren(element('strong','','Select'),element('span','','2nd Frog'));$('button_right').replaceChildren(element('strong','','Morph'),element('span','','Reset'));$('button_right').href='#';say('Select a second frog to preview the morph.')})}
+$('button_left').addEventListener('click',e=>{if(page==='home'){e.preventDefault();if(mintCtx)return;if(account)$('mint').click();else connect();return}const card=document.getElementById('card-'+selected);if(card){e.preventDefault();card.scrollIntoView({behavior:'smooth',block:'center'})}});
 $('button_right').addEventListener('click',e=>{if(morphBase){e.preventDefault();const base=morphBase;morphBase=null;selectFrog(base,{ignoreMorph:true});say('Morph preview reset.')}});
-document.querySelectorAll('[data-frog]').forEach(b=>b.onclick=()=>selectFrog(Number(b.dataset.frog)));
+document.querySelectorAll('[data-frog]').forEach(b=>b.onclick=()=>selectFrog(Number(b.dataset.frog),{reveal:true}));
 async function refreshRecentMints(){
  try{const result=await rpc('alchemy_getAssetTransfers',[{fromAddress:ZERO,contractAddresses:[NFT],category:['erc721'],order:'desc',maxCount:'0x0a'}],8000);
  const ids=[...new Set((result.transfers||[]).map(t=>asNumber(t.erc721TokenId||t.tokenId)).filter(valid))];
@@ -1454,6 +1517,7 @@ async function refreshRecentMints(){
 
 function setNav(){
  $('mint-controls').hidden=page!=='home'||!account;
+ if($('vault-summary'))$('vault-summary').hidden=page!=='vault'||!!account;
  $('account-controls').hidden=false;
  $('feed-controls').replaceChildren();
  $('frog-search').hidden=page!=='collection';
@@ -1470,7 +1534,7 @@ async function go(next,push=true){
  }
  status('Fetching live data…');
  try{
-  if(page==='vault'){const r=await api('vault');if(version!==seq)return;items=r.ids.map(id=>({id,vault:true}));nextKey=r.pageKey;status(items.length?'':'No staked frogs returned.');if(items.length)selectFrog(items[0].id,{ignoreMorph:true})}
+  if(page==='vault'){const count=$('vault-count');if(count){$('vault-summary').hidden=false;count.textContent='Fetching staked frogs…';publicCall(NFT,SIG.balance,PAD).then(v=>{if(version===seq){const n=asNumber(v);count.textContent=Number.isSafeInteger(n)&&n>=0&&n<=TOTAL?n+' Total Frogs Staked!':'Total unavailable';}}).catch(()=>{if(version===seq)count.textContent='Total unavailable';});}const r=await api('vault');if(version!==seq)return;items=r.ids.map(id=>({id,vault:true}));nextKey=r.pageKey;status(items.length?'':'No staked frogs returned.');if(items.length)selectFrog(items[0].id,{ignoreMorph:true})}
   else{const r=await api('recent?kind='+activity);if(version!==seq)return;items=r.items;status(items.length?'':'No activity returned.')}
   if(version!==seq)return;await appendPage(version);
  }catch(e){if(version!==seq)return;status('Live data unavailable. Please retry.');const b=element('button','frog_button','Retry');b.onclick=()=>go(page,false);$('feed-controls').append(b)}
@@ -1489,7 +1553,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
  const article=element('div','frog_token');article.id='card-'+id;
  const cont=element('div','frogTokenCont');const top=element('div');top.style.cssText='text-align:left;margin:8px;height:16px';
  top.append(element('strong','frog_name','Frog #'+id),element('strong','frog_price',source.price||''));
- const picture=element('div','frog_imgContainer');picture.id='cont_'+id;picture.tabIndex=0;picture.setAttribute('role','button');picture.setAttribute('aria-label','Display Frog #'+id);picture.style.backgroundImage='url("'+art(id)+'")';picture.style.backgroundSize='2048px 2048px';const pic=image(id);pic.className='frogImg3';picture.append(pic);picture.onclick=()=>selectFrog(id);picture.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFrog(id)}};
+ const picture=element('div','frog_imgContainer');picture.id='cont_'+id;picture.tabIndex=0;picture.setAttribute('role','button');picture.setAttribute('aria-label','Display Frog #'+id);picture.style.backgroundImage='url("'+art(id)+'")';picture.style.backgroundSize='2048px 2048px';const pic=image(id);pic.className='frogImg3';picture.append(pic);picture.onclick=()=>selectFrog(id,{reveal:true});picture.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFrog(id,{reveal:true})}};
  const progress=element('div');progress.id='staked_'+id;const traitList=element('div','trait_list');traitList.id='traits_'+id;
  const owner=element('div');owner.id='owner_'+id;owner.style.float='right';const heading=element('strong','','Properties');const props=element('div','properties');props.id='prop_'+id;
  const actions=element('div');actions.style.cssText='width:fit-content;margin-left:auto;margin-right:auto;margin-top:8px';
@@ -1523,7 +1587,7 @@ async function requireMainnet({switchNetwork=false}={}){
  if(BigInt(chain)!==1n)throw Error('Switch your wallet to Ethereum Mainnet, then try again.')
 }
 async function callWallet(to,selector,...args){return walletRequest('eth_call',[{to,data:'0x'+selector+args.map(word).join('')},'latest'])}
-function setAccount(a){account=a;walletData=null;mintCtx=null;walletSeq++;$('connect-wallet').hidden=!!a;if($('waiting-web3'))$('waiting-web3').hidden=!!a;$('mint-controls').hidden=page!=='home'||!a;$('wallet-detail').hidden=!a;$('account-text').textContent=a?'Connected! [ '+sh(a)+' ]':'';$('wallet-counts').textContent=a?'Loading wallet data…':'';$('claim-rewards').disabled=true;$('mint').disabled=!a;$('mint-info').textContent=a?'Check your current mint invite.':'';liveCache.clear()}
+function setAccount(a){account=a;walletData=null;mintCtx=null;walletSeq++;if($('vault-summary'))$('vault-summary').hidden=!!a;$('connect-wallet').hidden=!!a;if($('waiting-web3'))$('waiting-web3').hidden=!!a;$('mint-controls').hidden=page!=='home'||!a;$('wallet-detail').hidden=!a;$('account-text').textContent=a?'Connected! [ '+sh(a)+' ]':'';$('wallet-counts').textContent=a?'Loading wallet data…':'';$('claim-rewards').disabled=true;$('mint').disabled=!a;$('mint-info').textContent=a?'Checking mint availability…':'';if(page==='home')updateMint();liveCache.clear()}
 function isDisconnected(){try{return sessionStorage.getItem('freshfrogs-disconnected')==='1'}catch{return manualDisconnect}}
 function setDisconnected(value){manualDisconnect=value;try{if(value)sessionStorage.setItem('freshfrogs-disconnected','1');else sessionStorage.removeItem('freshfrogs-disconnected')}catch{}}
 function refreshConnected(){
@@ -1550,13 +1614,13 @@ async function restoreConnection(){
  try{await requireMainnet();const a=await walletRequest('eth_accounts');if(!addr(a?.[0])||connecting||isDisconnected())return;setAccount(a[0].toLowerCase());refreshConnected()}catch{}
 }
 $('connect-wallet').onclick=e=>{e.preventDefault();connect()};
-$('disconnect-wallet').onclick=()=>{setDisconnected(true);setAccount(null);refreshConnected();say('Disconnected from this site.')};
+$('disconnect-wallet').onclick=e=>{e.preventDefault();setDisconnected(true);setAccount(null);refreshConnected();say('Disconnected from this site.')};
 
 async function loadWallet(version){
  if(!account)return;const wv=++walletSeq,who=account;
  try{const result=await api('wallet?address='+who);if(account!==who||wv!==walletSeq)return;walletData=result;
- $('wallet-counts').textContent=(result.balance===null?'Owned count unavailable':result.balance+' Frog(s) owned')+' · '+(result.staked===null?'Staking unavailable':result.staked.length+' staked')+' · '+(result.rewards===null?'Rewards unavailable':result.rewards+' $FLYZ');$('claim-rewards').disabled=!result.rewards||Number(result.rewards)<=0;
- if(page==='pond'&&version===seq){items=[...(result.staked||[]).map(id=>({id,staker:who})),...(result.owned||[]).filter(id=>!(result.staked||[]).includes(id)).map(id=>({id,owner:who}))];nextKey=result.next;status(result.owned===null?'Owned token list unavailable. Staked frogs shown where available.':items.length?'Your owned and staked frogs.':'No Fresh Frogs are held by this wallet.');await appendPage(version)}
+ $('wallet-counts').textContent=(result.staked===null?'Staking unavailable':result.staked.length+' Frog(s) Staked')+' · '+(result.rewards===null?'Rewards unavailable':result.rewards+' $FLYZ'+(Number(result.rewards)>0?' ↗':''));$('wallet-owned').textContent=result.balance===null?'Owned count unavailable':result.balance+' Frog(s) owned';$('claim-rewards').disabled=!result.rewards||Number(result.rewards)<=0;
+ if(page==='pond'&&version===seq){items=[...(result.staked||[]).map(id=>({id,staker:who})),...(result.owned||[]).filter(id=>!(result.staked||[]).includes(id)).map(id=>({id,owner:who}))];nextKey=result.next;status(result.owned===null?'Owned token list unavailable. Staked frogs shown where available.':items.length?'':'No Fresh Frogs are held by this wallet.');await appendPage(version)}
  }catch(e){if(account!==who||wv!==walletSeq)return;try{let [bal,reward]=await Promise.all([callWallet(NFT,SIG.balance,who),callWallet(PAD,SIG.rewards,who)]);$('wallet-counts').textContent=Number(BigInt(bal))+' Frog(s) owned · '+(Number(BigInt(reward))/1e18).toFixed(4)+' $FLYZ';$('claim-rewards').disabled=BigInt(reward)<=0n;}catch{$('wallet-counts').textContent='Live wallet data unavailable.'}if(page==='pond'&&version===seq)status('The NFT index is unavailable right now. Search a token ID to inspect it.')}
 }
 function confirmTx(title,copy){return new Promise(resolve=>{confirmResolve=resolve;$('confirm-title').textContent=title;$('confirm-copy').textContent=copy;$('confirm-dialog').showModal()})}
@@ -1615,10 +1679,30 @@ async function walletAction(action,id){
 $('claim-rewards').onclick=()=>walletAction('claim');
 const libPromises=new Map();
 function loadScript(src,test){if(test())return Promise.resolve();if(libPromises.has(src))return libPromises.get(src);const p=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;const t=setTimeout(()=>{s.remove();reject(Error('Mint SDK unavailable.'))},12000);s.onload=()=>{clearTimeout(t);test()?resolve():reject(Error('Mint SDK unavailable.'))};s.onerror=()=>{clearTimeout(t);reject(Error('Mint SDK unavailable.'))};document.head.append(s)}).catch(e=>{libPromises.delete(src);throw e});libPromises.set(src,p);return p}
-function updateMint(){const max=mintCtx?.limit||9;if(mintQty>max)mintQty=max;$('mint-qty').textContent=mintQty+' Frog'+(mintQty===1?'':'s');$('qty-minus').disabled=mintQty<=1;$('qty-plus').disabled=mintQty>=max;$('mint').disabled=!account||mintLoading;const price=mintCtx?.price;if(page==='home'&&mintCtx){$('button_left').replaceChildren(element('strong','','MINT'),document.createTextNode('Ξ'+(price*mintQty).toFixed(6).replace(/\.?0+$/,'')+' +gas'))}$('mint').replaceChildren(element('strong','',mintCtx?'Mint '+mintQty+' Frog'+(mintQty===1?'':'s'):'Check Mint Availability'),element('br'),document.createTextNode(mintCtx?'Ξ'+(price*mintQty).toFixed(6).replace(/\.?0+$/,'')+' + gas':'Connect and check invite'))}
-async function refreshMintSupply(){try{const next=Number(BigInt(await publicCall(NFT,'61b8ce8c')));if(!Number.isInteger(next)||next<1)return;const b=$('button_left');if(page!=='home')return;b.replaceChildren(element('strong','','MINT'),document.createTextNode(next>TOTAL?'Sold out':'Check availability'));$('mint-info').textContent=next>TOTAL?'All 4,040 token IDs have been reached.':'Connect wallet for current price and invite eligibility.'}catch{if(page==='home')$('mint-info').textContent='Mint availability unavailable. Connect to check.'}}
-async function loadMintInfo(){if(!account||mintLoading)return;const who=account;mintLoading=true;updateMint();try{await requireMainnet();await loadScript('https://cdnjs.cloudflare.com/ajax/libs/web3/1.10.4/web3.min.js',()=>typeof Web3!=='undefined');await loadScript('https://unpkg.com/f0js@0.0.28/dist/f0.js',()=>typeof F0!=='undefined');if(account!==who)return;const web3=new Web3(provider()),f0=new F0();await f0.init({web3,contract:NFT,network:'main'});const next=Number(await f0.api.nextId().call()),invites=await f0.myInvites();if(!Number.isInteger(next)||next>4040)throw Error('No frogs are available for mint.');const choices=Object.entries(invites||{}).map(([key,v])=>({key,price:Number(v?.condition?.converted?.eth),limit:Number(v?.condition?.converted?.limit)})).filter(x=>Number.isFinite(x.price)&&x.price>=0&&Number.isInteger(x.limit)&&x.limit>0);if(!choices.length)throw Error('No mint invite available for this wallet.');choices.sort((a,b)=>a.price-b.price);if(account!==who)return;const chosen=choices[0];mintCtx={f0,key:chosen.key,price:chosen.price,limit:Math.min(9,chosen.limit,4041-next),next};$('mint-info').textContent='Next Frog #'+next+' · Invite limit '+mintCtx.limit;selectFrog(next,{ignoreMorph:true});}catch(e){mintCtx=null;$('mint-info').replaceChildren(document.createTextNode(String(e?.message||'Mint unavailable.')+' '));const a=element('a','','Open current mint dApp');a.href=ORIGINAL+'/';a.target='_blank';a.rel='noopener';$('mint-info').append(a)}finally{mintLoading=false;updateMint()}}
-$('qty-minus').onclick=()=>{mintQty=Math.max(1,mintQty-1);updateMint()};$('qty-plus').onclick=()=>{mintQty=Math.min(mintCtx?.limit||9,mintQty+1);updateMint()};
+let mintSupply=null;
+function resetMintHeader(){
+ const left=$('button_left'),middle=$('button_middle'),right=$('button_right');
+ left.href='';left.replaceChildren(element('strong','','MINT'),document.createTextNode(mintSupply!==null&&mintSupply>TOTAL?'Sold out':'Check availability'));
+ middle.href='https://etherscan.io/token/'+NFT;middle.removeAttribute('role');middle.removeAttribute('tabindex');middle.removeAttribute('aria-disabled');middle.replaceChildren(element('strong','','Etherscan'),document.createTextNode('view on'));
+ right.href='https://opensea.io/collection/fresh-frogs';right.replaceChildren(element('strong','','OpenSea'),document.createTextNode('view on'));
+}
+function updateMint(){
+ if(page!=='home')return;
+ const max=mintCtx?.limit||1;mintQty=Math.min(max,Math.max(1,mintQty));
+ const action=$('mint');action.disabled=!account||mintLoading||mintSupply>TOTAL;action.hidden=!!mintCtx||mintSupply>TOTAL;
+ action.textContent=mintLoading?'Checking availability…':'Check Mint Availability';
+ if(!mintCtx){resetMintHeader();return;}
+ const left=$('button_left'),middle=$('button_middle'),right=$('button_right'),price=mintCtx.price;
+ left.removeAttribute('href');left.replaceChildren(element('strong','','Fresh Frogs'),document.createTextNode('4040 supply'));
+ middle.removeAttribute('href');middle.setAttribute('role','button');middle.tabIndex=0;middle.setAttribute('aria-disabled',String(action.disabled));middle.replaceChildren(element('strong','','MINT'),document.createTextNode('Ξ'+(price*mintQty).toFixed(6).replace(/\.?0+$/,'')+' +gas'));
+ right.removeAttribute('href');const qty=element('span','quantity-controls');const minus=element('button','','−'),plus=element('button','','+');minus.type=plus.type='button';minus.setAttribute('aria-label','Decrease mint quantity');plus.setAttribute('aria-label','Increase mint quantity');minus.disabled=mintQty<=1||mintLoading;plus.disabled=mintQty>=max||mintLoading;
+ minus.onclick=()=>{mintQty--;updateMint();$('button_right').querySelector('button')?.focus()};plus.onclick=()=>{mintQty++;updateMint();$('button_right').querySelector('button:last-child')?.focus()};
+ qty.append(minus,element('b','',String(mintQty)),plus);right.replaceChildren(qty,element('span','quantity-label','quantity'));
+}
+$('button_middle').addEventListener('click',e=>{if(page==='home'&&mintCtx){e.preventDefault();$('mint').click();}});
+$('button_middle').addEventListener('keydown',e=>{if(page==='home'&&mintCtx&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('mint').click();}});
+async function refreshMintSupply(){try{const next=Number(BigInt(await publicCall(NFT,'61b8ce8c')));if(!Number.isInteger(next)||next<1||page!=='home')return;mintSupply=next;if(!mintCtx){updateMint();if(!account)$('mint-info').textContent=next>TOTAL?'All 4,040 token IDs have been reached.':'Connect wallet for current price and invite eligibility.';}}catch{if(page==='home'&&!account)$('mint-info').textContent='Mint availability unavailable. Connect to check.'}}
+async function loadMintInfo(){if(!account||mintLoading)return;const who=account;mintLoading=true;updateMint();try{await requireMainnet();await loadScript('https://cdnjs.cloudflare.com/ajax/libs/web3/1.10.4/web3.min.js',()=>typeof Web3!=='undefined');await loadScript('https://unpkg.com/f0js@0.0.28/dist/f0.js',()=>typeof F0!=='undefined');if(account!==who)return;const web3=new Web3(provider()),f0=new F0();await f0.init({web3,contract:NFT,network:'main'});const next=Number(await f0.api.nextId().call()),invites=await f0.myInvites();if(!Number.isInteger(next)||next>4040){if(Number.isInteger(next))mintSupply=next;throw Error('No frogs are available for mint.');}const choices=Object.entries(invites||{}).map(([key,v])=>({key,price:Number(v?.condition?.converted?.eth),limit:Number(v?.condition?.converted?.limit)})).filter(x=>Number.isFinite(x.price)&&x.price>=0&&Number.isInteger(x.limit)&&x.limit>0);if(!choices.length)throw Error('No mint invite available for this wallet.');choices.sort((a,b)=>a.price-b.price);if(account!==who)return;const chosen=choices[0];mintCtx={f0,key:chosen.key,price:chosen.price,limit:Math.min(9,chosen.limit,4041-next),next};$('mint-info').textContent='Frog #'+next+' is available to mint! Maximum of '+mintCtx.limit+' Frog(s) @ Ξ'+chosen.price;mintSupply=next;selectFrog(next,{ignoreMorph:true});}catch(e){if(account===who){mintCtx=null;$('mint-info').textContent=String(e?.message||'Mint unavailable.');}}finally{mintLoading=false;updateMint()}}
 $('mint').onclick=async()=>{
  if(!mintCtx){await loadMintInfo();return}
  if(txBusy||!account)return;
