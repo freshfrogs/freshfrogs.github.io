@@ -2077,7 +2077,7 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:first-child
 <div id="pre" class="mintingTextWhite2"><div id="account-controls">
  
  <dl id="collection-stats" aria-label="Collection statistics">
-  <div><dt>Total Supply</dt><dd id="stat-supply">— / 4,040</dd></div>
+  <div><dt>Remaining Supply</dt><dd id="stat-supply">— / 4,040</dd></div>
   <div><dt>Total Volume</dt><dd id="stat-volume" title="Previously verified mint and marketplace volume">2.5269 ETH</dd></div>
   <div><dt>Total Owners</dt><dd id="stat-holders">—</dd></div>
   <div><dt>Mint Price</dt><dd id="stat-mint-price">—</dd></div>
@@ -2509,7 +2509,7 @@ function displayCollectionStats(){
  if(!isHome||!$('collection-stats'))return;
  const state=collectionStats,put=(id,text,title)=>{const el=$(id);if(el){el.textContent=text;el.title=title||'';}};
  const maxSupply=state.supply??TOTAL,minted=state.next===null?'—':Math.max(0,Math.min(maxSupply,state.next-1)).toLocaleString();
- put('stat-supply',minted+' / '+maxSupply.toLocaleString(),'Minted frogs / maximum collection supply');
+ put('stat-supply',(state.next===null?'—':Math.max(0,maxSupply-Math.max(0,Math.min(maxSupply,state.next-1))).toLocaleString())+' / '+maxSupply.toLocaleString(),'Unminted frogs / maximum collection supply');
  if(state.next!==null&&state.supply!==null&&state.next>state.supply)put('stat-mint-price','Sold out','All frogs minted');
  else if(state.invite!==null){const invite=state.invite;put('stat-mint-price',invite.limit<=0n?'Closed':invite.start>BigInt(Math.floor(Date.now()/1000))?'Not open':'Ξ'+exactEth(invite.priceWei),'Current public mint price per frog; gas not included');}
  if(state.holders!==null)put('stat-holders',state.holders.toLocaleString(),'Indexed unique NFT-owning addresses, including the staking contract');
