@@ -1804,7 +1804,25 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:first-child
  body[data-layout-preview=gallery] #netStatus #collection-stats > div:not(:first-child) dt,
  body[data-layout-preview=gallery] #netStatus #collection-stats > div:not(:first-child) dd {font-size:11px;}
 }
-</style></head>
+</style><style id="mobile-merged-border-fix">
+/* The staked gallery inherits a faint top border from the legacy theme. */
+#home-staked-section {border-top:0!important;}
+@media (max-width:990px) {
+  /* The mint panel is already inside the main blue panel on mobile. */
+  #mobile-mint-host #thisheader.mint-station {
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+  }
+  #mobile-mint-host #thisheader.mint-station #mintingTray {
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+}
+</style>
+</head>
 <body class="bodyb" data-layout-preview="gallery">
 <template id="pond-layout"><div class="wrapper">
       <header id="thisheader">
