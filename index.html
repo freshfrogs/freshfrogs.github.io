@@ -1822,6 +1822,165 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:first-child
   }
 }
 </style>
+
+<style id="mint-button-polish">
+/* Individual controls, reusing the original black outline and small corners. */
+#thisheader.mint-station #mint-topbar:not([hidden]),
+#thisheader.mint-station:has(#mintingTray:not([hidden])) #mint-topbar:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1fr);
+ width:calc(100% + 16px)!important;max-width:none!important;align-self:center;
+ gap:6px;align-items:stretch;box-sizing:border-box;min-height:42px;height:42px;
+ background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;
+ overflow:visible;
+}
+/* Respect the existing wallet state: never show the disconnected toolbar while connected. */
+#thisheader.mint-station #mint-topbar[hidden],
+#thisheader.mint-station:has(#mintingTray:not([hidden])) #mint-topbar[hidden]{display:none!important;}
+#thisheader.mint-station #mint-topbar > li,
+#thisheader.mint-station #mint-topbar > li:nth-child(2),
+#thisheader.mint-station #mint-topbar > li + li + li{
+ display:block;float:none;min-width:0;width:auto;height:42px;padding:0;margin:0;
+ background:transparent;border:0!important;border-radius:0;box-shadow:none;
+}
+#thisheader.mint-station #mint-topbar > li > a,
+#thisheader.mint-station #mint-topbar > li > button{
+ display:flex;align-items:center;justify-content:center;flex-direction:row;gap:0;
+ width:100%;height:42px;min-height:42px;margin:0;padding:4px;box-sizing:border-box;
+ border:1px solid #292929!important;border-radius:5px!important;
+ background:#fff;box-shadow:2px 2px rgb(122 122 122 / 18%);text-decoration:none;
+}
+#thisheader.mint-station #mint-topbar > li > button#connect-wallet,
+#thisheader.mint-station #mint-select > button#mint{
+ background:#79c67d;color:#183a20;border-color:#315735!important;
+}
+#thisheader.mint-station #mint-topbar > li > button#connect-wallet{
+ background:#4d9856;color:#fff;border-color:#315735!important;
+}
+#thisheader.mint-station #mint-topbar #connect-wallet strong{
+ color:#fff!important;font-size:13px;font-weight:700;line-height:1.2;white-space:normal;
+}
+#thisheader.mint-station #mint-topbar > li > a:hover{background:#eef5fa;}
+#thisheader.mint-station #mint-topbar > li > button#connect-wallet:hover:not(:disabled){background:#41864a;}
+#thisheader.mint-station #mint-select > button#mint:hover:not(:disabled){background:#68b86d;}
+#thisheader.mint-station #mint-select > button#mint:disabled{background:#e2e5da;color:#777;border-color:#aaa!important;}
+#thisheader.mint-station .mint-market-logo{
+ display:block;width:25px;height:25px;max-width:100%;max-height:100%;object-fit:contain;
+ margin:0!important;padding:0!important;border:0!important;background:transparent;
+ box-shadow:none!important;border-radius:0!important;image-rendering:auto!important;
+}
+#thisheader.mint-station #mint-select{
+ grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;
+ background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;
+ overflow:visible;min-height:44px;align-items:stretch;
+}
+#thisheader.mint-station #mint-select > button{
+ margin:0;min-height:44px;border:1px solid #292929!important;
+ border-radius:5px!important;box-shadow:2px 2px rgb(122 122 122 / 18%);background:#fff;
+}
+#thisheader.mint-station #mint-select > #mint-minus:hover:not(:disabled),
+#thisheader.mint-station #mint-select > #mint-plus:hover:not(:disabled){background:#eef5fa;}
+#thisheader.mint-station #mint-select > #mint-minus:disabled,
+#thisheader.mint-station #mint-select > #mint-plus:disabled{background:#f1f1ee;color:#aaa;}
+#thisheader.mint-station #connected-market-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;box-sizing:border-box;gap:7px;padding:8px 0 1px;}
+#thisheader.mint-station #connected-market-links > a{
+ display:flex;align-items:center;justify-content:center;width:100%;max-width:none;height:34px;
+ box-sizing:border-box;padding:4px;margin:0;background:#fff;
+ border:1px solid #292929;border-radius:5px;box-shadow:2px 2px rgb(122 122 122 / 18%);
+ text-decoration:none;
+}
+#thisheader.mint-station #connected-market-links > a:hover{background:#eef5fa;}
+#thisheader.mint-station #connected-market-links .mint-market-logo{width:23px;height:23px;}
+#mint-receipt #receipt-grid .mint-frog figcaption{background:#fff!important;}
+#mint-receipt .receipt-buttons #receipt-confirm:not(:disabled){background:#79c67d;color:#183a20;border-color:#315735;}
+#mint-receipt .receipt-buttons #receipt-confirm:hover:not(:disabled){background:#68b86d;}
+@media(max-width:310px){
+ #thisheader.mint-station #mint-topbar:not([hidden]),
+ #thisheader.mint-station:has(#mintingTray:not([hidden])) #mint-topbar:not([hidden]){gap:4px;width:100%!important;}
+ #thisheader.mint-station #mint-select{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px;}
+ #thisheader.mint-station #mint-topbar #connect-wallet strong{font-size:11px;}
+ #thisheader.mint-station .mint-market-logo{width:23px;height:23px;}
+}
+</style>
+<style id="home-frog-market-links">
+#home-staked-section #thePad .frog-market-links{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 8px 0;
+}
+#home-staked-section #thePad .frog-market-button{
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ width:100%;height:32px;margin:0;padding:4px;background:#fff;color:#333;
+ border:1px solid #292929;border-radius:5px;text-decoration:none;cursor:pointer;
+}
+#home-staked-section #thePad .frog-market-button:hover{background:#eef5fa;}
+#home-staked-section #thePad .frog-card-market-logo{
+ display:block;width:22px;height:22px;max-width:100%;object-fit:contain;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;image-rendering:auto!important;
+}
+</style><style id="mobile-mint-stats-alignment">
+@media (max-width:990px) {
+ /* The mobile mint controls and stats use the same centered content width. */
+ body[data-layout-preview=gallery] #netStatus {
+  --mobile-panel-width:min(422px, calc(100% - 24px));
+ }
+ body[data-layout-preview=gallery] #netStatus #pre:has(#collection-stats) {
+  width:var(--mobile-panel-width);max-width:none;
+ }
+ body[data-layout-preview=gallery] #netStatus #mobile-mint-host {
+  width:100%;box-sizing:border-box;padding:0;
+ }
+ body[data-layout-preview=gallery] #mobile-mint-host #thisheader.mint-station:has(#mint-topbar:not([hidden])) {
+  width:var(--mobile-panel-width)!important;max-width:none!important;
+  padding-left:0!important;padding-right:0!important;overflow:visible;
+ }
+ body[data-layout-preview=gallery] #mobile-mint-host #thisheader.mint-station:has(#mint-topbar:not([hidden])) #mint-topbar:not([hidden]) {
+  width:100%!important;margin-left:0!important;margin-right:0!important;
+  grid-template-columns:min(90px, 27.5%) minmax(0,1fr) min(90px, 27.5%);
+ }
+}
+</style>
+<style id="mint-result-style">
+#mint-result {
+ box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+ overflow:auto;margin:auto;padding:12px;color:#333;background:antiquewhite;border:1px solid #333;border-radius:5px;
+ box-shadow:3px 3px rgb(122 122 122 / 20%);font:13px/1.4 'Open Sans',sans-serif;text-align:left;
+}
+#mint-result::backdrop{background:rgba(0,0,0,.60);}
+#mint-result .result-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:1px 0 4px;border-bottom:1px solid #333;}
+#mint-result-title{font:700 13px/1.4 'Open Sans',sans-serif;color:#333;}
+#mint-result-account{color:#666;font-size:12px;overflow-wrap:anywhere;text-align:right;}
+#mint-result-message{font:inherit;margin:9px 0 10px;padding:6px 8px;border:1px solid;border-radius:4px;}
+#mint-result[data-state=pending] #mint-result-message{color:#795a25;border-color:#b59b63;background:#fff2d3;}
+#mint-result[data-state=confirmed] #mint-result-message{color:#315735;border-color:#7aab74;background:#e1f0d7;}
+#mint-result[data-state=failed] #mint-result-message{color:#792a22;border-color:#ad665c;background:#ffe3d7;}
+#mint-result #result-grid{display:grid;grid-template-columns:repeat(3,66px);justify-content:center;gap:6px;margin:0 auto 10px;}
+#mint-result #result-grid[data-count="1"]{grid-template-columns:66px;}
+#mint-result #result-grid[data-count="2"]{grid-template-columns:repeat(2,66px);}
+#mint-result #result-grid .mint-frog{box-sizing:border-box;width:66px;margin:0;border:1px solid #333;border-radius:4px;overflow:hidden;}
+#mint-result #result-grid img{display:block;width:64px;height:64px;object-fit:contain;image-rendering:pixelated;margin:0;padding:0;border:0;box-shadow:none;border-radius:0;}
+#mint-result #result-grid figcaption{text-align:center;font-size:10px;background:#fff;color:#333;margin:0;padding:2px 0;border-top:1px solid #333;}
+#mint-result #result-details{margin:0 0 12px;padding:4px 0 0 7px;border-left:1px solid #333;}
+#mint-result #result-details>div{display:flex;gap:6px;justify-content:space-between;align-items:baseline;padding:4px 0;margin:0;}
+#mint-result #result-details dt,#mint-result #result-details dd{margin:0;font:inherit;color:#333;}
+#mint-result #result-details dd{text-align:right;overflow-wrap:anywhere;}
+#mint-result #result-details .result-total{border-top:1px solid #333;margin-top:4px;padding-top:6px;font-weight:700;}
+#mint-result .result-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+#mint-result .result-buttons button,#mint-result .result-buttons a{display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;min-height:34px;width:100%;margin:0;padding:4px;font:inherit;color:#333;background:white;border:1px solid #333;border-radius:4px;text-decoration:none;cursor:pointer;}
+#mint-result .result-buttons button:hover:not(:disabled){background:#f4eee3;}
+#mint-result .result-buttons button:disabled{cursor:default;}
+#mint-result .result-buttons img{width:20px;height:20px;object-fit:contain;margin:0;border:0;border-radius:0;box-shadow:none;}
+#mint-result #result-close{background:#fff;}
+#mint-result[data-state=confirmed] #result-close{background:#79c67d;border-color:#315735;}
+#mint-result [hidden]{display:none!important;}
+@media(min-width:700px){
+ #mint-result:has(#result-grid:not([hidden])){width:525px;}
+ #mint-result:has(#result-grid:not([hidden])) .result-body{display:grid;grid-template-columns:218px minmax(0,1fr);gap:13px;align-items:center;}
+ #mint-result:has(#result-grid:not([hidden])) #result-grid{margin:0 auto 10px;}
+}
+@media(max-width:280px){#mint-result #result-grid{grid-template-columns:repeat(2,66px);}}
+
+#mint-result-resume{display:block;box-sizing:border-box;width:auto;max-width:100%;min-height:28px;padding:3px 9px;margin:5px auto 0;font:11px/1.3 'Open Sans',sans-serif;background:white;border:1px solid #333;border-radius:4px;color:#333;cursor:pointer;}
+#mint-result-resume[hidden]{display:none!important;}
+</style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
 <template id="pond-layout"><div class="wrapper">
@@ -1881,9 +2040,9 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:first-child
       <header id="thisheader" class="mint-station">
         <div class="downloads pre">
           <ul class="downloads2" id="mint-topbar">
-            <li><a href="https://etherscan.io/token/0xbe4bef8735107db540de269ff82c7de9ef68c51b" target="_blank" rel="noopener"><strong>Etherscan</strong><span>Contract</span></a></li>
-            <li><button id="connect-wallet" type="button"><strong>Connect</strong><span>Wallet</span></button></li>
-            <li><a href="https://opensea.io/collection/fresh-frogs" target="_blank" rel="noopener"><strong>OpenSea</strong><span>Collection</span></a></li>
+            <li><a href="https://etherscan.io/token/0xbe4bef8735107db540de269ff82c7de9ef68c51b" target="_blank" rel="noopener" aria-label="Etherscan contract" title="View contract on Etherscan"><img class="mint-market-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOTMuNzc1IiBoZWlnaHQ9IjI5My42NjciIHZpZXdCb3g9IjAgMCAyOTMuNzc1IDI5My42NjciPg0KICA8ZyBpZD0iZXRoZXJzY2FuLWxvZ28tY2lyY2xlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjE5LjM3OCAtMjEzLjMzNCkiPg0KICAgIDxwYXRoIGlkPSJQYXRoXzEiIGRhdGEtbmFtZT0iUGF0aCAxIiBkPSJNMjgwLjQzMywzNTMuMTUyQTEyLjQ1LDEyLjQ1LDAsMCwxLDI5Mi45NDEsMzQwLjdsMjAuNzM3LjA2OGExMi40NjcsMTIuNDY3LDAsMCwxLDEyLjQ2NywxMi40Njd2NzguNDE0YzIuMzM2LS42OTIsNS4zMzItMS40Myw4LjYxNC0yLjJhMTAuMzg5LDEwLjM4OSwwLDAsMCw4LjAwOS0xMC4xMVYzMjIuMDczYTEyLjQ2OSwxMi40NjksMCwwLDEsMTIuNDY3LTEyLjQ3aDIwLjc3OWExMi40NywxMi40NywwLDAsMSwxMi40NjcsMTIuNDd2OTAuMjc2czUuMi0yLjEwNiwxMC4yNjktNC4yNDVhMTAuNDA4LDEwLjQwOCwwLDAsMCw2LjM1My05LjU3N1YyOTAuOWExMi40NjYsMTIuNDY2LDAsMCwxLDEyLjQ2NS0xMi40NjdoMjAuNzc5QTEyLjQ2OCwxMi40NjgsMCwwLDEsNDUwLjgxNSwyOTAuOXY4OC42MjVjMTguMDE0LTEzLjA1NSwzNi4yNzEtMjguNzU4LDUwLjc1OS00Ny42MzlhMjAuOTI2LDIwLjkyNiwwLDAsMCwzLjE4NS0xOS41MzcsMTQ2LjYsMTQ2LjYsMCwwLDAtMTM2LjY0NC05OS4wMDZjLTgxLjQzOS0xLjA5NC0xNDguNzQ0LDY1LjM4NS0xNDguNzM2LDE0Ni44MzRhMTQ2LjM3MSwxNDYuMzcxLDAsMCwwLDE5LjUsNzMuNDUsMTguNTYsMTguNTYsMCwwLDAsMTcuNzA3LDkuMTczYzMuOTMxLS4zNDYsOC44MjUtLjgzNSwxNC42NDMtMS41MThhMTAuMzgzLDEwLjM4MywwLDAsMCw5LjIwOS0xMC4zMDZWMzUzLjE1MiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZmlsbD0iIzBjNTk4YiIvPg0KICAgIDxwYXRoIGlkPSJQYXRoXzIiIGRhdGEtbmFtZT0iUGF0aCAyIiBkPSJNMjQ0LjQxNywzOTguNjQxQTE0Ni44MDgsMTQ2LjgwOCwwLDAsMCw0NzcuNTg5LDI3OS45YzAtMy4zODEtLjE1Ny02LjcyNC0uMzgzLTEwLjA0OS01My42NDIsODAtMTUyLjY4NiwxMTcuNDA1LTIzMi43OSwxMjguNzkzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNS41NjQgODAuMjY5KSIgZmlsbD0iIzk3OTY5NSIvPg0KICA8L2c+DQo8L3N2Zz4NCg==" alt="" width="25" height="25"></a></li>
+            <li><button id="connect-wallet" type="button"><strong>Connect Wallet</strong></button></li>
+            <li><a href="https://opensea.io/collection/fresh-frogs" target="_blank" rel="noopener" aria-label="OpenSea collection" title="View collection on OpenSea"><img class="mint-market-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSJub25lIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iIzIwODFFMiIvPgogIDxwYXRoIGQ9Ik0yNC42IDUxLjZMMjQuOSA1MS4xTDM2LjEgMzMuOUMzNi4zIDMzLjYgMzYuNyAzMy42IDM2LjkgMzMuOUMzOSAzOC41IDQwLjggNDQuMiAzOS45IDQ3LjdDMzkuNSA0OS4yIDM4LjUgNTEuMyAzNy4zIDUzLjJDMzcuMSA1My41IDM2LjkgNTMuOSAzNi43IDU0LjJDMzYuNiA1NC4zIDM2LjQgNTQuNCAzNi4yIDU0LjRIMjVDMjQuNiA1NC40IDI0LjQgNTQgMjQuNiA1MS42WiIgZmlsbD0id2hpdGUiLz4KICA8cGF0aCBkPSJNODIuMSA1Ny41VjYwLjhDODIuMSA2MSA4MiA2MS4xIDgxLjggNjEuMkM4MC44IDYxLjYgNzcuNSA2My4yIDc2LjIgNjVDNzMuMiA2OS4yIDcwLjkgNzUgNjYuMiA3NUgzNi41QzI5LjYgNzUgMjQgNjkuMyAyNCA2Mi40VjYyLjFDMjQgNjEuOSAyNC4yIDYxLjcgMjQuNCA2MS43SDM3LjFDMzcuMyA2MS43IDM3LjUgNjEuOSAzNy41IDYyLjJDMzcuNCA2MyAzNy41IDYzLjggMzcuOSA2NC42QzM4LjYgNjYuMSA0MC4xIDY3IDQxLjcgNjdINDhWNjIuMkg0MS44QzQxLjQgNjIuMiA0MS4yIDYxLjcgNDEuNCA2MS40QzQxLjUgNjEuMyA0MS42IDYxLjEgNDEuNyA2MUM0Mi4zIDYwLjIgNDMuMSA1OSA0My45IDU3LjZDNDQuNSA1Ni42IDQ1IDU1LjUgNDUuNCA1NC40QzQ1LjUgNTQuMSA0NS42IDUzLjkgNDUuNyA1My42QzQ1LjggNTMuMSA0NiA1Mi43IDQ2LjEgNTIuM0M0Ni4yIDUyIDQ2LjIgNTEuNiA0Ni4zIDUxLjNDNDYuNCA1MC4zIDQ2LjQgNDkuMyA0Ni4zIDQ4LjJDNDYuMyA0Ny44IDQ2LjIgNDcuMyA0Ni4xIDQ2LjlDNDYuMSA0Ni40IDQ2IDQ1LjkgNDUuOSA0NS40QzQ1LjggNDUgNDUuNyA0NC42IDQ1LjYgNDQuMUM0NS40IDQzLjMgNDUuMiA0Mi41IDQ0LjkgNDEuOEw0NC44IDQxLjVDNDQuNiA0MC45IDQ0LjQgNDAuMyA0NC4xIDM5LjdDNDMuMyAzNy45IDQyLjQgMzYuMiA0MS41IDM0LjdDNDEuMiAzNC4yIDQwLjkgMzMuNyA0MC41IDMzLjJDNDAgMzIuNSAzOS41IDMxLjkgMzkgMzEuM0MzOC43IDMwLjkgMzguNCAzMC42IDM4LjEgMzAuMkMzNy43IDI5LjggMzcuMyAyOS4zIDM3IDI4LjlMMzYuNSAyOC4zQzM2LjMgMjguMSAzNi41IDI3LjggMzYuOCAyNy44TDQxLjggMjcuOEg0MS44TDQyIDI3LjlMNDIuNSAyOEw0My4xIDI4LjJDNDQuOSAyOC44IDQ2LjUgMjkuNyA0Ny44IDMwLjhDNDguMSAzMS4xIDQ4LjQgMzEuMyA0OC42IDMxLjZDNDkuNiAzMi42IDUwLjQgMzMuNyA1MS4xIDM1QzUxLjQgMzUuNSA1MS42IDM2IDUxLjkgMzYuNkM1Mi40IDM3LjUgNTMgMzguNiA1My40IDM5LjdDNTMuNSA0MCA1My42IDQwLjMgNTMuNyA0MC42QzUzLjkgNDEuNCA1NC4xIDQyLjIgNTQuMiA0M0M1NC4zIDQzLjQgNTQuMyA0My44IDU0LjMgNDQuMlY0NC41QzU0LjMgNDUuMiA1NC4zIDQ1LjggNTQuMSA0Ni41QzU0IDQ3IDUzLjkgNDcuNSA1My43IDQ4LjFDNTMuNSA0OC42IDUzLjMgNDkuMSA1My4xIDQ5LjZDNTIuOCA1MC4yIDUyLjUgNTAuOCA1Mi4xIDUxLjNDNTIgNTEuNiA1MS44IDUxLjggNTEuNiA1Mi4xQzUxLjUgNTIuMyA1MS4zIDUyLjUgNTEuMSA1Mi44QzUwLjggNTMuMSA1MC41IDUzLjUgNTAuMiA1My44QzUwIDU0LjEgNDkuNyA1NC40IDQ5LjQgNTQuN0M0OSA1NS4xIDQ4LjYgNTUuNSA0OC4yIDU1LjhDNDggNTYgNDcuNyA1Ni4zIDQ3LjUgNTYuNUM0Ny4zIDU2LjcgNDcgNTYuOSA0Ni44IDU3LjFMNDYuMSA1Ny42QzQ2IDU3LjcgNDUuOCA1Ny43IDQ1LjcgNTcuN0w0OCA1Ny43VjY3SDUyLjVDNTMuNSA2NyA1NC41IDY2LjYgNTUuMiA2NS44QzU1LjUgNjUuNSA1Ni4yIDY0LjcgNTcuMSA2My41QzU3LjEgNjMuNSA1Ny4yIDYzLjQgNTcuMyA2My40TDgxLjYgNTYuM0M4MS45IDU2LjIgODIuMSA1Ni41IDgyLjEgNTcuNVoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=" alt="" width="25" height="25"></a></li>
           </ul>
           <div class="mintingTray" id="mintingTray">
             <div class="bigContainer"><div id="frogContainer3" class="containerMint"><div id="frogContainer4" class="imgWrapperMint"><img id="previewImg" class="frogImgMint" src="" alt="Fresh Frogs"></div></div></div>
@@ -1899,7 +2058,7 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:first-child
             <div id="mint-grid" aria-label="Upcoming frog previews" hidden></div>
             <button id="mint-retry" class="frog_button" type="button" hidden>Check again</button>
             <div id="wallet-detail" hidden><strong id="account-text"></strong><a id="disconnect-wallet" href="#" class="pointer">Disconnect</a><span id="wallet-counts" hidden></span><span id="wallet-owned" hidden></span><button id="claim-rewards" hidden type="button">Claim rewards</button></div>
-            <div id="connected-market-links"><a href="https://etherscan.io/token/0xbe4bef8735107db540de269ff82c7de9ef68c51b" target="_blank" rel="noopener">Etherscan</a><span aria-hidden="true">·</span><a href="https://opensea.io/collection/fresh-frogs" target="_blank" rel="noopener">OpenSea</a></div>
+            <div id="connected-market-links"><a href="https://etherscan.io/token/0xbe4bef8735107db540de269ff82c7de9ef68c51b" target="_blank" rel="noopener" aria-label="Etherscan contract" title="View contract on Etherscan"><img class="mint-market-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOTMuNzc1IiBoZWlnaHQ9IjI5My42NjciIHZpZXdCb3g9IjAgMCAyOTMuNzc1IDI5My42NjciPg0KICA8ZyBpZD0iZXRoZXJzY2FuLWxvZ28tY2lyY2xlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjE5LjM3OCAtMjEzLjMzNCkiPg0KICAgIDxwYXRoIGlkPSJQYXRoXzEiIGRhdGEtbmFtZT0iUGF0aCAxIiBkPSJNMjgwLjQzMywzNTMuMTUyQTEyLjQ1LDEyLjQ1LDAsMCwxLDI5Mi45NDEsMzQwLjdsMjAuNzM3LjA2OGExMi40NjcsMTIuNDY3LDAsMCwxLDEyLjQ2NywxMi40Njd2NzguNDE0YzIuMzM2LS42OTIsNS4zMzItMS40Myw4LjYxNC0yLjJhMTAuMzg5LDEwLjM4OSwwLDAsMCw4LjAwOS0xMC4xMVYzMjIuMDczYTEyLjQ2OSwxMi40NjksMCwwLDEsMTIuNDY3LTEyLjQ3aDIwLjc3OWExMi40NywxMi40NywwLDAsMSwxMi40NjcsMTIuNDd2OTAuMjc2czUuMi0yLjEwNiwxMC4yNjktNC4yNDVhMTAuNDA4LDEwLjQwOCwwLDAsMCw2LjM1My05LjU3N1YyOTAuOWExMi40NjYsMTIuNDY2LDAsMCwxLDEyLjQ2NS0xMi40NjdoMjAuNzc5QTEyLjQ2OCwxMi40NjgsMCwwLDEsNDUwLjgxNSwyOTAuOXY4OC42MjVjMTguMDE0LTEzLjA1NSwzNi4yNzEtMjguNzU4LDUwLjc1OS00Ny42MzlhMjAuOTI2LDIwLjkyNiwwLDAsMCwzLjE4NS0xOS41MzcsMTQ2LjYsMTQ2LjYsMCwwLDAtMTM2LjY0NC05OS4wMDZjLTgxLjQzOS0xLjA5NC0xNDguNzQ0LDY1LjM4NS0xNDguNzM2LDE0Ni44MzRhMTQ2LjM3MSwxNDYuMzcxLDAsMCwwLDE5LjUsNzMuNDUsMTguNTYsMTguNTYsMCwwLDAsMTcuNzA3LDkuMTczYzMuOTMxLS4zNDYsOC44MjUtLjgzNSwxNC42NDMtMS41MThhMTAuMzgzLDEwLjM4MywwLDAsMCw5LjIwOS0xMC4zMDZWMzUzLjE1MiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZmlsbD0iIzBjNTk4YiIvPg0KICAgIDxwYXRoIGlkPSJQYXRoXzIiIGRhdGEtbmFtZT0iUGF0aCAyIiBkPSJNMjQ0LjQxNywzOTguNjQxQTE0Ni44MDgsMTQ2LjgwOCwwLDAsMCw0NzcuNTg5LDI3OS45YzAtMy4zODEtLjE1Ny02LjcyNC0uMzgzLTEwLjA0OS01My42NDIsODAtMTUyLjY4NiwxMTcuNDA1LTIzMi43OSwxMjguNzkzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNS41NjQgODAuMjY5KSIgZmlsbD0iIzk3OTY5NSIvPg0KICA8L2c+DQo8L3N2Zz4NCg==" alt="" width="25" height="25"></a><a href="https://opensea.io/collection/fresh-frogs" target="_blank" rel="noopener" aria-label="OpenSea collection" title="View collection on OpenSea"><img class="mint-market-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSJub25lIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iIzIwODFFMiIvPgogIDxwYXRoIGQ9Ik0yNC42IDUxLjZMMjQuOSA1MS4xTDM2LjEgMzMuOUMzNi4zIDMzLjYgMzYuNyAzMy42IDM2LjkgMzMuOUMzOSAzOC41IDQwLjggNDQuMiAzOS45IDQ3LjdDMzkuNSA0OS4yIDM4LjUgNTEuMyAzNy4zIDUzLjJDMzcuMSA1My41IDM2LjkgNTMuOSAzNi43IDU0LjJDMzYuNiA1NC4zIDM2LjQgNTQuNCAzNi4yIDU0LjRIMjVDMjQuNiA1NC40IDI0LjQgNTQgMjQuNiA1MS42WiIgZmlsbD0id2hpdGUiLz4KICA8cGF0aCBkPSJNODIuMSA1Ny41VjYwLjhDODIuMSA2MSA4MiA2MS4xIDgxLjggNjEuMkM4MC44IDYxLjYgNzcuNSA2My4yIDc2LjIgNjVDNzMuMiA2OS4yIDcwLjkgNzUgNjYuMiA3NUgzNi41QzI5LjYgNzUgMjQgNjkuMyAyNCA2Mi40VjYyLjFDMjQgNjEuOSAyNC4yIDYxLjcgMjQuNCA2MS43SDM3LjFDMzcuMyA2MS43IDM3LjUgNjEuOSAzNy41IDYyLjJDMzcuNCA2MyAzNy41IDYzLjggMzcuOSA2NC42QzM4LjYgNjYuMSA0MC4xIDY3IDQxLjcgNjdINDhWNjIuMkg0MS44QzQxLjQgNjIuMiA0MS4yIDYxLjcgNDEuNCA2MS40QzQxLjUgNjEuMyA0MS42IDYxLjEgNDEuNyA2MUM0Mi4zIDYwLjIgNDMuMSA1OSA0My45IDU3LjZDNDQuNSA1Ni42IDQ1IDU1LjUgNDUuNCA1NC40QzQ1LjUgNTQuMSA0NS42IDUzLjkgNDUuNyA1My42QzQ1LjggNTMuMSA0NiA1Mi43IDQ2LjEgNTIuM0M0Ni4yIDUyIDQ2LjIgNTEuNiA0Ni4zIDUxLjNDNDYuNCA1MC4zIDQ2LjQgNDkuMyA0Ni4zIDQ4LjJDNDYuMyA0Ny44IDQ2LjIgNDcuMyA0Ni4xIDQ2LjlDNDYuMSA0Ni40IDQ2IDQ1LjkgNDUuOSA0NS40QzQ1LjggNDUgNDUuNyA0NC42IDQ1LjYgNDQuMUM0NS40IDQzLjMgNDUuMiA0Mi41IDQ0LjkgNDEuOEw0NC44IDQxLjVDNDQuNiA0MC45IDQ0LjQgNDAuMyA0NC4xIDM5LjdDNDMuMyAzNy45IDQyLjQgMzYuMiA0MS41IDM0LjdDNDEuMiAzNC4yIDQwLjkgMzMuNyA0MC41IDMzLjJDNDAgMzIuNSAzOS41IDMxLjkgMzkgMzEuM0MzOC43IDMwLjkgMzguNCAzMC42IDM4LjEgMzAuMkMzNy43IDI5LjggMzcuMyAyOS4zIDM3IDI4LjlMMzYuNSAyOC4zQzM2LjMgMjguMSAzNi41IDI3LjggMzYuOCAyNy44TDQxLjggMjcuOEg0MS44TDQyIDI3LjlMNDIuNSAyOEw0My4xIDI4LjJDNDQuOSAyOC44IDQ2LjUgMjkuNyA0Ny44IDMwLjhDNDguMSAzMS4xIDQ4LjQgMzEuMyA0OC42IDMxLjZDNDkuNiAzMi42IDUwLjQgMzMuNyA1MS4xIDM1QzUxLjQgMzUuNSA1MS42IDM2IDUxLjkgMzYuNkM1Mi40IDM3LjUgNTMgMzguNiA1My40IDM5LjdDNTMuNSA0MCA1My42IDQwLjMgNTMuNyA0MC42QzUzLjkgNDEuNCA1NC4xIDQyLjIgNTQuMiA0M0M1NC4zIDQzLjQgNTQuMyA0My44IDU0LjMgNDQuMlY0NC41QzU0LjMgNDUuMiA1NC4zIDQ1LjggNTQuMSA0Ni41QzU0IDQ3IDUzLjkgNDcuNSA1My43IDQ4LjFDNTMuNSA0OC42IDUzLjMgNDkuMSA1My4xIDQ5LjZDNTIuOCA1MC4yIDUyLjUgNTAuOCA1Mi4xIDUxLjNDNTIgNTEuNiA1MS44IDUxLjggNTEuNiA1Mi4xQzUxLjUgNTIuMyA1MS4zIDUyLjUgNTEuMSA1Mi44QzUwLjggNTMuMSA1MC41IDUzLjUgNTAuMiA1My44QzUwIDU0LjEgNDkuNyA1NC40IDQ5LjQgNTQuN0M0OSA1NS4xIDQ4LjYgNTUuNSA0OC4yIDU1LjhDNDggNTYgNDcuNyA1Ni4zIDQ3LjUgNTYuNUM0Ny4zIDU2LjcgNDcgNTYuOSA0Ni44IDU3LjFMNDYuMSA1Ny42QzQ2IDU3LjcgNDUuOCA1Ny43IDQ1LjcgNTcuN0w0OCA1Ny43VjY3SDUyLjVDNTMuNSA2NyA1NC41IDY2LjYgNTUuMiA2NS44QzU1LjUgNjUuNSA1Ni4yIDY0LjcgNTcuMSA2My41QzU3LjEgNjMuNSA1Ny4yIDYzLjQgNTcuMyA2My40TDgxLjYgNTYuM0M4MS45IDU2LjIgODIuMSA1Ni41IDgyLjEgNTcuNVoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=" alt="" width="25" height="25"></a></div>
           </div>
           <div id="mint-availability" hidden></div>
           <div id="console-pre" role="status" class="console_pre"></div>
@@ -1965,6 +2124,23 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:first-child
  </div>
  </div>
 </dialog>
+<dialog id="mint-result" aria-labelledby="mint-result-title">
+ <div class="result-head"><strong id="mint-result-title">Mint pending</strong><span id="mint-result-account"></span></div>
+ <p id="mint-result-message" role="status" aria-live="polite"></p>
+ <div class="result-body">
+  <div id="result-grid" hidden aria-label="Minted frogs"></div>
+  <dl id="result-details">
+   <div><dt id="result-quantity-label">Frogs</dt><dd id="result-quantity"></dd></div>
+   <div><dt id="result-value-label">Mint value</dt><dd id="result-value"></dd></div>
+   <div><dt id="result-gas-label">Network fee</dt><dd id="result-gas"></dd></div>
+   <div class="result-total"><dt>Transaction</dt><dd id="result-hash"></dd></div>
+  </dl>
+ </div>
+ <div class="result-buttons"><a id="result-etherscan" target="_blank" rel="noopener" aria-label="View transaction on Etherscan">Etherscan</a><button id="result-close" type="button">Close</button></div>
+</dialog>
+
+
+
 <script>
 // Same configuration markers used by the repo's existing main-v2 Pages workflow.
 const ALCHEMY_KEY = '__ALCHEMY_KEY__';
@@ -2468,7 +2644,7 @@ function renderProperties(node,attrs,meta){
 function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);card.owner.textContent=truncateAddress(owner);card.owner.title=owner||'';card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.vault){const label=element('div','frog_level','Staked');label.style.color='tomato';card.progress.append(label);}
  renderProperties(card.properties,attrs,meta);card.article.querySelector('.frogTokenCont').append(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
- if(owned||staked){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>walletAction(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action,morph)}
+ if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>walletAction(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action,morph)}
 }
 const cardDetailJobs=[];let cardDetailsActive=0;
 function scheduleCardDetails(card,attrs,version){
@@ -2503,6 +2679,25 @@ function pumpCardDetails(){
   }
 
 
+function addHomeFrogMarketLinks(article,id){
+ const group=element('div','frog-market-links');
+ group.setAttribute('aria-label','Frog #'+id+' marketplace links');
+ const logos=$('mint-topbar').querySelectorAll('.mint-market-logo');
+ const destinations=[
+  ['Etherscan','https://etherscan.io/nft/'+NFT+'/'+id,logos[0]],
+  ['OpenSea',market(id),logos[1]]
+ ];
+ for(const [name,url,logo] of destinations){
+  const link=element('a','frog-market-button');
+  link.href=url;link.target='_blank';link.rel='noopener';
+  link.setAttribute('aria-label','View Frog #'+id+' on '+name);
+  link.title='View Frog #'+id+' on '+name;
+  if(logo){const icon=logo.cloneNode(true);icon.className='frog-card-market-logo';link.append(icon);}
+  else link.textContent=name;
+  group.append(link);
+ }
+ article.querySelector('.frogTokenCont').append(group);
+}
 async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.has(id))return;
  const article=element('div','frog_token');article.id='card-'+id;
  const frog_id=id,frog_name='Frog #'+id,recent_sale='',owner='';
@@ -2526,6 +2721,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
  picture.onclick=()=>selectFrog(id,{reveal:true});picture.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFrog(id,{reveal:true})}};
  const progress=article.querySelector('#staked_'+id),ownerNode=article.querySelector('#owner_'+id),props=article.querySelector('#prop_'+id);
  const actions=element('div');actions.style.cssText='width:fit-content;margin:8px auto';actions.hidden=true;
+ if(isHome&&page==='home')addHomeFrogMarketLinks(article,id);
  $('thePad').append(article);
  const card={source,data:source,article,owner:ownerNode,progress,properties:props,actions};rows.set(id,card);schedulePrice(card,id,version);
  const attrs=await traits(id);if(version!==seq||rows.get(id)!==card)return;updateCard(card,source,attrs);
@@ -2741,6 +2937,111 @@ async function loadMintInfo(){
  }catch(e){if(account===who&&version===mintLoadVersion)mintMessage=walletMessage(e,'Mint availability could not be checked.');}
  finally{if(version===mintLoadVersion){mintLoading=false;updateMint()}}
 }
+// A submitted mint is tracked by its actual Ethereum transaction hash, never by a timer or a guessed token ID.
+let mintResultSession=null;
+const MINT_STATUS_KEY='freshfrogs-mint-status-v1';
+const ERC721_TRANSFER_TOPIC='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const MINT_PENDING_LOCK_MS=180000;
+function parseMintReceipt(hash,who,raw){
+ if(!raw||String(raw.transactionHash||'').toLowerCase()!==hash.toLowerCase()||!/^0x[0-9a-f]{64}$/i.test(raw.blockHash||'')||String(raw.to||'').toLowerCase()!==NFT||String(raw.from||'').toLowerCase()!==who.toLowerCase())return null;
+ let status;try{if(raw.status==null)return null;status=BigInt(raw.status);}catch{return null;}
+ if(status!==0n&&status!==1n)return null;
+ let fee=null;try{if(raw.gasUsed!=null&&raw.effectiveGasPrice!=null){const gas=BigInt(raw.gasUsed),rate=BigInt(raw.effectiveGasPrice);if(gas>=0n&&rate>=0n)fee=gas*rate;}}catch{}
+ const ids=[];const zeroTopic='0x'+'0'.repeat(64),recipient='0x'+who.slice(2).toLowerCase().padStart(64,'0');
+ if(status===1n&&Array.isArray(raw.logs))for(const log of raw.logs){
+  if(log.removed||String(log.address||'').toLowerCase()!==NFT||!Array.isArray(log.topics)||log.topics.length!==4)continue;
+  const t=log.topics.map(x=>String(x).toLowerCase());
+  if(t[0]!==ERC721_TRANSFER_TOPIC||t[1]!==zeroTopic||t[2]!==recipient||!/^0x[0-9a-f]{64}$/.test(t[3]))continue;
+  const id=Number(BigInt(t[3]));if(Number.isSafeInteger(id)&&id>=1&&id<=TOTAL&&!ids.includes(id))ids.push(id);
+ }
+ return {state:status===1n?'confirmed':'failed',fee,ids};
+}
+function saveMintTracking(result){
+ try{if(result.state!=='pending'){sessionStorage.removeItem(MINT_STATUS_KEY);return;}
+ const {session,hash,submittedAt}=result;
+ sessionStorage.setItem(MINT_STATUS_KEY,JSON.stringify({hash,submittedAt,who:session.who,qty:session.qty,priceWei:session.priceWei.toString(),feeEstimate:session.feeEstimate?.toString()??null}));}catch{}
+}
+function updateMintResultResume(result){
+ const button=$('mint-result-resume');if(!button)return;
+ button.hidden=!result||$('mint-result').open;
+ if(result)button.textContent=result.state==='pending'?'Mint pending · View status':result.state==='confirmed'?'Mint successful · View status':'Mint failed · View status';
+}
+function renderMintResult(state){
+ const result=mintResultSession;if(!result)return;
+ const {session,hash,outcome}=result,dialog=$('mint-result');result.state=state;dialog.dataset.state=state;
+ const confirmed=state==='confirmed',failed=state==='failed',ids=confirmed?(outcome?.ids||[]):[];
+ $('mint-result-title').textContent=confirmed?'Mint successful':failed?'Mint failed':'Mint pending';
+ $('mint-result-account').textContent=sh(session.who);$('mint-result-account').title=session.who;
+ $('mint-result-message').textContent=confirmed?(ids.length?'You minted '+ids.length+' frog'+(ids.length===1?'':'s')+'!':'Transaction confirmed. View Etherscan for the minted frog IDs.'):failed?'Transaction reverted. No frogs were minted. Network fees may still apply.':result.delayed?'Still waiting for confirmation. Check your wallet or Etherscan before minting again.':'Transaction submitted. Waiting for confirmation on Ethereum.';
+ $('result-quantity-label').textContent=confirmed&&ids.length?'Frogs minted':'Frogs requested';
+ $('result-quantity').textContent=String(confirmed&&ids.length?ids.length:session.qty);
+ $('result-value-label').textContent=confirmed||failed?'Mint paid':'Mint value';
+ $('result-value').textContent=failed?'Ξ0':'Ξ'+exactEth(session.priceWei*BigInt(session.qty));
+ const fee=state==='pending'?session.feeEstimate:outcome?.fee;
+ $('result-gas-label').textContent=state==='pending'?'Network fee (est.)':'Network fee';
+ $('result-gas').textContent=fee==null?'Unavailable':'Ξ'+exactEth(fee);
+ $('result-hash').textContent=hash.slice(0,8)+'…'+hash.slice(-6);$('result-hash').title=hash;
+ const grid=$('result-grid');grid.hidden=!ids.length;grid.dataset.count=String(ids.length);grid.replaceChildren();
+ for(const id of ids){const figure=element('figure','mint-frog'),img=image(id);img.loading='eager';figure.append(img,element('figcaption','','#'+id));grid.append(figure);}
+ const scan=$('result-etherscan');scan.href='https://etherscan.io/tx/'+hash;
+ if(!scan.querySelector('img')){const logo=$('mint-topbar')?.querySelector('.mint-market-logo');if(logo){const icon=logo.cloneNode(true);icon.className='';scan.prepend(icon);}}
+ $('result-close').textContent=confirmed?'Done':'Close';updateMintResultResume(result);
+}
+function releaseMintTrackingLock(result){if(result.holdsMint){result.holdsMint=false;txBusy=false;updateMint();}}
+async function refreshAfterMint(result){
+ try{if(account===result.session.who)await loadMintInfo();}catch{}
+ try{if(statsPromise)await statsPromise;await refreshCollectionStats();}catch{}
+}
+function scheduleMintPoll(result,delay){
+ if(mintResultSession!==result||result.state!=='pending')return;
+ clearTimeout(result.timer);result.timer=setTimeout(()=>void checkMintTransaction(result),delay);
+}
+async function checkMintTransaction(result){
+ if(mintResultSession!==result||result.state!=='pending'||result.inFlight)return;
+ clearTimeout(result.timer);result.inFlight=true;
+ try{
+  let raw=null;try{raw=await rpc('eth_getTransactionReceipt',[result.hash],6000);}catch{}
+  if(mintResultSession!==result||result.state!=='pending')return;
+  const outcome=parseMintReceipt(result.hash,result.session.who,raw);
+  if(outcome){
+   result.outcome=outcome;result.state=outcome.state;saveMintTracking(result);renderMintResult(outcome.state);releaseMintTrackingLock(result);void refreshAfterMint(result);return;
+  }
+  // A missing receipt or unavailable provider is not a failed transaction.
+  if(Date.now()-result.submittedAt>=MINT_PENDING_LOCK_MS&&!result.delayed){result.delayed=true;renderMintResult('pending');releaseMintTrackingLock(result);}
+ }finally{result.inFlight=false;if(mintResultSession===result&&result.state==='pending')scheduleMintPoll(result,result.delayed?12000:4000);}
+}
+function displayMintResult(session,hash,{restore=false,submittedAt=Date.now()}={}){
+ if(mintResultSession)clearTimeout(mintResultSession.timer);
+ const delayed=Date.now()-submittedAt>=MINT_PENDING_LOCK_MS;
+ const result={session,hash,state:'pending',submittedAt,delayed,holdsMint:!delayed,inFlight:false,timer:null,outcome:null};
+ mintResultSession=result;txBusy=result.holdsMint;updateMint();saveMintTracking(result);
+ renderMintResult('pending');
+ if(!restore){const dialog=$('mint-result');if(!dialog.open)dialog.showModal();updateMintResultResume(result);}
+ void checkMintTransaction(result);
+}
+function reopenMintResult(){if(mintResultSession&&!$('mint-result').open){$('mint-result').showModal();updateMintResultResume(mintResultSession);void checkMintTransaction(mintResultSession);}}
+function closeMintResult(){
+ const result=mintResultSession;if(!result)return;
+ if($('mint-result').open)$('mint-result').close();
+ if(result.state==='pending'){updateMintResultResume(result);return;}
+ clearTimeout(result.timer);mintResultSession=null;updateMintResultResume(null);
+}
+function restoreMintTracking(){
+ if(!isHome)return;
+ try{const stored=JSON.parse(sessionStorage.getItem(MINT_STATUS_KEY)||'null');if(!stored)return;
+  const {hash,who,qty,submittedAt}=stored;
+  if(!/^0x[0-9a-f]{64}$/i.test(hash)||!/^0x[0-9a-f]{40}$/i.test(who)||!Number.isSafeInteger(qty)||qty<1||qty>9||!Number.isFinite(submittedAt)||submittedAt>Date.now()+1000)throw Error('Invalid saved status');
+  const priceWei=BigInt(stored.priceWei),feeEstimate=stored.feeEstimate==null?null:BigInt(stored.feeEstimate);
+  if(priceWei<0n||(feeEstimate!=null&&feeEstimate<0n))throw Error('Invalid saved amount');
+  displayMintResult({who:who.toLowerCase(),qty,priceWei,feeEstimate},hash,{restore:true,submittedAt});
+ }catch{try{sessionStorage.removeItem(MINT_STATUS_KEY)}catch{}}
+}
+$('result-close').onclick=closeMintResult;
+$('mint-result').addEventListener('cancel',e=>{e.preventDefault();closeMintResult();});
+if(isHome){
+ const resume=element('button','','View mint status');resume.id='mint-result-resume';resume.type='button';resume.hidden=true;resume.onclick=reopenMintResult;$('console-pre').after(resume);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mintResultSession)void checkMintTransaction(mintResultSession);});
+}
 let mintReceiptSession=null;
 function receiptMessage(message,kind='error'){
  const node=$('receipt-status');node.textContent=message;node.hidden=!message;
@@ -2827,7 +3128,7 @@ async function checkMintReceipt(session,{confirming=false}={}){
   if(gasResult.status==='rejected')throw gasResult.reason;
   if(balance===null||balance<0n)throw Error('Wallet balance could not be checked. Please try again.');
   if(fee===null)throw Error('Network fees could not be estimated. Please try again.');
-  session.tx=tx;
+  session.tx=tx;session.feeEstimate=fee;
   receiptMessage(changed?'Mint details changed. Review the updated frogs and price.':'',changed?'checking':'error');
   receiptButtons(session,true,false);
   // Price/IDs changing during the final check always requires a new click.
@@ -2851,13 +3152,7 @@ $('receipt-confirm').onclick=async()=>{
   if(!/^0x[a-fA-F0-9]{64}$/.test(hash))throw Error('Wallet did not return a valid transaction hash.');
   // Only close after the wallet actually returns the submitted transaction.
   session.sending=false;closeMintReceipt();txBusy=true;updateMint();
-  try{
-   say('Mint submitted. Waiting for confirmation…','https://etherscan.io/tx/'+hash);
-  const done=await receipt(hash,session.who);say(done?'Mint confirmed!':'Mint pending; check Etherscan.','https://etherscan.io/tx/'+hash);
-  if(account===session.who)await loadMintInfo();
-  const previousStats=statsPromise;if(previousStats)await previousStats;refreshCollectionStats();
-  }catch(e){say('Mint submitted. Check Etherscan for confirmation.','https://etherscan.io/tx/'+hash);}
-  finally{txBusy=false;updateMint();}
+  displayMintResult(session,hash);
  }catch(e){
   session.sending=false;
   if(receiptIsCurrent(session)){receiptMessage(mintReceiptError(e));receiptButtons(session,false,false);}
@@ -2875,6 +3170,6 @@ $('mint').onclick=()=>{
 };
  setInterval(()=>{if(isHome&&document.visibilityState==='visible')refreshCollectionStats()},60000);
  randomizedHomeFrogs();
- initialized.then(()=>{go(routeFromLocation(),false);updateMint();continueExplicitNavigation();});
+ initialized.then(()=>{go(routeFromLocation(),false);updateMint();continueExplicitNavigation();restoreMintTracking();});
 
 </script></body></html>
