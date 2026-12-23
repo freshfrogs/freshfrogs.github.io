@@ -2068,13 +2068,13 @@ body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px a
 #thisheader.mint-station #mint-grid[data-count] {
  --pixel-size:64px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;
  /* Reserve enough vertical space for all nine frogs, regardless of quantity. */
- --mint-stage-height:309px;box-sizing:border-box;
+ --mint-stage-height:318px;box-sizing:border-box;
  width:min(100%,396px);max-width:100%;height:var(--mint-stage-height);min-height:var(--mint-stage-height);
- gap:6px 4px;margin:0 auto;
+ gap:10px 6px;margin:0 auto;
 }
 @supports (width:1cqw){
  #thisheader.mint-station #mint-grid[data-count] {
-  --mint-stage-height:max(var(--mint-preview-size),calc((min(100cqw,396px) - 12px) / 1.45 + 44px));
+  --mint-stage-height:max(var(--mint-preview-size),calc((min(100cqw,396px) - 12px) / 1.45 + 52px));
  }
 }
 #thisheader.mint-station #mint-grid[data-count="0"],
@@ -2091,11 +2091,11 @@ body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px a
    Keep three sprites per full row and center any incomplete final row. */
 #thisheader.mint-station #mint-grid[data-count="2"] .mint-frog {margin-inline:-7px;}
 #thisheader.mint-station #mint-grid[data-count]:not([data-count="0"]):not([data-count="1"]):not([data-count="2"]) {
- padding-block:14px;
+ padding-block:12px;
 }
 #thisheader.mint-station #mint-grid[data-count]:not([data-count="0"]):not([data-count="1"]):not([data-count="2"]) .mint-frog {
  flex:0 0 calc((100% - 12px) / 3)!important;width:calc((100% - 12px) / 3)!important;
- height:auto;aspect-ratio:1.45;margin-inline:-2.5%;
+ height:auto;aspect-ratio:1.45;margin-inline:-1%;
 }
 #thisheader.mint-station #mint-grid .mint-layer-stack {
  position:absolute;top:50%;left:0;display:block;width:100%;height:auto;aspect-ratio:1;
@@ -2428,6 +2428,15 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #thePad .myBar{height:100%;border-radius:0;background:tomato;transition:width .2s ease;}
 #thePad .frog-next-flyz{font:400 11px/1.35 'Open Sans',sans-serif;text-align:center;color:#555;margin:0 0 2px;}
 #thePad .frog-card-owner a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* Connected home: keep the stable preview stage, and give the Pond its own breathing room. */
+body:not([data-pond-view])[data-layout-preview=gallery] #netStatus:has(#mint-grid:not([hidden])) #home-staked-section{
+ margin-top:56px!important;
+}
+body:not([data-pond-view]) #thisheader.mint-station:has(#mint-grid:not([hidden])) #mint-controls{margin-top:8px;}
+@media(max-width:990px){
+ body:not([data-pond-view])[data-layout-preview=gallery] #netStatus:has(#mint-grid:not([hidden])) #home-staked-section{margin-top:46px!important;}
+}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -3399,8 +3408,7 @@ function getProgress(el,hours,stakedKnown){
  bar.title=description;bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progress toward next $FLYZ');
  bar.setAttribute('aria-valuenow',String(Math.round(percent*10)/10));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuetext',description);bar.append(fill);
  const label=element('div','frog_level','Staked: '+days.toLocaleString()+' day'+(days===1?'':'s'));label.style.color='tomato';
- const nextLabel=element('div','frog-next-flyz','Next $FLYZ: '+next.trim());nextLabel.title=description;
- el.append(bar,label,nextLabel);
+ el.append(bar,label);
 }
 function renderProperties(node,attrs,meta,rarityNode){
  node.replaceChildren();
