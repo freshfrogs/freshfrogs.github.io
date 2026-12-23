@@ -2234,6 +2234,21 @@ body[data-pond-view] #home-staked-section #vault-summary {text-align:center;marg
 body[data-pond-view] #vault-summary,body[data-pond-view] #vault-count {color:white;font-size:13px;line-height:1.5;background:transparent;margin:8px auto 0;padding:0;border:0;box-shadow:none;font-weight:400;}
 body[data-pond-view] #feed-status {color:#fff;}
 body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary[hidden],body[data-pond-view] #mint-controls[hidden] {display:none!important;}
+#thePad .frog-card-actions:not([hidden]) {
+ display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:4px;
+ margin:5px 8px 0;padding:0 0 5px;
+}
+#thePad .frog-card-actions .frog_button {
+ box-sizing:border-box;flex:1 1 auto;width:auto;min-width:0;min-height:32px;
+ margin:0!important;padding:4px 6px;white-space:nowrap;font-size:11px;line-height:1.2;
+}
+#transfer-dialog {box-sizing:border-box;width:min(340px,calc(100vw - 24px));font:13px/1.5 'Open Sans',sans-serif;}
+#transfer-dialog h2 {margin:0 0 12px;padding:0;font:700 18px/1.3 'Open Sans',sans-serif;}
+#transfer-dialog label {display:block;font-weight:700;margin:0 0 4px;}
+#transfer-dialog input {box-sizing:border-box;width:100%;margin:0 0 8px;padding:8px;font:12px/1.3 'Open Sans',sans-serif;border:1px solid #333;border-radius:4px;}
+#transfer-dialog .transfer-buttons {display:flex;gap:6px;margin-top:8px;}
+#transfer-dialog .transfer-buttons button {flex:1;margin:0;min-height:34px;}
+#transfer-error {color:#9b3333;margin:0;font-size:12px;}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -2349,6 +2364,15 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
  <button id="viewer-reset" class="frog_button" type="button" hidden>Cancel morph</button>
 </dialog>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div><button type="button" class="frog_button" id="cancel-tx">Cancel</button><button type="button" class="frog_button" id="confirm-tx">Continue</button></div></dialog>
+<dialog id="transfer-dialog" aria-labelledby="transfer-title">
+ <h2 id="transfer-title">Transfer Frog</h2>
+ <form id="transfer-form">
+  <label for="transfer-recipient">Recipient Ethereum address</label>
+  <input id="transfer-recipient" type="text" placeholder="0x…" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42">
+  <p id="transfer-error" role="alert" hidden></p>
+  <div class="transfer-buttons"><button id="transfer-cancel" class="frog_button" type="button">Cancel</button><button class="frog_button" type="submit">Continue</button></div>
+ </form>
+</dialog>
 <dialog id="mint-receipt" aria-labelledby="mint-receipt-title">
  <div class="receipt-body">
  <div id="receipt-grid" aria-label="Selected frogs"></div>
@@ -2421,7 +2445,7 @@ document.getElementById('previewImg').src='data:image/gif;base64,R0lGODlhAAIAAvc
 document.querySelectorAll('[data-route]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();switchLayout(a.dataset.route)}));
 'use strict';
 const NFT='0xbe4bef8735107db540de269ff82c7de9ef68c51b',PAD='0xcb1ee125cff4051a10a55a09b10613876c4ef199',ZERO='0x'+'0'.repeat(40),TOTAL=4040,ORIGINAL='https://freshfrogs.github.io',ARCHIVE='1bde0bcf95';
-const SIG={owner:'6352211e',balance:'70a08231',staker:'94067045',staked:'63c28db1',rewards:'f854a27f',stake:'a694fc3a',withdraw:'2e1a7d4d',claim:'372500ab',approved:'e985e9c5',approve:'a22cb465',tokenApproved:'081812fc',approveToken:'095ea7b3'};
+const SIG={owner:'6352211e',balance:'70a08231',staker:'94067045',staked:'63c28db1',rewards:'f854a27f',stake:'a694fc3a',withdraw:'2e1a7d4d',claim:'372500ab',approved:'e985e9c5',approve:'a22cb465',tokenApproved:'081812fc',approveToken:'095ea7b3',safeTransfer:'42842e0e'};
 // Downloaded/local copies use an isolated, deterministic test wallet. Production
 // uses the existing real-wallet implementation, with live read-only endpoints.
 const localIds=new Set(Object.keys(EMBEDDED_ART).map(Number));
@@ -2996,10 +3020,10 @@ function renderProperties(node,attrs,meta,rarityNode){
  rarityNode.setAttribute('aria-label',percentile===null?'Rarity unavailable':percentile<1?'Rarity: top less than one percent':'Rarity: '+rarityLabel);
  if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const l=document.createDocumentFragment();l.append(t.trait_type+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=t.value;l.append(frog);}else l.append(t.value);node.append(l,document.createElement('br'))}
 }
-function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);card.owner.textContent=owner?truncateAddress(owner):'—';card.owner.title=owner||'Owner not yet available';if(addr(owner))card.owner.href='https://etherscan.io/address/'+owner;else card.owner.removeAttribute('href');card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'Staked':'Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';label.style.color='tomato';card.progress.append(label);}
- renderProperties(card.properties,attrs,meta,card.rarity);card.article.querySelector('.frog-card-footer').before(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
+function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);card.owner.textContent=owner?(account&&owner.toLowerCase()===account.toLowerCase()?'You':truncateAddress(owner)):'—';card.owner.title=owner||'Owner not yet available';if(addr(owner))card.owner.href='https://etherscan.io/address/'+owner;else card.owner.removeAttribute('href');card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'Staked':'Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';label.style.color='tomato';card.progress.append(label);}
+ renderProperties(card.properties,attrs,meta,card.rarity);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
- if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>walletAction(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action,morph)}
+ if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>walletAction(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action,morph);if(owned){const transfer=element('button','frog_button','Transfer');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
 }
 const cardDetailJobs=[];let cardDetailsActive=0;
 function scheduleCardDetails(card,attrs,version){
@@ -3076,7 +3100,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
  const pic=image(id);pic.className='frogImg3';pic.loading='eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
  picture.onclick=()=>selectFrog(id,{reveal:true});picture.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFrog(id,{reveal:true})}};
  const progress=article.querySelector('#staked_'+id),ownerNode=article.querySelector('#owner_'+id),rarityNode=article.querySelector('#rarity_'+id),props=article.querySelector('#prop_'+id);
- const actions=element('div');actions.style.cssText='width:fit-content;margin:8px auto';actions.hidden=true;
+ const actions=element('div','frog-card-actions');actions.hidden=true;
  if($('mint-topbar'))addHomeFrogMarketLinks(article,id);
  $('thePad').append(article);
  const card={source,data:source,article,owner:ownerNode,rarity:rarityNode,progress,properties:props,actions};rows.set(id,card);schedulePrice(card,id,version);
@@ -3225,13 +3249,33 @@ async function send(to,data,title,copy,expected=account){
  say('Transaction submitted. Waiting for confirmation…','https://etherscan.io/tx/'+hash);
  const done=await receipt(hash,expected);say(done?'Transaction confirmed.':'Transaction pending; check Etherscan.','https://etherscan.io/tx/'+hash);return done
 }
-async function walletAction(action,id){
+let transferDraft=null;
+function transferRecipient(value,who){
+ const to=String(value||'').trim().toLowerCase();
+ if(!addr(to)||[ZERO,PAD,NFT,who].includes(to))throw Error('Enter a valid recipient address other than your own or the Fresh Frogs contracts.');
+ return to;
+}
+function openTransfer(id){
+ if(!account||txBusy||!valid(id))return;
+ transferDraft={id,who:account};
+ $('transfer-title').textContent='Transfer Frog #'+id;
+ $('transfer-recipient').value='';$('transfer-error').hidden=true;
+ $('transfer-dialog').showModal();
+}
+$('transfer-cancel').onclick=()=>$('transfer-dialog').close();
+$('transfer-dialog').addEventListener('close',()=>{transferDraft=null;});
+$('transfer-form').onsubmit=e=>{
+ e.preventDefault();const draft=transferDraft;if(!draft||account!==draft.who||txBusy){$('transfer-dialog').close();return;}
+ let to;try{to=transferRecipient($('transfer-recipient').value,draft.who)}catch(error){$('transfer-error').textContent=error.message;$('transfer-error').hidden=false;return;}
+ $('transfer-dialog').close();void walletAction('transfer',draft.id,to);
+};
+async function walletAction(action,id,recipient){
  if(!account){say('Connect your Ethereum wallet first.');return}
  if(txBusy)return;txBusy=true;const who=account;
  if(action==='approve-staking'){approvalVersion++;renderApprovalStatus('pending');}
  try{
  await activeAccount(who);
- if(action==='stake'||action==='withdraw'){if(!valid(id))throw Error('Invalid Frog ID.')}
+ if(action==='stake'||action==='withdraw'||action==='transfer'){if(!valid(id))throw Error('Invalid Frog ID.')}
  if(action==='approve-staking'){
   const approved=decodeApproval(await callWallet(NFT,SIG.approved,who,PAD));
   if(approved){renderApprovalStatus('approved');return;}
@@ -3254,6 +3298,14 @@ async function walletAction(action,id){
   const [staker,owner]=await Promise.all([callWallet(PAD,SIG.staker,id).then(asAddress),callWallet(NFT,SIG.owner,id).then(asAddress)]);
   if(staker!==who||owner!==PAD)throw Error('This frog is not staked by your connected wallet.');
   if(await send(PAD,'0x'+SIG.withdraw+word(id),'Unstake Frog #'+id,'This returns the frog to your wallet and resets its continuous staking progress. Your wallet will display gas fees.',who)){liveCache.delete(id);allStakeTransfers=null;invalidatePondCache();stakeDateCache.delete(id+':'+who);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go(isHome?'home':'pond',false)}
+ }else if(action==='transfer'){
+  const to=transferRecipient(recipient,who);
+  const [owner,staker]=await Promise.all([callWallet(NFT,SIG.owner,id).then(asAddress),callWallet(PAD,SIG.staker,id).then(asAddress)]);
+  if(owner!==who||staker!==ZERO)throw Error('Only an unstaked frog currently held by your wallet can be transferred.');
+  if(await send(NFT,'0x'+SIG.safeTransfer+word(who)+word(to)+word(id),'Transfer Frog #'+id,
+    'This permanently transfers Frog #'+id+' to '+to+'. Check the full recipient address carefully. Your wallet will show the Ethereum gas fee.',who)){
+   liveCache.delete(id);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go('pond',false);
+  }
  }else if(action==='claim'){
   const available=BigInt(await callWallet(PAD,SIG.rewards,who));if(available<=0n)throw Error('No claimable rewards.');
   if(await send(PAD,'0x'+SIG.claim,'Claim $FLYZ','Claim available rewards from the original Fresh Frogs staking contract. Your wallet will display gas fees.',who)&&account===who)await loadWallet(seq)
