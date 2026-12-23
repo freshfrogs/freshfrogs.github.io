@@ -132,13 +132,94 @@ async function listProfiles(url,env){
  return response({profiles,unavailable,...(unavailable?{upstreamStatus:[...statuses]}:{})});
 }
 
+
+// Collection sales are public, but only this fixed endpoint can use the secret.
+// Save a single compact snapshot for every visitor; never fan out by token.
+const MARKET_KEY="market:sales:v1", MARKET_REFRESH=3600000, MARKET_RETRY=900000, MARKET_PAGE_BUDGET=4;
+let marketFlight=null;
+function saleRecord(event){
+ const asset=event?.nft||event?.asset,p=event?.payment,id=Number(asset?.identifier??asset?.token_id);
+ const ts=Number(event?.event_timestamp),currency=String(p?.symbol||p?.currency||"").toUpperCase(),wei=String(p?.quantity??"");
+ if(event?.event_type!=="sale"||!isId(id)||String(asset?.contract||"").toLowerCase()!==COLLECTION||!["ETH","WETH"].includes(currency)||Number(p?.decimals)!==18||!/^\d{1,78}$/.test(wei)||BigInt(wei)<=0n||!Number.isSafeInteger(ts)||ts<=0||ts>Date.now()/1000+300)return null;
+ return {id,wei,currency,ts};
+}
+async function marketPage(env,params){
+ if(!env.OPENSEA_API_KEY)throw Error("OpenSea is not configured");
+ const q=new URLSearchParams({event_type:"sale",limit:"100",...params});
+ const r=await fetch("https://api.opensea.io/api/v2/events/collection/fresh-frogs?"+q,{
+  headers:{"Accept":"application/json","X-API-KEY":env.OPENSEA_API_KEY},redirect:"manual",signal:AbortSignal.timeout(10000)
+ });
+ if(!r.ok){const retry=Number(r.headers.get("Retry-After"));throw Object.assign(Error("OpenSea sale feed unavailable"),{retry:Number.isFinite(retry)&&retry>0?Math.min(3600000,retry*1000):0});}
+ const j=await r.json(),events=j.asset_events||j.events;
+ if(!Array.isArray(events))throw Error("Invalid sale feed");
+ return {sales:events.map(saleRecord).filter(Boolean),next:typeof j.next==="string"&&j.next.length<4096&&j.next?j.next:null};
+}
+async function refreshMarket(env,previous){
+ const now=Date.now(),old=previous||{},sales={...(old.sales||{})};
+ let budget=MARKET_PAGE_BUDGET,checkedAt=old.checkedAt||0,backfill=old.backfill||null,complete=!!old.complete;
+ const merge=page=>{for(const record of page.sales){const prior=sales[record.id];if(!prior||record.ts>prior.ts)sales[record.id]=record;}};
+ const scan=async(params,cursor,limit)=>{
+  let next=cursor,finished=false;
+  const seen=new Set();
+  for(let n=0;n<limit&&budget>0;n++){
+   if(next&&seen.has(next))throw Error("Repeated sale cursor");if(next)seen.add(next);
+   budget--;const page=await marketPage(env,{...params,...(next?{next}:{})});merge(page);next=page.next;
+   if(!next){finished=true;break;}
+  }
+  return {next,finished};
+ };
+ let error=false,retry=0;
+ try{
+  if(!checkedAt){
+   const initial=await scan({},null,budget);backfill=initial.next;complete=initial.finished;checkedAt=now;
+  }else{
+   const recent=await scan({after:String(Math.max(0,Math.floor(checkedAt/1000)-86400))},null,complete?budget:Math.min(2,budget));
+   if(recent.finished)checkedAt=now;
+   if(!complete&&backfill&&budget>0){const older=await scan({},backfill,budget);backfill=older.next;complete=older.finished;}
+  }
+ }catch(e){error=true;retry=Math.max(MARKET_RETRY,e.retry||0);}
+ const snapshot={sales,checkedAt,backfill,complete,retryAt:now+(error?retry:MARKET_REFRESH),unavailable:error&&!checkedAt};
+ // The one KV write occurs only after a refresh, never on cache hits.
+ await env.MORPHS.put(MARKET_KEY,JSON.stringify(snapshot));
+ return snapshot;
+}
+function marketResponse(snapshot,cacheSeconds=300){
+ const body={sales:Object.values(snapshot?.sales||{}),asOf:snapshot?.checkedAt||null,complete:!!snapshot?.complete,unavailable:!snapshot?.checkedAt};
+ const res=response(body,body.unavailable?503:200);
+ res.headers.set("Cache-Control","public, max-age="+cacheSeconds);
+ return res;
+}
+async function publicMarket(request,env,ctx){
+ // Use one canonical edge-cache key; query strings cannot force API refreshes.
+ const edgeKey=new Request(new URL("/v2/sales",request.url).href);
+ const cache=typeof caches!=="undefined"?caches.default:null;
+ if(cache){try{const hit=await cache.match(edgeKey);if(hit)return hit;}catch{}}
+ let snapshot;
+ try{snapshot=await env.MORPHS.get(MARKET_KEY,"json");}
+ catch{return marketResponse(null,60);} // Don't spend API quota if shared storage is unavailable.
+ if(!snapshot||Date.now()>=Number(snapshot.retryAt||0)){
+  const refresh=()=>{
+   if(!marketFlight)marketFlight=refreshMarket(env,snapshot).finally(()=>{marketFlight=null;});
+   return marketFlight;
+  };
+  if(snapshot?.checkedAt&&ctx?.waitUntil){
+   // Keep showing the last verified data while refreshing in the background.
+   ctx.waitUntil(refresh().catch(()=>{}));
+  }else{try{snapshot=await refresh();}catch{return marketResponse(snapshot,60);}}
+ }
+ const result=marketResponse(snapshot,snapshot?.checkedAt?300:60);
+ if(cache&&ctx?.waitUntil)ctx.waitUntil(cache.put(edgeKey,result.clone()).catch(()=>{}));
+ return result;
+}
+
 export default {
- async fetch(request,env){
+ async fetch(request,env,ctx){
   const url=new URL(request.url), path=url.pathname;
   const legacy=path==="/morphs"||path==="/allMorphs"||path==="/saveMorph";
   if(request.method==="OPTIONS")return response({},200,legacy);
   try{
    if(request.method==="GET"&&path==="/v2/profiles")return await listProfiles(url,env);
+   if(request.method==="GET"&&path==="/v2/sales")return await publicMarket(request,env,ctx);
    if(request.method==="GET"&&path==="/v2/health")return response({ok:true,version:2,algorithm:ALGO});
    if(request.method==="GET"&&path==="/v2/morphs"){
     const raw=url.searchParams.get("tokens")||"";
