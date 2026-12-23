@@ -2183,12 +2183,25 @@ body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px a
 /* The shared homepage template and its own CSS handle everything above the
    wallet bar. Only the Pond-specific content below it has special styling. */
 body[data-pond-view] #pond-wallet-panel {box-sizing:border-box;width:min(422px,calc(100% - 24px));margin:0 auto;color:#fff;}
-body[data-pond-view] #pond-wallet-panel #wallet-detail:not([hidden]) {box-sizing:border-box;width:100%;max-width:none;margin:0 auto;padding:10px 12px;background:antiquewhite;border:1px solid #292929;border-radius:5px;box-shadow:3px 3px rgb(122 122 122 / 20%);color:#333;}
-body[data-pond-view] #pond-wallet-panel #wallet-balance {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;margin:1px 0 9px;font-size:13px;text-align:center;}
-body[data-pond-view] #pond-wallet-panel #wallet-balance span {font-weight:600;color:#333;line-height:1.5;display:block;}
-body[data-pond-view] #pond-wallet-panel #wallet-counts {border-left:1px solid #cbbda8;}
-body[data-pond-view] #pond-wallet-panel #claim-rewards {margin:0 auto;padding:7px 8px;min-height:36px;width:100%;max-width:none;box-sizing:border-box;background:white;}
-body[data-pond-view] #pond-wallet-panel #claim-rewards:disabled {background:#efe6d7;color:#777;}
+body[data-pond-view] #netStatus #collection-stats > .pond-wallet-stat[hidden] {display:none!important;}
+body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats > .pond-wallet-stat:not([hidden]) {
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
+ border:0!important;border-top:1px solid #b7aa96!important;margin:5px 0 0!important;padding:5px 1px 1px!important;
+}
+body[data-pond-view] #pond-wallet-panel #wallet-detail:not([hidden]) {
+ box-sizing:border-box;display:grid;grid-template-columns:min(90px,27.5%) minmax(0,1fr) min(90px,27.5%);gap:6px;
+ width:100%;max-width:none;margin:0 auto;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+body[data-pond-view] #pond-wallet-panel #claim-rewards {
+ grid-column:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ width:100%!important;min-width:0;max-width:none;height:42px;min-height:42px;
+ margin:0!important;padding:4px 8px!important;background:#4d9856;color:#fff!important;
+ border:1px solid #315735!important;border-radius:5px;box-shadow:3px 3px rgb(122 122 122 / 20%);
+ font:700 12px/1.15 'Open Sans',sans-serif;white-space:nowrap;cursor:pointer;
+}
+body[data-pond-view] #pond-wallet-panel #claim-rewards strong {font:inherit;color:inherit!important;}
+body[data-pond-view] #pond-wallet-panel #claim-rewards:hover:not(:disabled) {background:#41864a;}
+body[data-pond-view] #pond-wallet-panel #claim-rewards:disabled {background:#e7ddcd;border-color:#b7aa96!important;color:#777!important;cursor:default;}
 body[data-pond-view] #pond-wallet-panel #console-pre {color:white;font-size:13px;line-height:1.5;margin:8px auto 0;}
 body[data-pond-view] #pond-wallet-panel #console-pre:empty {display:none;}
 body[data-pond-view][data-layout-preview=gallery] #netStatus #home-staked-section {margin:24px auto 0;}
@@ -2217,8 +2230,7 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
             <div id="pond-wallet-panel">
               <div id="wallet-detail" hidden>
                 <strong id="account-text" hidden></strong><a id="disconnect-wallet" href="#" hidden>Disconnect</a>
-                <div id="wallet-balance"><span id="wallet-owned"></span><span id="wallet-counts"></span></div>
-                <button id="claim-rewards" class="frog_button" type="button" title="Claim available $FLYZ rewards" disabled><strong id="claim-value">Claim $FLYZ</strong></button>
+                <button id="claim-rewards" class="frog_button" type="button" title="Claim your full available $FLYZ reward balance" disabled><strong id="claim-value">Claim $FLYZ</strong></button>
               </div>
               <div id="mint-controls" hidden><button id="mint" type="button" hidden disabled></button></div>
               <div id="console-pre" class="console_pre" role="status"></div>
@@ -2380,6 +2392,8 @@ if(!isHome){
  for(const [slot,selector] of [['pond-intro-slot','.front-intro'],['pond-stats-slot','#pre'],['pond-bar-slot','#mint-topbar']]){
   const node=home.querySelector(selector).cloneNode(true);document.getElementById(slot).replaceWith(node);
  }
+ const stats=document.querySelector('#original-layout #collection-stats');
+ stats.insertAdjacentHTML('beforeend','<div class="pond-wallet-stat" hidden><dt>Owned</dt><dd id="wallet-owned">—</dd></div><div class="pond-wallet-stat" hidden><dt>Staked</dt><dd id="wallet-counts">—</dd></div><div class="pond-wallet-stat" hidden><dt>Claimable $FLYZ</dt><dd id="wallet-flyz">—</dd></div>');
  const stakeLink=document.querySelector('#original-layout .intro-copy [data-route="pond"]');
  if(stakeLink){stakeLink.removeAttribute('data-route');stakeLink.addEventListener('click',e=>{e.preventDefault();document.getElementById('connect-wallet').scrollIntoView({behavior:'smooth',block:'center'});});}
 }
@@ -2685,9 +2699,9 @@ async function clientApi(path){
  if(u.pathname==='/wallet'){
   const who=q.get('address');if(!addr(who))throw Error('Invalid address');
   const [owned,staked,reward,balance]=await Promise.allSettled([holdings(who,q.get('pageKey')),publicCall(PAD,SIG.staked,who).then(decodeStaked),publicCall(PAD,SIG.rewards,who),publicCall(NFT,SIG.balance,who)]);
-  let amount=null;try{if(reward.status==='fulfilled'){const n=BigInt(reward.value);amount=(n/10n**18n).toString()+'.'+(n%10n**18n).toString().padStart(18,'0').slice(0,6);}}catch{}
+  let amount=null,rewardsWei=null;try{if(reward.status==='fulfilled'){const n=BigInt(reward.value);if(n>=0n){rewardsWei=n.toString();amount=(n/10n**18n).toString()+'.'+(n%10n**18n).toString().padStart(18,'0');}}}catch{}
   if(owned.status!=='fulfilled'&&staked.status!=='fulfilled')throw Error('Wallet ownership data not available.');
-  return {owned:owned.status==='fulfilled'?owned.value.ids:null,next:owned.status==='fulfilled'?owned.value.pageKey:null,staked:staked.status==='fulfilled'?staked.value:null,rewards:amount,balance:balance.status==='fulfilled'?asNumber(balance.value):null};
+  return {owned:owned.status==='fulfilled'?owned.value.ids:null,next:owned.status==='fulfilled'?owned.value.pageKey:null,staked:staked.status==='fulfilled'?staked.value:null,rewards:amount,rewardsWei,balance:balance.status==='fulfilled'?asNumber(balance.value):null};
  }
  throw Error('This data view is unavailable');
 }
@@ -3081,7 +3095,9 @@ function setAccount(a){
  connectButton.title=a?'Disconnect '+a:'Connect Ethereum wallet';
  connectButton.setAttribute('aria-label',a?'Disconnect wallet '+a:'Connect Wallet');
  $('mint-controls').hidden=!isHome||!a;$('wallet-detail').hidden=isHome||!a;
- $('account-text').textContent=a?sh(a):'';if(isHome)$('disconnect-wallet').title=a?'Wallet: '+a:'';$('wallet-counts').textContent=a?'Loading wallet data…':'';
+ $('account-text').textContent=a?sh(a):'';if(isHome)$('disconnect-wallet').title=a?'Wallet: '+a:'';
+ if(!isHome){for(const field of document.querySelectorAll('.pond-wallet-stat'))field.hidden=!a;renderWalletStats(null,null,null);}
+ else $('wallet-counts').textContent=a?'Loading wallet data…':'';
  $('claim-rewards').disabled=true;$('mint').disabled=!a;
  if(isHome){mintMessage=a?'Checking mint availability…':'';updateMint();}
  liveCache.clear()
@@ -3119,12 +3135,26 @@ function disconnectWallet(){
 $('connect-wallet').onclick=e=>{e.preventDefault();if(account)disconnectWallet();else connect()};
 $('disconnect-wallet').onclick=e=>{e.preventDefault();disconnectWallet()};
 
+// Display whole tokens without converting raw wei to an imprecise Number.
+function wholeFlyz(raw){
+ if(raw===null||raw===undefined)return null;
+ try{const n=BigInt(raw);return n>=0n?{whole:(n/10n**18n).toLocaleString('en-US'),claimable:n>0n}:null;}catch{return null;}
+}
+function renderWalletStats(owned,staked,rewardsWei){
+ const count=n=>n===null||n===undefined?'—':Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n).toLocaleString('en-US'):'—';
+ const reward=wholeFlyz(rewardsWei);
+ $('wallet-owned').textContent=count(owned);
+ $('wallet-counts').textContent=count(staked);
+ if($('wallet-flyz')){$('wallet-flyz').textContent=reward?reward.whole:'—';$('wallet-flyz').title=reward?'Whole $FLYZ displayed. Claiming includes any fractional rewards.':'Claimable rewards unavailable';}
+ if($('claim-value'))$('claim-value').textContent='Claim $FLYZ';
+ $('claim-rewards').disabled=!reward||!reward.claimable;
+}
 async function loadWallet(version){
  if(!account)return;const wv=++walletSeq,who=account;
  try{const result=await api('wallet?address='+who);if(account!==who||wv!==walletSeq)return;walletData=result;
- $('wallet-owned').textContent=result.balance===null?'Owned count unavailable':result.balance+' owned';$('wallet-counts').textContent=result.staked===null?'Staking unavailable':result.staked.length+' staked';if($('claim-value'))$('claim-value').textContent=result.rewards===null?'Rewards unavailable':'Claim '+String(result.rewards).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1')+' $FLYZ ↗';$('claim-rewards').disabled=!result.rewards||Number(result.rewards)<=0;
+ renderWalletStats(result.balance,result.staked===null?null:result.staked.length,result.rewardsWei);
  if(page==='pond'&&version===seq){items=[...(result.staked||[]).map(id=>({id,staker:who})),...(result.owned||[]).filter(id=>!(result.staked||[]).includes(id)).map(id=>({id,owner:who}))];nextKey=result.next;status(result.owned===null?'Owned token list unavailable. Staked frogs shown where available.':items.length?'':'No Fresh Frogs are held by this wallet.');await appendPage(version)}
- }catch(e){if(account!==who||wv!==walletSeq)return;try{let [bal,reward]=await Promise.all([callWallet(NFT,SIG.balance,who),callWallet(PAD,SIG.rewards,who)]);$('wallet-owned').textContent=Number(BigInt(bal))+' owned';$('wallet-counts').textContent='Staking count unavailable';if($('claim-value'))$('claim-value').textContent='Claim '+(Number(BigInt(reward))/1e18).toFixed(4)+' $FLYZ ↗';$('claim-rewards').disabled=BigInt(reward)<=0n;}catch{$('wallet-counts').textContent='Live wallet data unavailable.'}if(page==='pond'&&version===seq)status('The NFT index is unavailable right now. Search a token ID to inspect it.')}
+ }catch(e){if(account!==who||wv!==walletSeq)return;try{let [bal,reward]=await Promise.all([callWallet(NFT,SIG.balance,who),callWallet(PAD,SIG.rewards,who)]);if(account!==who||wv!==walletSeq)return;renderWalletStats(Number(BigInt(bal)),null,BigInt(reward));}catch{if(account!==who||wv!==walletSeq)return;renderWalletStats(null,null,null);}if(page==='pond'&&version===seq)status('The NFT index is unavailable right now. Search a token ID to inspect it.')}
 }
 function confirmTx(title,copy){return new Promise(resolve=>{confirmResolve=resolve;$('confirm-title').textContent=title;$('confirm-copy').textContent=copy;$('confirm-dialog').showModal()})}
 function resolveTx(value){const resolve=confirmResolve;confirmResolve=null;$('confirm-dialog').close();if(resolve)resolve(value)}
