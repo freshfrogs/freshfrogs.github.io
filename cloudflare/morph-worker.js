@@ -100,12 +100,45 @@ async function saveMorph(request,env){
  await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(mostRecent));
  return response({ok:true,morph:mostRecent,superseded:mostRecent.revision!==record.revision});
 }
+
+// Public OpenSea display names only; the API key stays in the encrypted Worker secret.
+async function publicProfile(env,address){
+ const key="profile:v1:"+address;
+ const cached=await env.MORPHS.get(key,"json").catch(()=>null);
+ if(cached&&Object.hasOwn(cached,"username"))return cached.username;
+ if(!env.OPENSEA_API_KEY)throw Error("Profile lookup is not configured");
+ const r=await fetch("https://api.opensea.io/api/v2/accounts/"+address,{
+  headers:{"Accept":"application/json","X-API-KEY":env.OPENSEA_API_KEY},
+  redirect:"error",signal:AbortSignal.timeout(7000)
+ });
+ let username=null;
+ if(r.ok){
+  const j=await r.json();
+  const n=j.username??j.account?.username;
+  if(typeof n==="string"&&n.trim()&&n.length<=100&&!/[\u0000-\u001f\u007f]/.test(n))username=n.trim();
+ }else if(r.status!==404)throw Error("OpenSea profile service unavailable");
+ await env.MORPHS.put(key,JSON.stringify({username}),{expirationTtl:username?86400:21600}).catch(()=>{});
+ return username;
+}
+async function listProfiles(url,env){
+ const raw=(url.searchParams.get("addresses")||"").toLowerCase(),list=[...new Set(raw.split(","))];
+ if(list.length>8||list.some(a=>!isAddress(a)))fail("Supply up to eight Ethereum addresses.");
+ const results=await Promise.allSettled(list.map(address=>publicProfile(env,address)));
+ const profiles={};let unavailable=false;
+ for(let i=0;i<list.length;i++){
+  if(results[i].status==="fulfilled")profiles[list[i]]=results[i].value;
+  else unavailable=true;
+ }
+ return response({profiles,unavailable});
+}
+
 export default {
  async fetch(request,env){
   const url=new URL(request.url), path=url.pathname;
   const legacy=path==="/morphs"||path==="/allMorphs"||path==="/saveMorph";
   if(request.method==="OPTIONS")return response({},200,legacy);
   try{
+   if(request.method==="GET"&&path==="/v2/profiles")return await listProfiles(url,env);
    if(request.method==="GET"&&path==="/v2/health")return response({ok:true,version:2,algorithm:ALGO});
    if(request.method==="GET"&&path==="/v2/morphs"){
     const raw=url.searchParams.get("tokens")||"";
