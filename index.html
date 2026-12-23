@@ -1942,6 +1942,36 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:first-child
  }
 }
 </style>
+<style id="desktop-inline-mint-panel">
+/* Homepage: use the same inline mint station as mobile, rather than a sticky sidebar. */
+@media (min-width:991px) {
+ body[data-layout-preview=gallery] #original-layout .wrapper:has(#mobile-mint-host .mint-station) {
+  display:block;width:min(100%,var(--main));
+ }
+ body[data-layout-preview=gallery] #netStatus {
+  --desktop-inline-width:min(422px, calc(100% - 24px));
+ }
+ body[data-layout-preview=gallery] #netStatus #mobile-mint-host {
+  display:block;width:100%;box-sizing:border-box;margin:6px auto 12px;padding:0;
+ }
+ body[data-layout-preview=gallery] #netStatus #mobile-mint-host #thisheader.mint-station {
+  position:static!important;float:none;margin:0 auto!important;max-height:none;
+  overflow:visible;border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;padding-top:0!important;
+ }
+ body[data-layout-preview=gallery] #mobile-mint-host #thisheader.mint-station #mintingTray {
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+ }
+ body[data-layout-preview=gallery] #mobile-mint-host #thisheader.mint-station:has(#mint-topbar:not([hidden])) {
+  width:var(--desktop-inline-width)!important;max-width:none!important;
+  padding-left:0!important;padding-right:0!important;
+ }
+ body[data-layout-preview=gallery] #mobile-mint-host #thisheader.mint-station:has(#mint-topbar:not([hidden])) #mint-topbar:not([hidden]) {
+  width:100%!important;margin-left:0!important;margin-right:0!important;
+  grid-template-columns:min(90px, 27.5%) minmax(0,1fr) min(90px, 27.5%);
+ }
+}
+</style>
 <style id="mint-result-style">
 #mint-result {
  box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
@@ -2180,9 +2210,8 @@ let viewerTrigger=null,viewerMode='frog',homeMorphLayers=[];
 function placePreview(){
  const mobile=narrowLayout.matches;
  if(isHome){
-  const host=$('mobile-mint-host'),wrapper=$('original-layout').querySelector('.wrapper');
-  if(mobile){if(previewHeader.parentElement!==host)host.append(previewHeader);}
-  else if(previewHeader.parentElement!==wrapper)wrapper.prepend(previewHeader);
+  const host=$('mobile-mint-host');
+  if(previewHeader.parentElement!==host)host.append(previewHeader);
   previewHeader.hidden=false;
  }else previewHeader.hidden=mobile;
  if(!mobile&&frogViewer.open)frogViewer.close();
