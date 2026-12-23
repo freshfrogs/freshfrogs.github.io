@@ -2771,10 +2771,12 @@ function getProgress(el,hours,stakedKnown){if(!stakedKnown)return;const level=ho
 function renderProperties(node,attrs,meta){
  node.replaceChildren();
  const rank=frogRarityRanks.get(Number(meta.id));
- const rankRow=element('div','frog-rarity-row'),rankValue=element('strong','frog-rarity-value',rank!=null?'#'+rank.toLocaleString()+' / '+TOTAL.toLocaleString():'—');
- rankRow.append(element('span','','Rarity Rank'),rankValue);
- rankRow.title='Rank #1 is rarest, calculated across all 4,040 original frog records from inverse trait frequencies, including absent traits.';
- rankRow.setAttribute('aria-label',rank!=null?'Rarity rank '+rank+' of '+TOTAL:'Rarity rank unavailable');
+ const percentile=rank!=null?rank/TOTAL*100:null;
+ const rarityLabel=percentile===null?'—':percentile<1?'Top <1%':'Top '+Math.ceil(percentile-1e-10)+'%';
+ const rankRow=element('div','frog-rarity-row'),rankValue=element('strong','frog-rarity-value',rarityLabel);
+ rankRow.append(element('span','','Rarity'),rankValue);
+ rankRow.title=percentile===null?'Rarity unavailable':'Top '+percentile.toFixed(2)+'% of all 4,040 original frogs, calculated from inverse trait frequencies, including absent traits.';
+ rankRow.setAttribute('aria-label',percentile===null?'Rarity unavailable':percentile<1?'Rarity: top less than one percent':'Rarity: '+rarityLabel);
  node.append(rankRow);
  if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const l=document.createDocumentFragment();l.append(t.trait_type+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=t.value;l.append(frog);}else l.append(t.value);node.append(l,document.createElement('br'))}
  if(meta.staker||meta.vault){if(Number.isFinite(meta.hours))node.append('Staked: '+Math.floor(meta.hours/24)+' days'+(meta.hours>=720?' 🔥':''),document.createElement('br'));else node.append(element('div','',meta.durationChecked?'Staked: duration unavailable':'Staked: checking duration…'))}
