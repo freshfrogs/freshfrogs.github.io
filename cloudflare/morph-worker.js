@@ -1,0 +1,136 @@
+// Fresh Frogs persistent, site-only morph records; legacy KV records are preserved.
+const COLLECTION = "0xbe4bef8735107db540de269ff82c7de9ef68c51b";
+const STAKING = "0xcb1ee125cff4051a10a55a09b10613876c4ef199";
+const SITE = "https://freshfrogs.github.io";
+const ZERO = "0x" + "0".repeat(40);
+const ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+const RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth-mainnet.g.alchemy.com/public"];
+const MAX_AGE = 300000, ALGO = "pond-blend-v1";
+const isId = n => Number.isInteger(n) && n >= 1 && n <= 4040;
+const isAddress = s => typeof s === "string" && /^0x[0-9a-f]{40}$/.test(s);
+const word = n => typeof n === "string" && n.startsWith("0x") ? n.slice(2).padStart(64,"0") : BigInt(n).toString(16).padStart(64,"0");
+const hex = bytes => Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+const prefix = id => "v2:morph:" + String(id).padStart(4,"0") + ":";
+const currentKey = id => "v2:token:" + String(id).padStart(4,"0");
+function response(body,status=200,legacy=false){
+ return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json;charset=utf-8","Cache-Control":"no-store","Access-Control-Allow-Origin":legacy?"*":SITE,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}});
+}
+function fail(message,status=400){const error=new Error(message);error.status=status;throw error;}
+function morphMessage(v){
+ return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+}
+async function rpc(calls){
+ for(const endpoint of RPCS){
+  try{
+   const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(calls.map(([method,params],i)=>({jsonrpc:"2.0",id:i+1,method,params}))),signal:AbortSignal.timeout(9000)});
+   if(!res.ok)continue;
+   const json=await res.json();if(!Array.isArray(json))continue;
+   const values=calls.map((_,i)=>json.find(x=>x.id===i+1));
+   if(values.every(x=>x&&typeof x.result==="string"&&!x.error))return values.map(x=>x.result);
+  }catch{}
+ }
+ fail("Ethereum verification is temporarily unavailable. Please retry.",503);
+}
+function addressResult(value){
+ if(typeof value!=="string"||!/^0x[0-9a-f]{64}$/i.test(value)||!/^0x0{24}/i.test(value))fail("Invalid Ethereum ownership response.",503);
+ return "0x"+value.slice(-40).toLowerCase();
+}
+function call(to,data,block){return ["eth_call",[{to,data},block]];}
+async function verifyIntent(v,signature){
+ const bytes=new TextEncoder().encode(morphMessage(v));
+ const head=new TextEncoder().encode("\x19Ethereum Signed Message:\n"+bytes.length);
+ const [hash,block]=await rpc([["web3_sha3",["0x"+hex(head)+hex(bytes)]],["eth_blockNumber",[]]]);
+ if(!/^0x[0-9a-f]{64}$/i.test(hash)||!/^0x[0-9a-f]+$/i.test(block))fail("Invalid Ethereum verification response.",503);
+ const r=signature.slice(2,66),s=signature.slice(66,130);
+ let recovery=parseInt(signature.slice(130),16);if(recovery===0||recovery===1)recovery+=27;
+ if((recovery!==27&&recovery!==28)||BigInt("0x"+r)===0n||BigInt("0x"+r)>=ORDER||BigInt("0x"+s)===0n||BigInt("0x"+s)>ORDER/2n)fail("Invalid wallet signature.",401);
+ const [signer,baseOwner,baseStaker,donorOwner,donorStaker]=await rpc([
+  call("0x0000000000000000000000000000000000000001",hash+word(recovery)+r+s,block),
+  call(COLLECTION,"0x6352211e"+word(v.baseId),block),
+  call(STAKING,"0x94067045"+word(v.baseId),block),
+  call(COLLECTION,"0x6352211e"+word(v.donorId),block),
+  call(STAKING,"0x94067045"+word(v.donorId),block)
+ ]);
+ if(signer==="0x"||addressResult(signer)!==v.wallet)fail("Wallet signature does not match.",401);
+ if(addressResult(baseOwner)!==STAKING||addressResult(baseStaker)!==v.wallet)fail("You must have this frog staked in your wallet.",403);
+ const donor=addressResult(donorOwner);
+ if(donor!==v.wallet&&(donor!==STAKING||addressResult(donorStaker)!==v.wallet))fail("The partner frog must be owned or staked by your wallet.",403);
+ return hash.toLowerCase();
+}
+function validateIntent(body){
+ if(!body||typeof body!=="object"||Array.isArray(body))fail("Invalid morph request.");
+ const {wallet,baseId,donorId,issuedAt,nonce,signature}=body;
+ if(!isAddress(wallet)||wallet===ZERO||!isId(baseId)||!isId(donorId)||baseId===donorId)fail("Choose two different valid frogs and connect your wallet.");
+ if(!Number.isSafeInteger(issuedAt)||issuedAt<Date.now()-MAX_AGE||issuedAt>Date.now()+30000)fail("Morph request expired. Please sign again.",400);
+ if(typeof nonce!=="string"||!/^[0-9a-f]{32}$/.test(nonce)||typeof signature!=="string"||!/^0x[0-9a-f]{130}$/i.test(signature))fail("A valid wallet signature is required.",401);
+ return {wallet,baseId,donorId,issuedAt,nonce,signature:signature.toLowerCase()};
+}
+function validRecord(record,id){
+ return record&&record.version===2&&record.algo===ALGO&&record.baseId===id&&isId(record.donorId)&&record.donorId!==id&&isAddress(record.wallet)&&Number.isSafeInteger(record.issuedAt)&&typeof record.revision==="string"&&/^0x[0-9a-f]{64}$/.test(record.revision);
+}
+async function latest(env,id){
+ const record=await env.MORPHS.get(currentKey(id),"json");
+ return validRecord(record,id)?record:null;
+}
+async function newestRevision(env,id){
+ const list=await env.MORPHS.list({prefix:prefix(id),limit:1});
+ const key=list.keys[0];
+ return key&&validRecord(key.metadata,id)?key.metadata:null;
+}
+function newer(a,b){
+ if(!a)return b;if(!b)return a;
+ return a.issuedAt>b.issuedAt||(a.issuedAt===b.issuedAt&&a.revision<b.revision)?a:b;
+}
+async function saveMorph(request,env){
+ if(request.headers.get("Origin")&&request.headers.get("Origin")!==SITE)fail("Invalid website origin.",403);
+ const length=Number(request.headers.get("Content-Length")||0);
+ if(length>8192)fail("Morph request is too large.",413);
+ const raw=await request.text();if(raw.length>8192)fail("Morph request is too large.",413);
+ let body;try{body=JSON.parse(raw)}catch{fail("Invalid JSON.")}
+ const v=validateIntent(body);
+ const revision=await verifyIntent(v,v.signature);
+ const key=prefix(v.baseId)+String(9999999999999-v.issuedAt).padStart(13,"0")+":"+revision.slice(2);
+ const record={version:2,algo:ALGO,baseId:v.baseId,donorId:v.donorId,wallet:v.wallet,issuedAt:v.issuedAt,revision};
+ const prior=newer(await latest(env,v.baseId),await newestRevision(env,v.baseId));
+ if(prior&&newer(prior,record).revision!==record.revision)return response({ok:true,morph:prior,superseded:true});
+ if(prior?.revision===record.revision)return response({ok:true,morph:prior});
+ // Keep each signed revision for recovery, and a compact pointer for cheap public reads.
+ await env.MORPHS.put(key,JSON.stringify({...record,signature:v.signature,nonce:v.nonce}),{metadata:record});
+ const mostRecent=newer(record,newer(await latest(env,v.baseId),await newestRevision(env,v.baseId)));
+ await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(mostRecent));
+ return response({ok:true,morph:mostRecent,superseded:mostRecent.revision!==record.revision});
+}
+export default {
+ async fetch(request,env){
+  const url=new URL(request.url), path=url.pathname;
+  const legacy=path==="/morphs"||path==="/allMorphs"||path==="/saveMorph";
+  if(request.method==="OPTIONS")return response({},200,legacy);
+  try{
+   if(request.method==="GET"&&path==="/v2/health")return response({ok:true,version:2,algorithm:ALGO});
+   if(request.method==="GET"&&path==="/v2/morphs"){
+    const raw=url.searchParams.get("tokens")||"";
+    if(!/^\d+(,\d+)*$/.test(raw)||raw.length>100)fail("Supply a comma-separated list of token IDs.");
+    const ids=[...new Set(raw.split(",").map(Number))];
+    if(ids.length>16||ids.some(id=>!isId(id)))fail("Supply up to 16 valid frog IDs.");
+    const records=await Promise.all(ids.map(id=>latest(env,id)));
+    return response({morphs:records.filter(Boolean)});
+   }
+   if(request.method==="POST"&&path==="/v2/morph")return await saveMorph(request,env);
+   if(request.method==="POST"&&path==="/saveMorph")return response({error:"Legacy morph saves are disabled. Use the verified Fresh Frogs morph flow."},410,true);
+   // Preserve legacy read access without exposing v2 signatures or touching old data.
+   if(request.method==="GET"&&path==="/morphs"){
+    const address=(url.searchParams.get("address")||"").toLowerCase();
+    if(!isAddress(address))return response({error:"Invalid address"},400,true);
+    const stored=await env.MORPHS.get(address,"json");
+    return response({morphs:Array.isArray(stored)?stored:[]},200,true);
+   }
+   if(request.method==="GET"&&path==="/allMorphs"){
+    const n=Number(url.searchParams.get("limit")||50),limit=Number.isFinite(n)?Math.min(25,Math.max(1,Math.floor(n))):25;
+    const listed=await env.MORPHS.list({limit,cursor:url.searchParams.get("cursor")||undefined,prefix:"0x"});
+    const groups=await Promise.all(listed.keys.filter(k=>isAddress(k.name.toLowerCase())).map(async k=>{const data=await env.MORPHS.get(k.name,"json");return Array.isArray(data)?data.filter(m=>m&&typeof m==="object").map(m=>({...m,address:k.name.toLowerCase()})):[];}));
+    return response({morphs:groups.flat(),cursor:listed.cursor||null,list_complete:listed.list_complete},200,true);
+   }
+   return response({error:"Not found"},404,legacy);
+  }catch(error){return response({error:error.status?error.message:"Morph storage is temporarily unavailable."},error.status||503,legacy);}
+ }
+};
