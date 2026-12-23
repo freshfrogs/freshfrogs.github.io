@@ -1687,6 +1687,8 @@ footer {
 #thePad .frogImg3 {box-sizing:content-box;width:128px!important;height:128px!important;max-width:128px!important;max-height:128px!important;margin:0!important;padding:0!important;border:0!important;border-radius:100%!important;}
 #thePad .trait_list,#thePad .properties {font:inherit;text-align:left;box-sizing:content-box;overflow-wrap:normal;}
 #thePad .trait_list > div[id^=owner_] {font:inherit;color:inherit;float:right;}
+#thePad .frog-rarity-row {display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin:0 0 5px;padding:0 0 5px;border-bottom:1px solid #b7aa96;font:inherit;color:#333;}
+#thePad .frog-rarity-value {font-weight:700;color:#315735;white-space:nowrap;}
 #thePad .myProgress {box-sizing:content-box;}
 #thePad .frog_level {text-align:center;line-height:1.5;}
 #thePad .frog_button {margin:0 7px;min-width:100px;}
@@ -2567,7 +2569,29 @@ function image(id){const im=element('img');im.src=art(id);im.alt='Frog #'+id;im.
 for(const [id,attrs] of Object.entries(EMBEDDED_META))metadata.set(Number(id),attrs);
 rarity=COLLECTION_COUNTS;const initialized=Promise.resolve();LIVE_API=true;
 async function traits(id){if(metadata.has(id))return metadata.get(id);try{const r=await fetch('https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/json/'+id+'.json',{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();const j=await r.json();if(!Array.isArray(j.attributes))throw Error();metadata.set(id,j.attributes);return j.attributes}catch{return null}}
-function rate(t){const group=rarity[t.trait_type]||rarity[t.trait_type.toLowerCase()];let count=group?.[t.value]??group?.[t.value.toLowerCase()];if(count===undefined&&group&&typeof group==='object'){const key=Object.keys(group).find(k=>k.toLowerCase()===t.value.toLowerCase());if(key)count=group[key]}if(typeof count==='number'){const pct=count/TOTAL*100;return pct<1?'<1':Math.round(pct)}return null}
+// Collection-wide rank, computed once from the 4,040 embedded metadata records.
+ // Normal and special species share one category; absent optional traits count as "None".
+function buildFrogRarityRanks(){
+ const categories=['Species','Trait','Accessory','Eyes','Hat','Mouth'];
+ const frogs=Object.entries(EMBEDDED_META).map(([id,attrs])=>{
+  const traits=Object.fromEntries(attrs.map(t=>[t.trait_type,t.value]));
+  const values=categories.map(type=>type==='Species'?traits.Frog?'Frog:'+traits.Frog:'SpecialFrog:'+traits.SpecialFrog:traits[type]??null);
+  return {id:Number(id),values};
+ });
+ const counts=categories.map(()=>new Map());
+ for(const frog of frogs)for(let i=0;i<categories.length;i++){
+  const value=frog.values[i];counts[i].set(value,(counts[i].get(value)||0)+1);
+ }
+ const scores=frogs.map(frog=>({id:frog.id,score:frog.values.reduce((score,value,i)=>score+frogs.length/counts[i].get(value),0)}));
+ scores.sort((a,b)=>b.score-a.score||a.id-b.id);
+ const ranks=new Map();let rank=0,previous=null;
+ for(let i=0;i<scores.length;i++){
+  const item=scores[i];if(previous===null||Math.abs(item.score-previous)>1e-9)rank=i+1;
+  ranks.set(item.id,rank);previous=item.score;
+ }
+ return ranks;
+}
+const frogRarityRanks=buildFrogRarityRanks();
 async function lookup(id){const cached=liveCache.get(id);if(cached&&Date.now()-cached.time<60000)return cached.value;const data=await api('frog?id='+id);liveCache.set(id,{time:Date.now(),value:data});return data}
 async function selectFrog(id,{ignoreMorph=false,reveal=false}={}){if(!valid(id))return;if(morphBase&&!ignoreMorph&&id!==morphBase){if(await renderMorph(morphBase,id)&&reveal)revealPreview(id,'morph');return}
  selected=id;if(isHome){if(reveal)revealPreview(id,morphBase&&id===morphBase?'base':'frog');return;}const version=++selectVersion,head=$('thisheader'),container=$('frogContainer4');if(!isHome){head.style.backgroundImage='url("'+art(id)+'")';head.style.backgroundSize='2048px 2048px';head.style.backgroundPosition='left top';}const im=image(id);im.id='previewImg';im.className='frogImgMint';im.loading='eager';container.replaceChildren(im);if(page==='home'){if(reveal)revealPreview(id);return;}$('button_left').replaceChildren(element('strong','','Frog #'+id),element('span','','Fresh Frogs'));$('button_middle').href=market(id);$('button_middle').replaceChildren(element('strong','','Opensea'),document.createTextNode('View On'));$('button_right').href=ORIGINAL+'/frog/'+id+'.png';$('button_right').replaceChildren(element('strong','','Image'),document.createTextNode('View'));
@@ -2745,7 +2769,14 @@ async function go(next,push=true){
 }
 function getProgress(el,hours,stakedKnown){if(!stakedKnown)return;const level=hours>=2000?3:hours>=1000?2:1,percent=Math.min(100,Math.floor(hours/(1000*level)*100));const bar=element('div','myProgress'),fill=element('div','myBar');fill.style.width=percent+'%';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Staking level '+level);bar.setAttribute('aria-valuenow',String(percent));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.append(fill);const label=element('div','frog_level','Staked Level '+level);label.style.color='tomato';el.append(bar,label)}
 function renderProperties(node,attrs,meta){
- node.replaceChildren();if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const l=document.createDocumentFragment();l.append(t.trait_type+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=t.value;l.append(frog);}else l.append(t.value);l.append(' ');const pct=rate(t);if(pct!==null){const b=element('b','trait','('+pct+'%)');b.style.fontStyle='italic';b.style.fontSize='smaller';l.append(b)}node.append(l,document.createElement('br'))}
+ node.replaceChildren();
+ const rank=frogRarityRanks.get(Number(meta.id));
+ const rankRow=element('div','frog-rarity-row'),rankValue=element('strong','frog-rarity-value',rank!=null?'#'+rank.toLocaleString()+' / '+TOTAL.toLocaleString():'—');
+ rankRow.append(element('span','','Rarity Rank'),rankValue);
+ rankRow.title='Rank #1 is rarest, calculated across all 4,040 original frog records from inverse trait frequencies, including absent traits.';
+ rankRow.setAttribute('aria-label',rank!=null?'Rarity rank '+rank+' of '+TOTAL:'Rarity rank unavailable');
+ node.append(rankRow);
+ if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const l=document.createDocumentFragment();l.append(t.trait_type+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=t.value;l.append(frog);}else l.append(t.value);node.append(l,document.createElement('br'))}
  if(meta.staker||meta.vault){if(Number.isFinite(meta.hours))node.append('Staked: '+Math.floor(meta.hours/24)+' days'+(meta.hours>=720?' 🔥':''),document.createElement('br'));else node.append(element('div','',meta.durationChecked?'Staked: duration unavailable':'Staked: checking duration…'))}
 }
 function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);card.owner.textContent=truncateAddress(owner);card.owner.title=owner||'';card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.vault){const label=element('div','frog_level','Staked');label.style.color='tomato';card.progress.append(label);}
