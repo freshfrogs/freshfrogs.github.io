@@ -109,12 +109,12 @@ async function publicProfile(env,address){
  if(!env.OPENSEA_API_KEY)throw Object.assign(Error("Profile lookup is not configured"),{profileStatus:"not_configured"});
  const r=await fetch("https://api.opensea.io/api/v2/accounts/"+address,{
   headers:{"Accept":"application/json","X-API-KEY":env.OPENSEA_API_KEY},
-  redirect:"error",signal:AbortSignal.timeout(7000)
- });
+  redirect:"manual",signal:AbortSignal.timeout(12000)
+ }).catch(e=>{console.warn("OpenSea profile fetch failed",e.name,e.message);throw Object.assign(Error("Profile request failed"),{profileStatus:e.name==="TimeoutError"?"timeout":"fetch_failed"});});
  let username=null;
  if(r.ok){
-  const j=await r.json();
-  const n=j.username??j.account?.username;
+  const j=await r.json().catch(e=>{console.warn("OpenSea profile response was not JSON",e.name);throw Object.assign(Error("Invalid profile response"),{profileStatus:"invalid_json"});});
+  const n=j.username||j.display_name||j.account?.username;
   if(typeof n==="string"&&n.trim()&&n.length<=100&&!/[\u0000-\u001f\u007f]/.test(n))username=n.trim();
  }else if(r.status!==404)throw Object.assign(Error("OpenSea profile service unavailable"),{profileStatus:"http_"+r.status});
  await env.MORPHS.put(key,JSON.stringify({username}),{expirationTtl:username?86400:21600}).catch(()=>{});
