@@ -2004,21 +2004,28 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:not(:first-
  height:auto;aspect-ratio:1;
 }
 #thisheader.mint-station #mint-grid .mint-layer-stack {
- position:absolute;inset:0;display:block;width:100%;height:100%;background:transparent;transform-origin:center;transition:transform .14s ease;
+ position:absolute;inset:0;display:block;width:100%;height:100%;background:transparent;
 }
 #thisheader.mint-station #mint-grid[data-count] .mint-frog .mint-trait-layer {
  position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;
  object-fit:contain;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
  image-rendering:pixelated;transform:none!important;opacity:1!important;pointer-events:none;
+ transition:transform .2s ease-out;
 }
 #thisheader.mint-station #mint-grid .mint-layer-stack[data-state="error"] {
  display:flex;align-items:center;justify-content:center;color:#27465b;font-size:11px;
 }
-@media(hover:hover) and (pointer:fine){
- #thisheader.mint-station #mint-grid:not([data-count="1"]) .mint-frog:hover .mint-layer-stack {transform:scale(1.12);}
+/* Hover separates the wearable traits from the stationary body and color.
+   Each transparent layer moves independently; the frog never scales. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #thisheader.mint-station #mint-grid .mint-frog:hover {z-index:2;}
+ #thisheader.mint-station #mint-grid[data-count] .mint-frog:hover .mint-trait-layer[data-trait-type="Hat"] {transform:translateY(-15%)!important;}
+ #thisheader.mint-station #mint-grid[data-count] .mint-frog:hover .mint-trait-layer[data-trait-type="Eyes"] {transform:translate(-4%,-10%)!important;}
+ #thisheader.mint-station #mint-grid[data-count] .mint-frog:hover .mint-trait-layer[data-trait-type="Mouth"] {transform:translate(7%,-5%)!important;}
+ #thisheader.mint-station #mint-grid[data-count] .mint-frog:hover .mint-trait-layer[data-trait-type="Accessory"] {transform:translate(-8%,6%)!important;}
 }
 @media(prefers-reduced-motion:reduce){
- #thisheader.mint-station #mint-grid .mint-layer-stack {transition:none;}
+ #thisheader.mint-station #mint-grid .mint-trait-layer {transition:none!important;}
 }
 @media(max-width:310px){
  #thisheader.mint-station #mint-grid[data-count="2"] {--pixel-size:64px;width:min(100%,134px);}
@@ -2990,7 +2997,7 @@ async function drawMintSprite(figure,id){
   const layers=await Promise.all(entries.map(type=>new Promise((resolve,reject)=>{
    const value=map[type],key=type+'/'+value;
    if(!/^[A-Za-z0-9()_ -]+$/.test(value)){reject(Error('Invalid trait'));return;}
-   const img=new Image();img.className='mint-trait-layer';img.alt='';img.draggable=false;img.setAttribute('aria-hidden','true');
+   const img=new Image();img.className='mint-trait-layer';img.dataset.traitType=type;img.alt='';img.draggable=false;img.setAttribute('aria-hidden','true');
    img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Trait artwork unavailable'));
    img.src=EMBEDDED_LAYERS[key]||'https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/1bde0bcf958faf3b39367267b09defbf8ec92f94/the-pond/'+type+'/'+encodeURIComponent(value)+'.png';
   })));
