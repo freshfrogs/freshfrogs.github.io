@@ -2278,6 +2278,38 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #approval-receipt #approval-receipt-confirm:hover:not(:disabled) {background:#b5dfaa;}
 #approval-receipt #approval-receipt-confirm:disabled {background:#e7ddcd;color:#777;cursor:default;}
 #approval-receipt [hidden] {display:none!important;}
+/* Stake and unstake use the same cream receipt treatment as minting. */
+#stake-receipt {
+ box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+ overflow:auto;margin:auto;padding:12px;color:#333;background:antiquewhite;border:1px solid #333;border-radius:5px;
+ box-shadow:3px 3px rgb(122 122 122 / 20%);font:13px/1.4 'Open Sans',sans-serif;text-align:left;
+}
+#stake-receipt::backdrop {background:rgba(0,0,0,.60);}
+#stake-receipt .receipt-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:1px 0 3px;border-bottom:1px solid #333;}
+#stake-receipt-title {font:700 13px/1.4 'Open Sans',sans-serif;color:#333;}
+#stake-receipt-account {font-size:12px;color:#666;text-align:right;}
+#stake-receipt-art {width:128px;margin:0 auto 10px;border:1px solid #333;border-radius:4px;overflow:hidden;}
+#stake-receipt-art img {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;}
+#stake-receipt-art figcaption {text-align:center;font-size:10px;line-height:1.4;margin:0;padding:2px;border-top:1px solid #333;}
+#stake-receipt-details {margin:8px 0 0;padding:4px 0 0 7px;border-left:1px solid #333;}
+#stake-receipt-details>div {display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:4px 0;margin:0;}
+#stake-receipt-details dt,#stake-receipt-details dd {font:inherit;margin:0;color:#333;}
+#stake-receipt-details dd {text-align:right;overflow-wrap:anywhere;}
+#stake-receipt-contract,#stake-receipt-tx {color:#315735;font-weight:700;text-decoration:underline;}
+#stake-receipt-note {font:inherit;margin:8px 0;}
+#stake-receipt-permission {font-size:11px;line-height:1.4;color:#666;margin:8px 0;}
+#stake-receipt-message {margin:8px 0;padding:6px 8px;border:1px solid #b59b63;border-radius:4px;background:#fff2d3;color:#795a25;overflow-wrap:anywhere;}
+#stake-receipt[data-state="confirmed"] #stake-receipt-message {background:#e1f0d7;border-color:#7aab74;color:#315735;}
+#stake-receipt[data-state="error"] #stake-receipt-message {background:#ffe3d7;border-color:#ad665c;color:#792a22;}
+#stake-receipt .receipt-buttons {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 0;}
+#stake-receipt .receipt-buttons button {box-sizing:border-box;min-height:33px;width:100%;padding:5px 4px;margin:0;font:inherit;color:#333;background:white;border:1px solid #333;border-radius:4px;box-shadow:none;cursor:pointer;}
+#stake-receipt #stake-receipt-confirm,#stake-receipt #stake-approve-all {background:#c5e7ba;}
+#stake-receipt #stake-receipt-confirm:hover:not(:disabled),#stake-receipt #stake-approve-all:hover:not(:disabled){background:#b5dfaa;}
+#stake-receipt .receipt-buttons button:disabled {background:#e7ddcd!important;color:#777;cursor:default;}
+#stake-receipt .receipt-buttons:has(#stake-approve-all:not([hidden])) #stake-receipt-close {grid-column:1/-1;}
+#stake-receipt [hidden] {display:none!important;}
+#stake-receipt .receipt-buttons:has(#stake-receipt-confirm[hidden]):has(#stake-approve-all[hidden]):has(#stake-approve-one[hidden]) #stake-receipt-close {grid-column:1/-1;}
+@media(min-width:700px){#stake-receipt{width:540px;}#stake-receipt .receipt-body{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:13px;align-items:start;}#stake-receipt-art{width:100%;max-width:220px;margin:0;}#stake-receipt .receipt-summary{min-width:0;}}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -2407,6 +2439,31 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
  <div class="receipt-buttons">
   <button id="approval-receipt-cancel" type="button">Cancel</button>
   <button id="approval-receipt-confirm" type="button" disabled>Checking…</button>
+ </div>
+</dialog>
+<dialog id="stake-receipt" aria-labelledby="stake-receipt-title">
+ <div class="receipt-body">
+  <figure id="stake-receipt-art"></figure>
+  <div class="receipt-summary">
+   <div class="receipt-head"><strong id="stake-receipt-title">Stake Frog</strong><span id="stake-receipt-account"></span></div>
+   <dl id="stake-receipt-details">
+    <div><dt>Frog</dt><dd id="stake-receipt-id">—</dd></div>
+    <div><dt>Action</dt><dd id="stake-receipt-action">—</dd></div>
+    <div id="stake-approval-row"><dt>Staking approval</dt><dd id="stake-receipt-approval">Checking…</dd></div>
+    <div><dt>Network fee</dt><dd>Shown in wallet</dd></div>
+    <div><dt>Staking contract</dt><dd><a id="stake-receipt-contract" target="_blank" rel="noopener noreferrer">Etherscan ↗</a></dd></div>
+   </dl>
+   <p id="stake-receipt-note"></p>
+   <p id="stake-receipt-permission" hidden></p>
+   <p id="stake-receipt-message" role="status" aria-live="polite" hidden></p>
+   <a id="stake-receipt-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan ↗</a>
+   <div class="receipt-buttons">
+    <button id="stake-receipt-close" type="button">Cancel</button>
+    <button id="stake-receipt-confirm" type="button" disabled>Checking…</button>
+    <button id="stake-approve-one" type="button" hidden>Approve This Frog</button>
+    <button id="stake-approve-all" type="button" hidden>Approve All Frogs ↗</button>
+   </div>
+  </div>
  </div>
 </dialog>
 <dialog id="transfer-dialog" aria-labelledby="transfer-title">
@@ -3068,7 +3125,7 @@ function renderProperties(node,attrs,meta,rarityNode){
 function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);card.owner.textContent=owner?(account&&owner.toLowerCase()===account.toLowerCase()?'You':truncateAddress(owner)):'—';card.owner.title=owner||'Owner not yet available';if(addr(owner))card.owner.href='https://etherscan.io/address/'+owner;else card.owner.removeAttribute('href');card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'Staked':'Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';label.style.color='tomato';card.progress.append(label);}
  renderProperties(card.properties,attrs,meta,card.rarity);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
- if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>walletAction(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action,morph);if(owned){const transfer=element('button','frog_button','Transfer');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
+ if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);if(staked)card.actions.append(morph);if(owned){const transfer=element('button','frog_button','Transfer');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
 }
 const cardDetailJobs=[];let cardDetailsActive=0;
 function scheduleCardDetails(card,attrs,version){
@@ -3236,6 +3293,7 @@ async function refreshStakingApproval(who=account){
 }
 function setAccount(a){
  if($('approval-receipt').open&&a!==account)$('approval-receipt').close();
+ if($('stake-receipt').open&&a!==account)$('stake-receipt').close();
  account=a;approvalVersion++;renderApprovalStatus(a?'checking':'unknown');walletData=null;mintCtx=null;mintQty=1;walletSeq++;mintLoadVersion++;mintLoading=false;
  if($('vault-summary'))$('vault-summary').hidden=!!a;
  const connectButton=$('connect-wallet');
@@ -3320,7 +3378,7 @@ async function receipt(hash,expected){
  await new Promise(r=>setTimeout(r,2000))
  }return false
 }
-async function send(to,data,title,copy,expected=account,receiptConfirmed=false){
+async function send(to,data,title,copy,expected=account,receiptConfirmed=false,onSubmitted=null){
  await activeAccount(expected);const tx={from:expected,to,data};
  // Estimation is read-only and catches contract reverts before presenting a signature.
  let gas;try{gas=BigInt(await walletRequest('eth_estimateGas',[tx]));if(gas<=0n)throw Error('Invalid gas estimate')}catch(e){throw Error('Transaction simulation failed: '+String(e?.data?.message||e?.message||'Contract may reject this transaction.'))}
@@ -3328,8 +3386,108 @@ async function send(to,data,title,copy,expected=account,receiptConfirmed=false){
  await activeAccount(expected);
  const hash=await walletRequest('eth_sendTransaction',[tx]);if(!/^0x[a-fA-F0-9]{64}$/.test(hash))throw Error('Wallet did not return a valid transaction hash.');
  say('Transaction submitted. Waiting for confirmation…','https://etherscan.io/tx/'+hash);
+ if(onSubmitted)onSubmitted(hash);
  const done=await receipt(hash,expected);say(done?'Transaction confirmed.':'Transaction pending; check Etherscan.','https://etherscan.io/tx/'+hash);return done
 }
+let stakeDraft=null;
+function stakeReceiptCurrent(draft){return !!draft&&stakeDraft===draft&&account===draft.who&&$('stake-receipt').open;}
+async function readStakeContext(draft){
+ await activeAccount(draft.who);
+ const {id,who,action}=draft;
+ const [owner,staker]=await Promise.all([callWallet(NFT,SIG.owner,id).then(asAddress),callWallet(PAD,SIG.staker,id).then(asAddress)]);
+ if(action==='withdraw'){if(owner!==PAD||staker!==who)throw Error('This frog is not staked by your connected wallet.');return {all:false,one:false,ready:true};}
+ if(owner!==who||staker!==ZERO)throw Error('This frog is not currently available to stake from this wallet.');
+ const [operator,tokenApproval]=await Promise.all([callWallet(NFT,SIG.approved,who,PAD),callWallet(NFT,SIG.tokenApproved,id).then(asAddress)]);
+ const all=decodeApproval(operator),one=tokenApproval===PAD;
+ return {all,one,ready:all||one};
+}
+function stakeReceiptMessage(draft,message,state='ready'){
+ if(!stakeReceiptCurrent(draft))return;
+ $('stake-receipt').dataset.state=state;$('stake-receipt-message').textContent=message;$('stake-receipt-message').hidden=!message;
+}
+function renderStakeReceipt(draft,state,message=''){
+ if(!stakeReceiptCurrent(draft))return;
+ draft.state=state;const {action,context}=draft,withdraw=action==='withdraw';
+ const dlg=$('stake-receipt'),confirm=$('stake-receipt-confirm'),one=$('stake-approve-one'),all=$('stake-approve-all'),close=$('stake-receipt-close');
+ const ready=state==='ready'&&!!context?.ready,mayApprove=state==='ready'&&!withdraw&&!context?.all;
+ confirm.hidden=state==='confirmed'||state==='pending'||(state==='ready'&&!ready);
+ confirm.disabled=state!=='ready'&&state!=='error';
+ confirm.textContent=ready?(withdraw?'Confirm Unstake ↗':'Confirm Stake ↗'):state==='error'?'Retry status':state==='checking'?'Checking…':'Working…';
+ one.hidden=!mayApprove||!!context?.one;all.hidden=!mayApprove;
+ one.disabled=all.disabled=state!=='ready';
+ close.disabled=state==='submitting';close.textContent=['confirmed','pending'].includes(state)?'Close':'Cancel';
+ $('stake-approval-row').hidden=withdraw;
+ $('stake-receipt-approval').textContent=withdraw?'—':!context?'Checking…':context.all?'Approved for all frogs':context.one?'Approved for this frog':'Not approved';
+ $('stake-receipt-permission').hidden=withdraw||state==='confirmed'||!mayApprove;
+ $('stake-receipt-permission').textContent='Approve All Frogs grants the original staking contract permission to transfer all current and future Fresh Frogs in your wallet until revoked. Approve This Frog grants permission only for this frog. Approval and staking are separate transactions.';
+ stakeReceiptMessage(draft,message,state);
+}
+async function checkStakeReceipt(draft,message=''){
+ if(!stakeReceiptCurrent(draft))return;
+ draft.context=null;renderStakeReceipt(draft,'checking',message||'Checking ownership and staking permission…');
+ try{const context=await readStakeContext(draft);if(!stakeReceiptCurrent(draft))return;draft.context=context;
+  if(draft.action==='stake'){approvalVersion++;renderApprovalStatus(context.all?'approved':'unapproved');}
+  renderStakeReceipt(draft,'ready',message);
+ }catch(e){if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'error',walletMessage(e,'Could not check staking status.'))}
+}
+function openStakeReceipt(action,id){
+ if(!account||txBusy||!valid(id)||!['stake','withdraw'].includes(action))return;
+ const draft={action,id,who:account,context:null,state:'checking'};stakeDraft=draft;
+ const dlg=$('stake-receipt'),withdraw=action==='withdraw',name=withdraw?'Unstake Frog':'Stake Frog';
+ $('stake-receipt-title').textContent=name;$('stake-receipt-id').textContent='#'+id;
+ $('stake-receipt-account').textContent=sh(account);$('stake-receipt-account').title=account;
+ $('stake-receipt-action').textContent=withdraw?'Return to wallet':'Stake in the Pond';
+ $('stake-receipt-note').textContent=withdraw?'Return this frog to your wallet. Unstaking resets continuous staking progress.':'Transfer this frog to the original Fresh Frogs staking contract to earn $FLYZ over time.';
+ $('stake-receipt-contract').href='https://etherscan.io/address/'+PAD+'#code';
+ const im=image(id);im.loading='eager';$('stake-receipt-art').replaceChildren(im,element('figcaption','','Frog #'+id));
+ $('stake-receipt-tx').hidden=true;$('stake-receipt-tx').removeAttribute('href');
+ if(!dlg.open)dlg.showModal();
+ void checkStakeReceipt(draft);
+}
+async function runStakeReceipt(draft,step){
+ if(!stakeReceiptCurrent(draft)||txBusy||draft.state!=='ready')return;
+ if(step==='confirm'&&!draft.context?.ready)return;
+ if(step!=='confirm'&&(draft.action!=='stake'||draft.context?.all))return;
+ txBusy=true;renderStakeReceipt(draft,'submitting','Check your wallet to continue.');
+ const {id,who,action}=draft;
+ let submitted=false;
+ const onSubmitted=hash=>{
+  submitted=true;if(!stakeReceiptCurrent(draft))return;
+  $('stake-receipt-tx').href='https://etherscan.io/tx/'+hash;$('stake-receipt-tx').hidden=false;
+  stakeReceiptMessage(draft,'Transaction submitted. Waiting for confirmation…','pending');
+  $('stake-receipt-close').disabled=false;$('stake-receipt-close').textContent='Close';
+ };
+ try{
+  const current=await readStakeContext(draft);if(!stakeReceiptCurrent(draft))return;
+  if(step==='all'||step==='one'){
+   if((step==='all'&&current.all)||(step==='one'&&current.ready)){
+    draft.context=current;renderStakeReceipt(draft,'ready','Staking permission is already available.');return;
+   }
+   const all=step==='all',data=all?'0x'+SIG.approve+word(PAD)+word(1):'0x'+SIG.approveToken+word(PAD)+word(id);
+   approvalVersion++;renderApprovalStatus('pending');
+   const done=await send(NFT,data,all?'Approve all Fresh Frogs':'Approve Frog #'+id,'',who,true,onSubmitted);
+   if(!done){if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'pending','Approval is pending. Check the transaction before trying again.');return;}
+   if(stakeReceiptCurrent(draft)){await checkStakeReceipt(draft,'Approval confirmed. Confirm staking below.');}
+   return;
+  }
+  if(!current.ready){draft.context=current;renderStakeReceipt(draft,'ready','Approval is required before staking.');return;}
+  const withdraw=action==='withdraw';
+  const done=await send(PAD,'0x'+(withdraw?SIG.withdraw:SIG.stake)+word(id),withdraw?'Unstake Frog #'+id:'Stake Frog #'+id,'',who,true,onSubmitted);
+  if(!done){if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'pending','Transaction pending. Check the transaction before trying again.');return;}
+  if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'confirmed',withdraw?'Frog unstaked successfully.':'Frog staked successfully.');
+  liveCache.delete(id);allStakeTransfers=null;invalidatePondCache();stakeDateCache.delete(id+':'+who);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');
+  if(account===who)await go(isHome?'home':'pond',false);
+ }catch(e){
+  if(stakeReceiptCurrent(draft)){renderStakeReceipt(draft,submitted?'pending':'error',walletMessage(e,'Could not complete the transaction.'));}
+  else say(walletMessage(e,'Could not complete the transaction.'));
+ }finally{txBusy=false;if(account===who)void refreshStakingApproval(who)}
+}
+$('stake-receipt-close').onclick=()=>$('stake-receipt').close();
+$('stake-receipt').addEventListener('cancel',e=>{if(stakeDraft?.state==='submitting'&&$('stake-receipt-close').disabled)e.preventDefault()});
+$('stake-receipt').addEventListener('close',()=>{stakeDraft=null});
+$('stake-receipt-confirm').onclick=()=>{const draft=stakeDraft;if(draft?.state==='error')void checkStakeReceipt(draft);else void runStakeReceipt(draft,'confirm')};
+$('stake-approve-all').onclick=()=>void runStakeReceipt(stakeDraft,'all');
+$('stake-approve-one').onclick=()=>void runStakeReceipt(stakeDraft,'one');
 let transferDraft=null;
 function transferRecipient(value,who){
  const to=String(value||'').trim().toLowerCase();
@@ -3362,23 +3520,6 @@ async function walletAction(action,id,recipient,approvalReceiptConfirmed=false){
   if(approved){renderApprovalStatus('approved');return;}
   await send(NFT,'0x'+SIG.approve+word(PAD)+word(1),'Approve staking',
    'This grants the original Fresh Frogs staking contract permission to transfer all current and future Fresh Frogs held in your wallet until you revoke permission. It does not stake a frog now. Your wallet will show the Ethereum gas fee. To avoid collection-wide approval, cancel and use an individual frog’s Stake button instead.',who,approvalReceiptConfirmed===true);
- }else if(action==='stake'){
-  const [owner,staker,operator,tokenApproval]=await Promise.all([
-   callWallet(NFT,SIG.owner,id).then(asAddress),callWallet(PAD,SIG.staker,id).then(asAddress),callWallet(NFT,SIG.approved,who,PAD),callWallet(NFT,SIG.tokenApproved,id).then(asAddress)
-  ]);
-  if(owner!==who||staker!==ZERO)throw Error('This frog is not currently available to stake from this wallet.');
-  if(BigInt(operator)!==1n&&tokenApproval!==PAD){
-   const approved=await send(NFT,'0x'+SIG.approveToken+word(PAD)+word(id),'Approve Frog #'+id,'Allow the original Fresh Frogs staking contract to transfer this frog only. Your wallet will show the gas fee.',who);
-   if(!approved)return;
-   await activeAccount(who);
-   const currentOwner=asAddress(await callWallet(NFT,SIG.owner,id));const approval=asAddress(await callWallet(NFT,SIG.tokenApproved,id));
-   if(currentOwner!==who||approval!==PAD)throw Error('Approval or ownership has changed. Refresh and try again.');
-  }
-  if(await send(PAD,'0x'+SIG.stake+word(id),'Stake Frog #'+id,'This transfers the frog to the original staking contract. Your wallet will show gas fees.',who)){liveCache.delete(id);allStakeTransfers=null;invalidatePondCache();stakeDateCache.delete(id+':'+who);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go(isHome?'home':'pond',false)}
- }else if(action==='withdraw'){
-  const [staker,owner]=await Promise.all([callWallet(PAD,SIG.staker,id).then(asAddress),callWallet(NFT,SIG.owner,id).then(asAddress)]);
-  if(staker!==who||owner!==PAD)throw Error('This frog is not staked by your connected wallet.');
-  if(await send(PAD,'0x'+SIG.withdraw+word(id),'Unstake Frog #'+id,'This returns the frog to your wallet and resets its continuous staking progress. Your wallet will display gas fees.',who)){liveCache.delete(id);allStakeTransfers=null;invalidatePondCache();stakeDateCache.delete(id+':'+who);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go(isHome?'home':'pond',false)}
  }else if(action==='transfer'){
   const to=transferRecipient(recipient,who);
   const [owner,staker]=await Promise.all([callWallet(NFT,SIG.owner,id).then(asAddress),callWallet(PAD,SIG.staker,id).then(asAddress)]);
