@@ -2182,15 +2182,33 @@ body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px a
 <style id="pond-shared-layout">
 /* The shared homepage template and its own CSS handle everything above the
    wallet bar. Only the Pond-specific content below it has special styling. */
-body[data-pond-view] #pond-wallet-panel {box-sizing:border-box;width:min(422px,calc(100% - 24px));margin:0 auto;color:#fff;}
+/* One compact toolbar: remove the legacy mint header's bottom padding,
+   list margin, and host bottom margin, on both desktop and mobile. */
+body[data-pond-view][data-layout-preview=gallery] #netStatus #mobile-mint-host {
+ --pond-toolbar-width:min(422px,calc(100% - 24px));
+ display:block!important;width:var(--pond-toolbar-width);max-width:none;
+ box-sizing:border-box;margin:6px auto 0!important;padding:0!important;
+}
+body[data-pond-view][data-layout-preview=gallery] #netStatus #mobile-mint-host #thisheader.mint-station {
+ position:static!important;display:block;width:100%!important;max-width:none!important;
+ min-height:0;height:auto;margin:0!important;padding:0!important;border:0!important;
+}
+body[data-pond-view][data-layout-preview=gallery] #netStatus #mobile-mint-host #thisheader.mint-station .downloads.pre {
+ display:block;width:100%;height:auto;min-height:0;margin:0!important;padding:0!important;
+}
+body[data-pond-view][data-layout-preview=gallery] #netStatus #mobile-mint-host #thisheader.mint-station #mint-topbar:not([hidden]) {
+ width:100%!important;margin:0!important;padding:0!important;gap:4px;
+}
+body[data-pond-view] #pond-wallet-panel {box-sizing:border-box;width:min(422px,calc(100% - 24px));margin:0 auto!important;padding:0!important;color:#fff;}
+body[data-pond-view] #pond-wallet-panel:has(#wallet-detail:not([hidden])) {margin-top:4px!important;}
 body[data-pond-view] #netStatus #collection-stats > .pond-wallet-stat[hidden] {display:none!important;}
 body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats > .pond-wallet-stat:not([hidden]) {
  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
  border:0!important;border-top:1px solid #b7aa96!important;margin:5px 0 0!important;padding:5px 1px 1px!important;
 }
 body[data-pond-view] #pond-wallet-panel #wallet-detail:not([hidden]) {
- box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
- width:100%;max-width:none;margin:0 auto;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;
+ box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+ width:100%;max-width:none;margin:0!important;padding:0!important;background:transparent;border:0;border-radius:0;box-shadow:none;
 }
 body[data-pond-view] #pond-wallet-panel #claim-rewards,
 body[data-pond-view] #pond-wallet-panel #staking-approval {
@@ -2212,8 +2230,7 @@ body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="unknown"]
 body[data-pond-view] #pond-wallet-panel #console-pre {color:white;font-size:13px;line-height:1.5;margin:8px auto 0;}
 body[data-pond-view] #pond-wallet-panel #console-pre:empty {display:none;}
 body[data-pond-view][data-layout-preview=gallery] #netStatus #home-staked-section {margin:24px auto 0;}
-body[data-pond-view] #home-staked-section .pond-heading {margin:0 auto 7px;}
-body[data-pond-view] #home-staked-section .pond-back {display:inline-block!important;width:auto!important;height:auto!important;padding:0!important;margin:6px auto 0!important;color:#fff!important;font-size:13px;line-height:1.5;text-decoration:underline;}
+body[data-pond-view] #home-staked-section #vault-summary {text-align:center;margin:0 auto 7px;}
 body[data-pond-view] #vault-summary,body[data-pond-view] #vault-count {color:white;font-size:13px;line-height:1.5;background:transparent;margin:8px auto 0;padding:0;border:0;box-shadow:none;font-weight:400;}
 body[data-pond-view] #feed-status {color:#fff;}
 body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary[hidden],body[data-pond-view] #mint-controls[hidden] {display:none!important;}
@@ -2243,13 +2260,8 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
               <div id="mint-controls" hidden><button id="mint" type="button" hidden disabled></button></div>
               <div id="console-pre" class="console_pre" role="status"></div>
             </div>
-            <section id="home-staked-section" aria-labelledby="pond-heading-title">
-              <div class="pond-heading">
-                <h2 id="pond-heading-title">My Pond</h2>
-                <p class="pond-description" id="pond-intro-copy">Connect your wallet to manage your frogs, stake, or claim $FLYZ rewards.</p>
-                <a class="pond-back" href="#home" data-route="home">← Back to Fresh Frogs</a>
-                <div id="vault-summary" hidden><span id="vault-count">Fetching staked frogs…</span></div>
-              </div>
+            <section id="home-staked-section" aria-label="Frog cards">
+              <div id="vault-summary" hidden><span id="vault-count">Fetching staked frogs…</span></div>
               <span id="feed-title" hidden></span>
               <div id="feed-controls"></div>
               <form id="frog-search" hidden style="margin:8px 0"><input id="token-search" type="number" min="1" max="4040" placeholder="Frog #" aria-label="Frog number" required style="width:100px"><button class="frog_button" style="min-width:50px" type="submit">Find</button></form>
@@ -2944,7 +2956,6 @@ function randomizedHomeFrogs(){
 function setNav(){
  $('mint-controls').hidden=page!=='home'||!account;
  if($('vault-summary'))$('vault-summary').hidden=page!=='vault'||!!account;
- if(!isHome){$('pond-heading-title').textContent=page==='collection'?'Fresh Frogs':'My Pond';$('pond-intro-copy').textContent=account?'Manage your Fresh Frogs and claim your $FLYZ rewards.':'Connect your wallet to view your frogs, stake, or claim $FLYZ rewards. Currently showing all staked frogs.';}
  $('account-controls').hidden=false;
  $('feed-controls').replaceChildren();
  $('frog-search').hidden=page!=='collection';
