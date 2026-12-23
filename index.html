@@ -2337,6 +2337,85 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #morph-receipt [hidden]{display:none!important;}
 #morph-receipt .receipt-buttons:has(#morph-save[hidden]) #morph-cancel{grid-column:1/-1;}
 @media(max-width:380px){#morph-partners{grid-template-columns:repeat(5,minmax(0,1fr));}#morph-receipt .morph-result{grid-template-columns:110px 1fr;}}
+
+/* Fresh Frogs receipts use the collection card's original colors and controls. */
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) {
+ box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+ overflow:auto;margin:auto;padding:12px;color:#333;background:antiquewhite;
+ border:1px solid #000;border-radius:5px;box-shadow:3px 3px rgb(122 122 122 / 20%);
+ font:400 13px/1.5 'Open Sans',sans-serif;text-align:left;
+}
+#action-receipt{width:370px;}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt)::backdrop{background:rgba(0,0,0,.60);}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-head,.result-head){
+ display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 0 6px;margin:0 0 10px;
+ border-bottom:1px solid #333;
+}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-head,.result-head)>strong{
+ color:#333;font:700 13px/1.5 'Open Sans',sans-serif;
+}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-head,.result-head)>span{
+ color:#555;font:400 12px/1.5 'Open Sans',sans-serif;text-align:right;overflow-wrap:anywhere;
+}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl{padding:0;margin:0;border:0;}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;margin:0;}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl :is(dt,dd){margin:0;font:inherit;color:#333;}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl dd{font-weight:700;text-align:right;overflow-wrap:anywhere;}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-buttons,.result-buttons){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 0;
+}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-buttons,.result-buttons) :is(button,a){
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;width:100%;min-height:34px;padding:5px 6px;margin:0;
+ background:white;color:#333;border:1px solid #000;border-radius:5px;box-shadow:2px 2px rgb(122 122 122 / 18%);
+ font:700 12px/1.3 'Open Sans',sans-serif;text-align:center;text-decoration:none;cursor:pointer;
+}
+:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-confirm,#stake-receipt-confirm,#stake-approve-all,#stake-approve-one,#approval-receipt-confirm,#morph-save,#action-confirm,#result-close){
+ background:#4d9856;color:#fff;border-color:#315735;
+}
+:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-confirm,#stake-receipt-confirm,#stake-approve-all,#stake-approve-one,#approval-receipt-confirm,#morph-save,#action-confirm,#result-close):hover:not(:disabled){background:#41864a;color:#fff;}
+#stake-receipt[data-action=withdraw] #stake-receipt-confirm{background:salmon;color:#333;border-color:#333;}
+:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(.receipt-buttons,.result-buttons) button:disabled{
+ background:#e7ddcd!important;border-color:#b7aa96!important;color:#777!important;box-shadow:none;cursor:default;
+}
+:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) [hidden]{display:none!important;}
+:is(#receipt-note,#stake-receipt-note,#stake-receipt-permission,#approval-receipt-note,#approval-receipt .approval-note-small,#morph-receipt .morph-note,#action-note){
+ font:400 12px/1.5 'Open Sans',sans-serif;color:#444;margin:8px 0 0;
+}
+:is(#receipt-status,#stake-receipt-message,#approval-message,#morph-message,#action-message,#mint-result-message){
+ margin:8px 0 0!important;padding:6px 0 0!important;border:0!important;border-top:1px solid #c3b29c!important;border-radius:0!important;
+ color:#333!important;background:none!important;font:400 12px/1.5 'Open Sans',sans-serif;overflow-wrap:anywhere;
+}
+#mint-result-message{padding:0!important;border:0!important;margin:0 0 9px!important;}
+:is(#mint-result,#stake-receipt,#morph-receipt,#approval-receipt,#action-receipt)[data-state=confirmed] :is(#mint-result-message,#stake-receipt-message,#morph-message,#approval-message,#action-message){color:#315735!important;}
+:is(#mint-result,#stake-receipt,#morph-receipt,#approval-receipt,#action-receipt):is([data-state=error],[data-state=failed]) :is(#mint-result-message,#stake-receipt-message,#morph-message,#approval-message,#action-message),#receipt-status[data-kind=error]{color:#9a382c!important;}
+:is(#stake-receipt,#approval-receipt,#action-receipt) :is(#stake-receipt-tx,#approval-tx,#action-tx){display:block;margin:5px 0 0;color:#315735;text-decoration:underline;font-weight:700;font-size:12px;}
+#action-contract,#approval-contract-link,#stake-receipt-contract{color:#315735;text-decoration:underline;font-weight:700;}
+#action-art{width:128px;max-width:100%;margin:0 auto 10px;overflow:hidden;}
+#action-art img,#stake-receipt-art img{display:block;margin:0;width:100%;aspect-ratio:1;height:auto;image-rendering:pixelated;border:0;box-shadow:none;border-radius:0;}
+#action-art,#stake-receipt-art{border:1px solid #000;border-radius:4px;overflow:hidden;}
+#action-recipient-row{margin:10px 0 0;}
+#action-recipient-row label,#morph-form label{display:block;font-weight:700;margin:0 0 4px;}
+#action-recipient,#morph-form input{box-sizing:border-box;width:100%;border:1px solid #333;border-radius:4px;padding:7px 6px;margin:0;font:inherit;background:white;color:#333;min-width:0;}
+#action-recipient{font-size:12px;}
+#action-recipient:read-only{background:#f5e5d1;}
+#action-receipt .receipt-buttons:has(#action-confirm[hidden]) #action-close,#approval-receipt .receipt-buttons:has(#approval-receipt-confirm[hidden]) #approval-receipt-cancel{grid-column:1/-1;}
+#stake-receipt .receipt-buttons:has(#stake-approve-all:not([hidden])) #stake-receipt-close{grid-column:1/-1;grid-row:2;}
+#morph-receipt .morph-result{margin:0 0 10px;}
+#morph-receipt #morph-partners img{border-radius:0;}
+#receipt-grid .mint-frog figcaption,#result-grid .mint-frog figcaption,#morph-caption{background:antiquewhite;color:#333;font-size:11px;}
+@media(min-width:700px){
+ #stake-receipt .receipt-body{align-items:center;gap:12px;}
+ #stake-receipt[data-action=withdraw] .receipt-body{align-items:start;}
+ #action-receipt[data-action=transfer]{width:530px;}
+ #action-receipt[data-action=transfer] .receipt-body{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start;}
+ #action-receipt[data-action=transfer] #action-art{width:100%;margin:0;}
+ #action-receipt .receipt-summary{min-width:0;}
+}
+
+#mint-receipt .receipt-buttons #receipt-confirm:hover:not(:disabled),#stake-receipt .receipt-buttons #stake-receipt-confirm:hover:not(:disabled),#stake-receipt .receipt-buttons :is(#stake-approve-all,#stake-approve-one):hover:not(:disabled),#approval-receipt .receipt-buttons #approval-receipt-confirm:hover:not(:disabled),#mint-result[data-state=confirmed] #result-close,#morph-receipt #morph-save:hover:not(:disabled),#action-receipt #action-confirm:hover:not(:disabled){background:#41864a;color:#fff;border-color:#315735;}
+#stake-receipt[data-action=withdraw] .receipt-buttons #stake-receipt-confirm:hover:not(:disabled){background:#f28b80;border-color:#333;color:#333;}
+#morph-form button{border-radius:5px;border:1px solid #000;background:white;box-shadow:2px 2px rgb(122 122 122 / 18%);font-weight:700;}
+#stake-receipt-contract,#stake-receipt-tx{font-weight:700;}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -2451,12 +2530,32 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
  <button id="viewer-close" class="frog_button" type="button">Close preview</button>
  <button id="viewer-reset" class="frog_button" type="button" hidden>Cancel morph</button>
 </dialog>
-<dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div><button type="button" class="frog_button" id="cancel-tx">Cancel</button><button type="button" class="frog_button" id="confirm-tx">Continue</button></div></dialog>
+<dialog id="action-receipt" aria-labelledby="action-title">
+ <div class="receipt-head"><strong id="action-title">Claim $FLYZ</strong><span id="action-account"></span></div>
+ <form id="action-form">
+  <div class="receipt-body">
+   <figure id="action-art" hidden></figure>
+   <div class="receipt-summary">
+    <dl id="action-details">
+     <div id="action-amount-row"><dt>Claimable</dt><dd id="action-amount">—</dd></div>
+     <div id="action-frog-row" hidden><dt>Frog</dt><dd id="action-frog"></dd></div>
+     <div><dt>Network fee</dt><dd>Shown in wallet</dd></div>
+     <div><dt>Contract</dt><dd><a id="action-contract" target="_blank" rel="noopener noreferrer">Etherscan</a></dd></div>
+    </dl>
+    <div id="action-recipient-row" hidden><label for="action-recipient">Recipient address</label><input id="action-recipient" type="text" placeholder="0x…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42"></div>
+    <p id="action-note"></p>
+    <p id="action-message" role="status" aria-live="polite" hidden></p>
+    <a id="action-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan</a>
+   </div>
+  </div>
+  <div class="receipt-buttons"><button id="action-close" type="button">Cancel</button><button id="action-confirm" type="submit" disabled>Confirm Claim</button></div>
+ </form>
+</dialog>
 <dialog id="morph-receipt" aria-labelledby="morph-title">
  <div class="receipt-head"><strong id="morph-title">Morph Frog</strong><span id="morph-account"></span></div>
  <div class="morph-result"><figure><img id="morph-art" alt="Morph preview"><figcaption id="morph-caption"></figcaption></figure><div id="morph-traits"></div></div>
  <div id="morph-picker"><form id="morph-form"><label for="morph-donor">Partner frog</label><div><input id="morph-donor" type="number" min="1" max="4040" required placeholder="Frog ID"><button type="submit">Preview</button></div></form><div id="morph-partners"></div></div>
- <p class="morph-note">The new look appears across Fresh Frogs while this frog is staked. Your original NFT remains unchanged. No gas fee.</p>
+ <p class="morph-note">Appears only while staked. Your NFT stays unchanged. No gas fee.</p>
  <p id="morph-message" role="status"></p>
  <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
 </dialog>
@@ -2466,66 +2565,61 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
   <div><dt>Status</dt><dd id="approval-receipt-status">Checking…</dd></div>
   <div><dt>Permission</dt><dd>All Fresh Frogs</dd></div>
   <div><dt>Network fee</dt><dd id="approval-receipt-fee">Shown in wallet</dd></div>
-  <div><dt>Staking contract</dt><dd><a id="approval-contract-link" target="_blank" rel="noopener noreferrer">Etherscan ↗</a></dd></div>
+  <div><dt>Staking contract</dt><dd><a id="approval-contract-link" target="_blank" rel="noopener noreferrer">Etherscan</a></dd></div>
  </dl>
- <span id="approval-contract-address"></span>
- <p id="approval-receipt-note">Approval allows the original Fresh Frogs staking contract to transfer all current and future Fresh Frogs in your wallet until you revoke permission. Approval alone does not stake any frogs.</p>
- <p class="approval-note-small">You can instead approve individual frogs using their Stake button. Your wallet must confirm any approval transaction.</p>
+ <span id="approval-contract-address" hidden></span>
+ <p id="approval-receipt-note">Allows the staking contract to transfer all current and future Fresh Frogs in your wallet until you revoke approval.</p>
+ <p class="approval-note-small">To approve just one frog, use its Stake button. Approval does not stake any frogs.</p>
+ <p id="approval-message" role="status" aria-live="polite" hidden></p>
+ <a id="approval-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan</a>
  <div class="receipt-buttons">
   <button id="approval-receipt-cancel" type="button">Cancel</button>
   <button id="approval-receipt-confirm" type="button" disabled>Checking…</button>
  </div>
 </dialog>
 <dialog id="stake-receipt" aria-labelledby="stake-receipt-title">
+ <div class="receipt-head"><strong id="stake-receipt-title">Stake Frog</strong><span id="stake-receipt-account"></span></div>
  <div class="receipt-body">
   <figure id="stake-receipt-art"></figure>
   <div class="receipt-summary">
-   <div class="receipt-head"><strong id="stake-receipt-title">Stake Frog</strong><span id="stake-receipt-account"></span></div>
+   
    <dl id="stake-receipt-details">
     <div><dt>Frog</dt><dd id="stake-receipt-id">—</dd></div>
     <div><dt>Action</dt><dd id="stake-receipt-action">—</dd></div>
     <div id="stake-approval-row"><dt>Staking approval</dt><dd id="stake-receipt-approval">Checking…</dd></div>
     <div><dt>Network fee</dt><dd>Shown in wallet</dd></div>
-    <div><dt>Staking contract</dt><dd><a id="stake-receipt-contract" target="_blank" rel="noopener noreferrer">Etherscan ↗</a></dd></div>
+    <div><dt>Staking contract</dt><dd><a id="stake-receipt-contract" target="_blank" rel="noopener noreferrer">Etherscan</a></dd></div>
    </dl>
    <p id="stake-receipt-note"></p>
    <p id="stake-receipt-permission" hidden></p>
    <p id="stake-receipt-message" role="status" aria-live="polite" hidden></p>
-   <a id="stake-receipt-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan ↗</a>
-   <div class="receipt-buttons">
-    <button id="stake-receipt-close" type="button">Cancel</button>
-    <button id="stake-receipt-confirm" type="button" disabled>Checking…</button>
-    <button id="stake-approve-one" type="button" hidden>Approve This Frog</button>
-    <button id="stake-approve-all" type="button" hidden>Approve All Frogs ↗</button>
-   </div>
+   <a id="stake-receipt-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan</a>
   </div>
  </div>
-</dialog>
-<dialog id="transfer-dialog" aria-labelledby="transfer-title">
- <h2 id="transfer-title">Transfer Frog</h2>
- <form id="transfer-form">
-  <label for="transfer-recipient">Recipient Ethereum address</label>
-  <input id="transfer-recipient" type="text" placeholder="0x…" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42">
-  <p id="transfer-error" role="alert" hidden></p>
-  <div class="transfer-buttons"><button id="transfer-cancel" class="frog_button" type="button">Cancel</button><button class="frog_button" type="submit">Continue</button></div>
- </form>
+ <div class="receipt-buttons">
+  <button id="stake-receipt-close" type="button">Cancel</button>
+  <button id="stake-receipt-confirm" type="button" disabled>Checking…</button>
+  <button id="stake-approve-one" type="button" hidden>Approve This Frog</button>
+  <button id="stake-approve-all" type="button" hidden>Approve All Frogs</button>
+ </div>
 </dialog>
 <dialog id="mint-receipt" aria-labelledby="mint-receipt-title">
+ <div class="receipt-head"><strong id="mint-receipt-title">Mint Frogs</strong><span id="receipt-account"></span></div>
  <div class="receipt-body">
  <div id="receipt-grid" aria-label="Selected frogs"></div>
  <div class="receipt-summary">
- <div class="receipt-head"><strong id="mint-receipt-title">Mint Frogs</strong><span id="receipt-account"></span></div>
+ 
  <dl id="receipt-prices">
   <div><dt><span id="receipt-quantity"></span> × <span id="receipt-unit-price"></span></dt><dd id="receipt-subtotal"></dd></div>
   <div><dt>Gas (est.)</dt><dd id="receipt-fee">In wallet</dd></div>
   <div class="receipt-total"><dt id="receipt-total-label">Total</dt><dd id="receipt-total"></dd></div>
  </dl>
- <p id="receipt-status" role="status" aria-live="polite" hidden></p><p id="receipt-note">Next frog IDs may change before mint. Final gas fee shown in your wallet.</p>
+ <p id="receipt-status" role="status" aria-live="polite" hidden></p><p id="receipt-note">Frog IDs may change before minting. Final gas fee shown in wallet.</p>
+ </div>
+ </div>
  <div class="receipt-buttons">
   <button id="receipt-cancel" type="button">Cancel</button>
-  <button id="receipt-confirm" type="button">Confirm Mint ↗</button>
- </div>
- </div>
+  <button id="receipt-confirm" type="button">Confirm Mint</button>
  </div>
 </dialog>
 <dialog id="mint-result" aria-labelledby="mint-result-title">
@@ -2644,7 +2738,7 @@ const fromAddr=s=>typeof s==='string'&&s.length>=42?'0x'+s.slice(-40).toLowerCas
 const art=id=>EMBEDDED_ART[id]||ORIGINAL+'/frog/'+id+'.png';
 const market=id=>'https://opensea.io/assets/ethereum/'+NFT+'/'+id;
 const metadata=new Map(), liveCache=new Map(), rows=new Map();
-let rarity={},page='home',activity='mints',seq=0,items=[],displayed=0,nextKey=null,nextBusy=false,account=null,walletData=null,walletSeq=0,selected=1205,morphBase=null,selectVersion=0,mintQty=1,mintCtx=null,mintLoading=false,txBusy=false,confirmResolve=null;
+let rarity={},page='home',activity='mints',seq=0,items=[],displayed=0,nextKey=null,nextBusy=false,account=null,walletData=null,walletSeq=0,selected=1205,morphBase=null,selectVersion=0,mintQty=1,mintCtx=null,mintLoading=false,txBusy=false;
 placePreview();
 const status=(msg)=>{$('feed-status').textContent=msg||''};
 const say=(msg,link)=>{const p=$('console-pre');p.replaceChildren(document.createTextNode(msg||''));if(link){const a=element('a','',' View transaction');a.href=link;a.target='_blank';a.rel='noopener';p.append(a)}};
@@ -3030,7 +3124,7 @@ function startMorph(id){
  const gallery=$('morph-partners');gallery.replaceChildren();
  for(const partner of donors.slice(0,36)){const btn=element('button','morph-partner');btn.type='button';btn.title='Use Frog #'+partner;btn.append(originalImage(partner),element('span','','#'+partner));btn.onclick=()=>{$('morph-donor').value=partner;void previewMorph(partner);};gallery.append(btn);}
  gallery.hidden=!donors.length;
- morphStatus('Choose a frog from your wallet or pond.');if(!d.open)d.showModal();
+ morphStatus('Choose a partner frog.');if(!d.open)d.showModal();
 }
 async function previewMorph(donor){
  const draft=morphDraft;if(!draft||draft.busy)return;
@@ -3042,7 +3136,7 @@ async function previewMorph(donor){
   if(morphDraft!==draft||draft.version!==version||!$('morph-receipt').open)return;
   draft.donor=donor;draft.appearance=appearance;$('morph-art').src=appearance.image;$('morph-caption').textContent='#'+draft.base+' + #'+donor;
   const props=$('morph-traits');props.replaceChildren(...appearance.attrs.map(t=>element('div','',(t.trait_type==='Frog/subset'?'Subset':t.trait_type)+': '+t.value.replaceAll('/',' / '))));
-  morphStatus('Preview ready. Save to apply it to your staked frog.');$('morph-save').disabled=false;
+  morphStatus('');$('morph-save').disabled=false;
  }catch(e){if(morphDraft===draft&&draft.version===version)morphStatus('Preview unavailable for this pair. Try another frog.','error');}
 }
 async function saveMorph(){
@@ -3052,7 +3146,8 @@ async function saveMorph(){
   await activeAccount(draft.who);
   const v={wallet:draft.who.toLowerCase(),baseId:draft.base,donorId:draft.donor,issuedAt:Date.now(),nonce:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
   const hex='0x'+Array.from(new TextEncoder().encode(morphMessage(v)),n=>n.toString(16).padStart(2,'0')).join('');
-  morphStatus('Confirm the free signature in your wallet.');
+  if(morphDraft!==draft||!$('morph-receipt').open||!draft.busy)throw Error('Review and confirm the morph receipt first.');
+  morphStatus('Sign in your wallet to save.');
   v.signature=await walletRequest('personal_sign',[hex,draft.who]);await activeAccount(draft.who);
   morphStatus('Saving your frog…');
   const r=await fetch(MORPH_URL+'/v2/morph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v),signal:AbortSignal.timeout(30000)});
@@ -3062,7 +3157,7 @@ async function saveMorph(){
   for(const im of document.querySelectorAll('img[data-frog="'+draft.base+'"]'))void setMorphImage(im,draft.base);
   if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(m)$('morph-art').src=m.image;
    $('morph-caption').textContent='#'+j.morph.baseId+' + #'+j.morph.donorId;
-   morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved! Your staked frog now displays its new appearance.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
+   morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
  }catch(e){if(morphDraft===draft&&$('morph-receipt').open){morphStatus(walletMessage(e,'Could not save this morph.'),'error');$('morph-save').disabled=false;$('morph-picker').hidden=false;}}
  finally{draft.busy=false;txBusy=false;if(morphDraft===draft)$('morph-cancel').disabled=false;}
 }
@@ -3423,39 +3518,62 @@ function renderApprovalStatus(state){
  button.disabled=!account||state==='pending';
  if($('approval-receipt').open)renderApprovalReceipt(state);
 }
-let approvalReceiptAccount=null;
+let approvalReceiptAccount=null,approvalRun=null;
+function approvalCurrent(run){return approvalRun===run&&account===run.who&&$('approval-receipt').open;}
 function renderApprovalReceipt(state){
- const dlg=$('approval-receipt');
- if(!dlg.open)return;
+ const dlg=$('approval-receipt');if(!dlg.open)return;
  if(!account||approvalReceiptAccount!==account){dlg.close();return;}
+ if(approvalRun)return;
  const states={checking:'Checking…',approved:'Approved',unapproved:'Not approved',unknown:'Status unavailable',pending:'Approval pending'};
- dlg.dataset.status=state;$('approval-receipt-status').textContent=states[state]||states.unknown;
+ dlg.dataset.status=state;dlg.dataset.state=state;$('approval-receipt-status').textContent=states[state]||states.unknown;
  $('approval-receipt-account').textContent=sh(account);$('approval-receipt-account').title=account;
- $('approval-receipt-fee').textContent=state==='approved'?'No transaction needed':'Shown in wallet';
+ $('approval-receipt-fee').textContent=state==='approved'?'None':'Shown in wallet';
  const cancel=$('approval-receipt-cancel'),confirm=$('approval-receipt-confirm');
- cancel.textContent=state==='approved'?'Close':'Cancel';
+ cancel.disabled=false;cancel.textContent=state==='approved'?'Close':'Cancel';
  confirm.hidden=state==='approved';confirm.disabled=state==='checking'||state==='pending';
- confirm.textContent=state==='unapproved'?'Confirm Approval ↗':state==='unknown'?'Retry status':state==='pending'?'Approval pending':'Checking…';
+ confirm.textContent=state==='unapproved'?'Confirm Approval':state==='unknown'?'Retry':state==='pending'?'Pending':'Checking…';
+}
+function approvalFeedback(run,state,message){
+ run.state=state;if(!approvalCurrent(run))return;
+ const dlg=$('approval-receipt'),close=$('approval-receipt-cancel'),confirm=$('approval-receipt-confirm');
+ dlg.dataset.state=state;
+ $('approval-receipt-status').textContent=state==='confirmed'?'Approved':state==='submitting'?'Awaiting wallet':state==='pending'?'Pending':state==='unchanged'?'Approved':'Check status';
+ $('approval-message').textContent=message;$('approval-message').hidden=!message;
+ close.disabled=state==='submitting';close.textContent=state==='submitting'?'Cancel':'Close';
+ confirm.hidden=state==='pending'||state==='confirmed'||state==='unchanged';confirm.disabled=state==='submitting';
+ confirm.textContent=state==='submitting'?'Confirm in wallet…':'Retry status';
 }
 function openApprovalReceipt(){
- if(!account)return;
- const dlg=$('approval-receipt');
- approvalReceiptAccount=account;
- $('approval-contract-link').href='https://etherscan.io/address/'+PAD+'#code';
+ if(!account||txBusy)return;
+ const dlg=$('approval-receipt');approvalReceiptAccount=account;approvalRun=null;
+ $('approval-contract-link').href='https://etherscan.io/address/'+PAD+'#code';$('approval-contract-link').title=PAD;
  $('approval-contract-address').textContent=PAD;
+ $('approval-message').hidden=true;$('approval-tx').hidden=true;$('approval-tx').removeAttribute('href');
  if(!dlg.open)dlg.showModal();
- renderApprovalReceipt($('staking-approval').dataset.status);
- void refreshStakingApproval(account);
+ renderApprovalReceipt($('staking-approval').dataset.status);void refreshStakingApproval(account);
 }
 $('approval-receipt-cancel').onclick=()=>$('approval-receipt').close();
-$('approval-receipt').addEventListener('close',()=>{approvalReceiptAccount=null});
-$('approval-receipt-confirm').onclick=()=>{
+$('approval-receipt').addEventListener('cancel',e=>{if(approvalRun?.state==='submitting')e.preventDefault();});
+$('approval-receipt').addEventListener('close',()=>{approvalReceiptAccount=null;approvalRun=null;});
+$('approval-receipt-confirm').onclick=async()=>{
  const state=$('staking-approval')?.dataset.status,who=approvalReceiptAccount;
  if(!who||account!==who||txBusy)return;
- if(state==='unknown'){void refreshStakingApproval(who);return;}
- if(state!=='unapproved')return;
- $('approval-receipt').close();
- void walletAction('approve-staking',undefined,undefined,true);
+ if(approvalRun||state==='unknown'){approvalRun=null;$('approval-message').hidden=true;void refreshStakingApproval(who);return;}
+ if(state!=='unapproved'||!$('approval-receipt').open)return;
+ const run={who,state:'submitting',hash:null};approvalRun=run;txBusy=true;
+ approvalVersion++;renderApprovalStatus('pending');approvalFeedback(run,'submitting','Confirm approval in your wallet.');
+ try{
+  await activeAccount(who);
+  if(!approvalCurrent(run))return;
+  if(decodeApproval(await callWallet(NFT,SIG.approved,who,PAD))){approvalFeedback(run,'unchanged','Staking is already approved.');renderApprovalStatus('approved');return;}
+  const done=await send(NFT,'0x'+SIG.approve+word(PAD)+word(1),who,()=>approvalCurrent(run)&&run.state==='submitting',hash=>{
+   run.hash=hash;if(approvalCurrent(run)){$('approval-tx').href='https://etherscan.io/tx/'+hash;$('approval-tx').hidden=false;}
+   approvalFeedback(run,'pending','Waiting for confirmation…');
+  });
+  if(done){approvalFeedback(run,'confirmed','Approval confirmed. You can now stake your frogs.');if(account===who)renderApprovalStatus('approved');}
+  else approvalFeedback(run,'pending','Still pending. Check Etherscan before trying again.');
+ }catch(e){approvalFeedback(run,'error',walletMessage(e,'Approval could not be completed.'));}
+ finally{txBusy=false;if(account===who)void refreshStakingApproval(who);}
 };
 async function refreshStakingApproval(who=account){
  if(isHome||!who||who!==account||!$('staking-approval'))return;
@@ -3465,6 +3583,8 @@ async function refreshStakingApproval(who=account){
  catch{if(version===approvalVersion&&account===who)renderApprovalStatus('unknown');}
 }
 function setAccount(a){
+ if($('action-receipt').open&&a!==account)$('action-receipt').close();
+ if($('mint-receipt').open&&a!==account&&!mintReceiptSession?.sending)closeMintReceipt();
  if($('morph-receipt').open&&a!==account)$('morph-receipt').close();
  if($('approval-receipt').open&&a!==account)$('approval-receipt').close();
  if($('stake-receipt').open&&a!==account)$('stake-receipt').close();
@@ -3539,10 +3659,6 @@ async function loadWallet(version){
  if(page==='pond'&&version===seq){items=[...(result.staked||[]).map(id=>({id,staker:who})),...(result.owned||[]).filter(id=>!(result.staked||[]).includes(id)).map(id=>({id,owner:who}))];nextKey=result.next;status(result.owned===null?'Owned token list unavailable. Staked frogs shown where available.':items.length?'':'No Fresh Frogs are held by this wallet.');await appendPage(version)}
  }catch(e){if(account!==who||wv!==walletSeq)return;try{let [bal,reward]=await Promise.all([callWallet(NFT,SIG.balance,who),callWallet(PAD,SIG.rewards,who)]);if(account!==who||wv!==walletSeq)return;renderWalletStats(Number(BigInt(bal)),null,BigInt(reward));}catch{if(account!==who||wv!==walletSeq)return;renderWalletStats(null,null,null);}if(page==='pond'&&version===seq)status('The NFT index is unavailable right now. Search a token ID to inspect it.')}
 }
-function confirmTx(title,copy){return new Promise(resolve=>{confirmResolve=resolve;$('confirm-title').textContent=title;$('confirm-copy').textContent=copy;$('confirm-dialog').showModal()})}
-function resolveTx(value){const resolve=confirmResolve;confirmResolve=null;$('confirm-dialog').close();if(resolve)resolve(value)}
-$('cancel-tx').onclick=()=>resolveTx(false);$('confirm-tx').onclick=()=>resolveTx(true);$('confirm-dialog').addEventListener('cancel',e=>{e.preventDefault();resolveTx(false)});
-
 async function activeAccount(expected){
  await requireMainnet();const a=await walletRequest('eth_accounts');if(!expected||account!==expected||a?.[0]?.toLowerCase()!==expected)throw Error('Wallet account changed. Please reconnect.')
 }
@@ -3552,16 +3668,21 @@ async function receipt(hash,expected){
  await new Promise(r=>setTimeout(r,2000))
  }return false
 }
-async function send(to,data,title,copy,expected=account,receiptConfirmed=false,onSubmitted=null){
+// A transaction may be requested only from an active, explicitly confirmed receipt.
+async function submitReceiptTransaction(tx,confirmed){
+ if(typeof confirmed!=='function'||!confirmed())throw Error('Review and confirm the receipt first.');
+ await activeAccount(tx.from);
+ if(!confirmed())throw Error('Receipt closed or wallet changed.');
+ return walletRequest('eth_sendTransaction',[tx]);
+}
+async function send(to,data,expected,confirmed,onSubmitted=null){
+ if(typeof confirmed!=='function'||!confirmed())throw Error('Review and confirm the receipt first.');
  await activeAccount(expected);const tx={from:expected,to,data};
- // Estimation is read-only and catches contract reverts before presenting a signature.
  let gas;try{gas=BigInt(await walletRequest('eth_estimateGas',[tx]));if(gas<=0n)throw Error('Invalid gas estimate')}catch(e){throw Error('Transaction simulation failed: '+String(e?.data?.message||e?.message||'Contract may reject this transaction.'))}
- if(!receiptConfirmed&&!await confirmTx(title,copy))return false;
- await activeAccount(expected);
- const hash=await walletRequest('eth_sendTransaction',[tx]);if(!/^0x[a-fA-F0-9]{64}$/.test(hash))throw Error('Wallet did not return a valid transaction hash.');
- say('Transaction submitted. Waiting for confirmation…','https://etherscan.io/tx/'+hash);
- if(onSubmitted)onSubmitted(hash);
- const done=await receipt(hash,expected);say(done?'Transaction confirmed.':'Transaction pending; check Etherscan.','https://etherscan.io/tx/'+hash);return done
+ const hash=await submitReceiptTransaction(tx,confirmed);
+ if(!/^0x[a-fA-F0-9]{64}$/.test(hash))throw Error('Wallet did not return a valid transaction hash.');
+ say('Transaction submitted.','https://etherscan.io/tx/'+hash);if(onSubmitted)onSubmitted(hash);
+ const done=await receipt(hash,expected);say(done?'Transaction confirmed.':'Transaction pending; check Etherscan.','https://etherscan.io/tx/'+hash);return done;
 }
 let stakeDraft=null;
 function stakeReceiptCurrent(draft){return !!draft&&stakeDraft===draft&&account===draft.who&&$('stake-receipt').open;}
@@ -3583,22 +3704,22 @@ function renderStakeReceipt(draft,state,message=''){
  if(!stakeReceiptCurrent(draft))return;
  draft.state=state;const {action,context}=draft,withdraw=action==='withdraw';
  const dlg=$('stake-receipt'),confirm=$('stake-receipt-confirm'),one=$('stake-approve-one'),all=$('stake-approve-all'),close=$('stake-receipt-close');
- const ready=state==='ready'&&!!context?.ready,mayApprove=state==='ready'&&!withdraw&&!context?.all;
- confirm.hidden=state==='confirmed'||state==='pending'||(state==='ready'&&!ready);
+ const ready=state==='ready'&&!!context?.ready,mayApprove=state==='ready'&&!withdraw&&!context?.ready;
+ confirm.hidden=state==='confirmed'||state==='pending'||state==='failed'||(state==='ready'&&!ready);
  confirm.disabled=state!=='ready'&&state!=='error';
- confirm.textContent=ready?(withdraw?'Confirm Unstake ↗':'Confirm Stake ↗'):state==='error'?'Retry status':state==='checking'?'Checking…':'Working…';
+ confirm.textContent=ready?(withdraw?'Confirm Unstake':'Confirm Stake'):state==='error'?'Retry':state==='checking'?'Checking…':'Confirm in wallet…';
  one.hidden=!mayApprove||!!context?.one;all.hidden=!mayApprove;
  one.disabled=all.disabled=state!=='ready';
- close.disabled=state==='submitting';close.textContent=['confirmed','pending'].includes(state)?'Close':'Cancel';
+ close.disabled=state==='submitting';close.textContent=['confirmed','pending','failed'].includes(state)?'Close':'Cancel';
  $('stake-approval-row').hidden=withdraw;
  $('stake-receipt-approval').textContent=withdraw?'—':!context?'Checking…':context.all?'Approved for all frogs':context.one?'Approved for this frog':'Not approved';
  $('stake-receipt-permission').hidden=withdraw||state==='confirmed'||!mayApprove;
- $('stake-receipt-permission').textContent='Approve All Frogs grants the original staking contract permission to transfer all current and future Fresh Frogs in your wallet until revoked. Approve This Frog grants permission only for this frog. Approval and staking are separate transactions.';
+ $('stake-receipt-permission').textContent='Approve one frog or allow the staking contract to transfer all current and future frogs in your wallet. All-frog approval lasts until revoked. Confirm staking separately after approval.';
  stakeReceiptMessage(draft,message,state);
 }
 async function checkStakeReceipt(draft,message=''){
  if(!stakeReceiptCurrent(draft))return;
- draft.context=null;renderStakeReceipt(draft,'checking',message||'Checking ownership and staking permission…');
+ draft.context=null;renderStakeReceipt(draft,'checking',message||'Checking staking status…');
  try{const context=await readStakeContext(draft);if(!stakeReceiptCurrent(draft))return;draft.context=context;
   if(draft.action==='stake'){approvalVersion++;renderApprovalStatus(context.all?'approved':'unapproved');}
   renderStakeReceipt(draft,'ready',message);
@@ -3608,12 +3729,12 @@ function openStakeReceipt(action,id){
  if(!account||txBusy||!valid(id)||!['stake','withdraw'].includes(action))return;
  const draft={action,id,who:account,context:null,state:'checking'};stakeDraft=draft;
  const dlg=$('stake-receipt'),withdraw=action==='withdraw',name=withdraw?'Unstake Frog':'Stake Frog';
- $('stake-receipt-title').textContent=name;$('stake-receipt-id').textContent='#'+id;
+ dlg.dataset.action=action;$('stake-receipt-title').textContent=name;$('stake-receipt-id').textContent='#'+id;
  $('stake-receipt-account').textContent=sh(account);$('stake-receipt-account').title=account;
  $('stake-receipt-action').textContent=withdraw?'Return to wallet':'Stake in the Pond';
- $('stake-receipt-note').textContent=withdraw?'Return this frog to your wallet. Unstaking resets continuous staking progress.':'Transfer this frog to the original Fresh Frogs staking contract to earn $FLYZ over time.';
+ $('stake-receipt-note').textContent=withdraw?'Return this frog to your wallet. Staking progress resets.':'Stake this frog to earn $FLYZ.';
  $('stake-receipt-contract').href='https://etherscan.io/address/'+PAD+'#code';
- const im=image(id);im.loading='eager';$('stake-receipt-art').replaceChildren(im,element('figcaption','','Frog #'+id));
+ const im=image(id);im.loading='eager';$('stake-receipt-art').replaceChildren(im);
  $('stake-receipt-tx').hidden=true;$('stake-receipt-tx').removeAttribute('href');
  if(!dlg.open)dlg.showModal();
  void checkStakeReceipt(draft);
@@ -3622,7 +3743,7 @@ async function runStakeReceipt(draft,step){
  if(!stakeReceiptCurrent(draft)||txBusy||draft.state!=='ready')return;
  if(step==='confirm'&&!draft.context?.ready)return;
  if(step!=='confirm'&&(draft.action!=='stake'||draft.context?.all))return;
- txBusy=true;renderStakeReceipt(draft,'submitting','Check your wallet to continue.');
+ txBusy=true;$('stake-receipt-tx').hidden=true;$('stake-receipt-tx').removeAttribute('href');renderStakeReceipt(draft,'submitting','Confirm in your wallet.');
  const {id,who,action}=draft;
  let submitted=false;
  const onSubmitted=hash=>{
@@ -3639,20 +3760,20 @@ async function runStakeReceipt(draft,step){
    }
    const all=step==='all',data=all?'0x'+SIG.approve+word(PAD)+word(1):'0x'+SIG.approveToken+word(PAD)+word(id);
    approvalVersion++;renderApprovalStatus('pending');
-   const done=await send(NFT,data,all?'Approve all Fresh Frogs':'Approve Frog #'+id,'',who,true,onSubmitted);
+   const done=await send(NFT,data,who,()=>stakeReceiptCurrent(draft)&&draft.state==='submitting',onSubmitted);
    if(!done){if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'pending','Approval is pending. Check the transaction before trying again.');return;}
    if(stakeReceiptCurrent(draft)){await checkStakeReceipt(draft,'Approval confirmed. Confirm staking below.');}
    return;
   }
   if(!current.ready){draft.context=current;renderStakeReceipt(draft,'ready','Approval is required before staking.');return;}
   const withdraw=action==='withdraw';
-  const done=await send(PAD,'0x'+(withdraw?SIG.withdraw:SIG.stake)+word(id),withdraw?'Unstake Frog #'+id:'Stake Frog #'+id,'',who,true,onSubmitted);
+  const done=await send(PAD,'0x'+(withdraw?SIG.withdraw:SIG.stake)+word(id),who,()=>stakeReceiptCurrent(draft)&&draft.state==='submitting',onSubmitted);
   if(!done){if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'pending','Transaction pending. Check the transaction before trying again.');return;}
   if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'confirmed',withdraw?'Frog unstaked successfully.':'Frog staked successfully.');
   liveCache.delete(id);allStakeTransfers=null;invalidatePondCache();stakeDateCache.delete(id+':'+who);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');
   if(account===who)await go(isHome?'home':'pond',false);
  }catch(e){
-  if(stakeReceiptCurrent(draft)){renderStakeReceipt(draft,submitted?'pending':'error',walletMessage(e,'Could not complete the transaction.'));}
+  if(stakeReceiptCurrent(draft)){renderStakeReceipt(draft,submitted?'failed':'error',walletMessage(e,'Could not complete the transaction.'));}
   else say(walletMessage(e,'Could not complete the transaction.'));
  }finally{txBusy=false;if(account===who)void refreshStakingApproval(who)}
 }
@@ -3662,54 +3783,91 @@ $('stake-receipt').addEventListener('close',()=>{stakeDraft=null});
 $('stake-receipt-confirm').onclick=()=>{const draft=stakeDraft;if(draft?.state==='error')void checkStakeReceipt(draft);else void runStakeReceipt(draft,'confirm')};
 $('stake-approve-all').onclick=()=>void runStakeReceipt(stakeDraft,'all');
 $('stake-approve-one').onclick=()=>void runStakeReceipt(stakeDraft,'one');
-let transferDraft=null;
+let actionDraft=null;
 function transferRecipient(value,who){
  const to=String(value||'').trim().toLowerCase();
  if(!addr(to)||[ZERO,PAD,NFT,who].includes(to))throw Error('Enter a valid recipient address other than your own or the Fresh Frogs contracts.');
  return to;
 }
-function openTransfer(id){
- if(!account||txBusy||!valid(id))return;
- transferDraft={id,who:account};
- $('transfer-title').textContent='Transfer Frog #'+id;
- $('transfer-recipient').value='';$('transfer-error').hidden=true;
- $('transfer-dialog').showModal();
+function actionCurrent(draft){return actionDraft===draft&&account===draft.who&&$('action-receipt').open;}
+function actionFeedback(draft,state,message=''){
+ draft.state=state;if(!actionCurrent(draft))return;
+ const dlg=$('action-receipt'),confirm=$('action-confirm'),close=$('action-close'),transfer=draft.action==='transfer';
+ dlg.dataset.state=state;$('action-message').textContent=message;$('action-message').hidden=!message;
+ const terminal=['confirmed','pending','failed'].includes(state);
+ close.disabled=state==='submitting';close.textContent=terminal?'Close':'Cancel';
+ confirm.hidden=terminal;confirm.disabled=state!=='ready'&&state!=='error';
+ confirm.textContent=state==='checking'?'Checking…':state==='submitting'?'Confirm in wallet…':state==='error'?'Retry':transfer?'Confirm Transfer':'Confirm Claim';
+ $('action-recipient').readOnly=state!=='ready';
 }
-$('transfer-cancel').onclick=()=>$('transfer-dialog').close();
-$('transfer-dialog').addEventListener('close',()=>{transferDraft=null;});
-$('transfer-form').onsubmit=e=>{
- e.preventDefault();const draft=transferDraft;if(!draft||account!==draft.who||txBusy){$('transfer-dialog').close();return;}
- let to;try{to=transferRecipient($('transfer-recipient').value,draft.who)}catch(error){$('transfer-error').textContent=error.message;$('transfer-error').hidden=false;return;}
- $('transfer-dialog').close();void walletAction('transfer',draft.id,to);
-};
-async function walletAction(action,id,recipient,approvalReceiptConfirmed=false){
- if(!account){say('Connect your Ethereum wallet first.');return}
- if(txBusy)return;txBusy=true;const who=account;
- if(action==='approve-staking'){approvalVersion++;renderApprovalStatus('pending');}
- try{
- await activeAccount(who);
- if(action==='stake'||action==='withdraw'||action==='transfer'){if(!valid(id))throw Error('Invalid Frog ID.')}
- if(action==='approve-staking'){
-  const approved=decodeApproval(await callWallet(NFT,SIG.approved,who,PAD));
-  if(approved){renderApprovalStatus('approved');return;}
-  await send(NFT,'0x'+SIG.approve+word(PAD)+word(1),'Approve staking',
-   'This grants the original Fresh Frogs staking contract permission to transfer all current and future Fresh Frogs held in your wallet until you revoke permission. It does not stake a frog now. Your wallet will show the Ethereum gas fee. To avoid collection-wide approval, cancel and use an individual frog’s Stake button instead.',who,approvalReceiptConfirmed===true);
- }else if(action==='transfer'){
-  const to=transferRecipient(recipient,who);
-  const [owner,staker]=await Promise.all([callWallet(NFT,SIG.owner,id).then(asAddress),callWallet(PAD,SIG.staker,id).then(asAddress)]);
-  if(owner!==who||staker!==ZERO)throw Error('Only an unstaked frog currently held by your wallet can be transferred.');
-  if(await send(NFT,'0x'+SIG.safeTransfer+word(who)+word(to)+word(id),'Transfer Frog #'+id,
-    'This permanently transfers Frog #'+id+' to '+to+'. Check the full recipient address carefully. Your wallet will show the Ethereum gas fee.',who)){
-   liveCache.delete(id);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go('pond',false);
-  }
- }else if(action==='claim'){
-  const available=BigInt(await callWallet(PAD,SIG.rewards,who));if(available<=0n)throw Error('No claimable rewards.');
-  if(await send(PAD,'0x'+SIG.claim,'Claim $FLYZ','Claim available rewards from the original Fresh Frogs staking contract. Your wallet will display gas fees.',who)&&account===who)await loadWallet(seq)
+async function readAction(draft){
+ await activeAccount(draft.who);
+ if(draft.action==='transfer'){
+  const [owner,staker]=await Promise.all([callWallet(NFT,SIG.owner,draft.id).then(asAddress),callWallet(PAD,SIG.staker,draft.id).then(asAddress)]);
+  if(owner!==draft.who||staker!==ZERO)throw Error('Only unstaked frogs held by your wallet can be transferred.');
+  return null;
  }
- }catch(e){say(walletMessage(e,'Transaction failed.'))}finally{txBusy=false;if(action==='approve-staking'&&account===who)void refreshStakingApproval(who);}
+ const rewards=BigInt(await callWallet(PAD,SIG.rewards,draft.who));if(rewards<=0n)throw Error('No rewards to claim.');
+ return rewards;
 }
-
-$('claim-rewards').onclick=()=>walletAction('claim');
+function claimDisplay(rewards){const whole=wholeFlyz(rewards);return (rewards>0n&&rewards<10n**18n?'<1':whole?.whole||'—')+' $FLYZ';}
+async function checkAction(draft){
+ if(!actionCurrent(draft))return;
+ actionFeedback(draft,'checking',draft.action==='claim'?'Checking rewards…':'Checking ownership…');
+ try{
+  const rewards=await readAction(draft);if(!actionCurrent(draft))return;
+  if(rewards!==null){draft.rewards=rewards;$('action-amount').textContent=claimDisplay(rewards);}
+  actionFeedback(draft,'ready');
+ }catch(e){actionFeedback(draft,'error',walletMessage(e,'Could not check transaction details.'));}
+}
+function openAction(action,id){
+ if(!account||txBusy||!['claim','transfer'].includes(action)||(action==='transfer'&&!valid(id)))return;
+ const draft={action,id,who:account,state:'checking',rewards:null,hash:null};actionDraft=draft;
+ const dlg=$('action-receipt'),transfer=action==='transfer';
+ dlg.dataset.action=action;$('action-title').textContent=transfer?'Transfer Frog #'+id:'Claim $FLYZ';
+ $('action-account').textContent=sh(account);$('action-account').title=account;
+ $('action-amount-row').hidden=transfer;$('action-frog-row').hidden=!transfer;$('action-frog').textContent=transfer?'#'+id:'';
+ $('action-amount').textContent='—';$('action-art').hidden=!transfer;$('action-art').replaceChildren();
+ if(transfer){const img=originalImage(id);img.loading='eager';$('action-art').append(img);}
+ $('action-recipient-row').hidden=!transfer;$('action-recipient').value='';$('action-recipient').required=transfer;$('action-recipient').readOnly=true;
+ $('action-contract').href='https://etherscan.io/address/'+(transfer?NFT:PAD)+'#code';$('action-contract').title=transfer?NFT:PAD;
+ $('action-note').textContent=transfer?'Transfers this frog permanently. Double-check the recipient address.':'Claim all available rewards, including fractional $FLYZ.';
+ $('action-tx').hidden=true;$('action-tx').removeAttribute('href');$('action-message').hidden=true;
+ if(!dlg.open)dlg.showModal();void checkAction(draft);
+}
+function openTransfer(id){openAction('transfer',id);}
+async function runAction(draft){
+ if(!actionCurrent(draft)||txBusy||draft.state!=='ready')return;
+ const {action,who,id}=draft;let to=null;
+ if(action==='transfer'){try{to=transferRecipient($('action-recipient').value,who);}catch(e){actionFeedback(draft,'ready',e.message);return;}}
+ txBusy=true;actionFeedback(draft,'submitting','Confirm in your wallet.');
+ try{
+  const rewards=await readAction(draft);if(!actionCurrent(draft))return;
+  if(rewards!==null&&claimDisplay(rewards)!==claimDisplay(draft.rewards)){
+   draft.rewards=rewards;$('action-amount').textContent=claimDisplay(rewards);
+   actionFeedback(draft,'ready','Rewards updated. Review the new amount.');return;
+  }
+  const data=action==='transfer'?'0x'+SIG.safeTransfer+word(who)+word(to)+word(id):'0x'+SIG.claim;
+  const done=await send(action==='transfer'?NFT:PAD,data,who,()=>actionCurrent(draft)&&draft.state==='submitting',hash=>{
+   draft.hash=hash;
+   if(actionCurrent(draft)){$('action-tx').href='https://etherscan.io/tx/'+hash;$('action-tx').hidden=false;}
+   actionFeedback(draft,'pending','Waiting for confirmation…');
+  });
+  if(!done){actionFeedback(draft,'pending','Still pending. Check Etherscan before trying again.');return;}
+  actionFeedback(draft,'confirmed',action==='transfer'?'Frog transferred.':'$FLYZ claimed.');
+  if(action==='transfer'){liveCache.delete(id);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go('pond',false);}
+  else if(account===who)await loadWallet(seq);
+ }catch(e){actionFeedback(draft,draft.hash?'failed':'error',walletMessage(e,'Transaction could not be completed.'));}
+ finally{txBusy=false;}
+}
+$('action-close').onclick=()=>$('action-receipt').close();
+$('action-receipt').addEventListener('cancel',e=>{if(actionDraft?.state==='submitting')e.preventDefault();});
+$('action-receipt').addEventListener('close',()=>{actionDraft=null;});
+$('action-form').onsubmit=e=>{
+ e.preventDefault();const draft=actionDraft;if(!draft||txBusy||!actionCurrent(draft))return;
+ if(draft.state==='error')void checkAction(draft);else if(draft.state==='ready')void runAction(draft);
+};
+$('claim-rewards').onclick=()=>openAction('claim');
 if($('staking-approval'))$('staking-approval').onclick=openApprovalReceipt;
 const PUBLIC_INVITE='0x'+'0'.repeat(64), INVITE_SELECTOR='164ec6f5', MINT_SELECTOR='b774cf90';
 let mintSupply=null,mintMessage='',mintLoadVersion=0;
@@ -3717,7 +3875,7 @@ function walletMessage(e,fallback){
  const msg=String(e?.data?.message||e?.message||fallback);
  if(e?.code===4001||/user rejected|denied|cancelled|rejected the request/i.test(msg))return 'Request cancelled.';
  if(/range.*exceeds.*limit|block range|eth_getLogs/i.test(msg))return 'Wallet data service rejected a history request. Please retry.';
- if(/insufficient funds/i.test(msg))return 'Not enough ETH for this mint and network fees.';
+ if(/insufficient funds/i.test(msg))return 'Not enough ETH for this transaction and network fees.';
  return msg.length>180?fallback:msg;
 }
 function exactEth(wei){const n=BigInt(wei),base=10n**18n,frac=(n%base).toString().padStart(18,'0').replace(/0+$/,'');return (n/base).toString()+(frac?'.'+frac:'')}
@@ -3975,7 +4133,7 @@ function receiptButtons(session,ready,busy=false){
  if(!receiptIsCurrent(session))return;
  session.ready=ready;session.busy=busy;
  $('receipt-confirm').disabled=busy||!ready;
- $('receipt-confirm').textContent=busy&&session.sending?'Confirm in wallet…':'Confirm Mint ↗';
+ $('receipt-confirm').textContent=busy&&session.sending?'Confirm in wallet…':'Confirm Mint';
  $('receipt-cancel').disabled=!!session.sending;
 }
 function closeMintReceipt(){
@@ -4052,7 +4210,7 @@ $('receipt-confirm').onclick=async()=>{
  if(!await checkMintReceipt(session,{confirming:true})||!receiptIsCurrent(session))return;
  session.sending=true;receiptButtons(session,false,true);receiptMessage('Confirm the transaction in your wallet.','checking');
  try{
-  const hash=await walletRequest('eth_sendTransaction',[session.tx]);
+  const hash=await submitReceiptTransaction(session.tx,()=>receiptIsCurrent(session)&&session.sending);
   if(!/^0x[a-fA-F0-9]{64}$/.test(hash))throw Error('Wallet did not return a valid transaction hash.');
   // Only close after the wallet actually returns the submitted transaction.
   session.sending=false;closeMintReceipt();txBusy=true;updateMint();
