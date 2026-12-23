@@ -1124,6 +1124,44 @@ footer {
  #frog-viewer #viewer-art.viewer-layered:is(:hover,:focus-visible) .viewer-trait-layer[data-trait-type="Accessory"] {transform:translate(-8%,6%)!important;}
 }
 
+
+/* A normal frog preview is the NFT artwork itself, not a framed card. */
+#frog-viewer[data-image-only="true"] {
+ position:fixed;inset:0;margin:auto;padding:0!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;outline:0!important;
+ background:transparent!important;width:512px;height:512px;
+ max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+ overflow:visible;box-sizing:border-box;
+}
+#frog-viewer[data-image-only="true"]::backdrop {background:rgba(0,0,0,.52);}
+#frog-viewer[data-image-only="true"] #viewer-links,
+#frog-viewer[data-image-only="true"] #viewer-close,
+#frog-viewer[data-image-only="true"] #viewer-reset {display:none!important;}
+#frog-viewer[data-image-only="true"] #viewer-art {
+ width:100%;height:100%;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ overflow:hidden;background:transparent;
+}
+#frog-viewer[data-image-only="true"] #viewer-art img {
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ margin:0!important;padding:0!important;image-rendering:pixelated!important;
+}
+@media(max-width:535px),(max-height:535px){
+ #frog-viewer[data-image-only="true"]{width:448px;height:448px;}
+}
+@media(max-width:471px),(max-height:471px){
+ #frog-viewer[data-image-only="true"]{width:384px;height:384px;}
+}
+@media(max-width:407px),(max-height:407px){
+ #frog-viewer[data-image-only="true"]{width:320px;height:320px;}
+}
+@media(max-width:343px),(max-height:343px){
+ #frog-viewer[data-image-only="true"]{width:256px;height:256px;}
+}
+@media(max-width:279px),(max-height:279px){
+ #frog-viewer[data-image-only="true"]{width:192px;height:192px;}
+}
+
 #viewer-close { display:block; width:100%; min-height:36px; background:white; margin:0 auto; padding:7px; }
 #viewer-reset { display:block; width:100%; min-height:36px; background:white; margin:6px auto 0; padding:7px; }
 @media screen and (max-width:960px) {
@@ -2320,6 +2358,7 @@ function revealPreview(id,mode='frog'){
  if((!narrowLayout.matches&&!isHome)||!valid(id))return;
  viewerMode=mode;
  const dlg=frogViewer, artBox=$('viewer-art');
+ dlg.dataset.imageOnly=mode==='frog'?'true':'false';
  artBox.classList.remove('viewer-layered');artBox.removeAttribute('tabindex');
  dlg.style.backgroundImage=mode==='morph'?'url("'+art(id)+'")':'none';
  if(mode==='frog'||mode==='base'){
