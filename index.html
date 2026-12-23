@@ -1958,10 +1958,29 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:not(:first-
 </style>
 <style id="home-frog-market-links">
 body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px auto 0;}
-#home-staked-section .pond-heading {text-align:center;margin:0 auto 16px;padding:0 8px;color:#263c4a;}
-#home-staked-section .pond-heading h2 {font-size:23px;line-height:1.2;margin:0 0 5px;padding:0;color:inherit;}
-#home-staked-section .pond-counts {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;padding:0;font-size:13px;line-height:1.4;}
-#home-staked-section .pond-counts strong {font-weight:700;}
+#home-staked-section .pond-heading {
+ box-sizing:border-box;width:calc(100% - 24px);max-width:558px;margin:0 auto 18px;
+ padding:16px 18px 0;background:antiquewhite;color:#333;
+ border:1px solid #292929;border-radius:5px;box-shadow:3px 3px rgb(122 122 122 / 20%);
+ text-align:left;font-family:'Open Sans',sans-serif;line-height:1.45;
+}
+#home-staked-section .pond-intro {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+#home-staked-section .pond-heading h2 {font-size:20px;font-weight:700;line-height:1.25;margin:0;padding:0;color:#222;}
+#home-staked-section .pond-stake-link {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2;color:#333;background:white;border:1px solid #292929;border-radius:4px;padding:8px 11px;white-space:nowrap;}
+#home-staked-section .pond-stake-link:hover {background:#e2eddd;}
+#home-staked-section .pond-description {font-size:13px;line-height:1.55;text-align:left;margin:10px 0 0;padding:0!important;color:#333;}
+#home-staked-section .pond-fees {font-size:11px;line-height:1.4;margin:7px 0 14px;padding:0!important;color:#655e54;}
+#home-staked-section .pond-counts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #b7aa96;gap:0;text-align:center;margin:0 -18px;padding:0;background:rgba(255,255,255,.27);border-radius:0 0 4px 4px;}
+#home-staked-section .pond-counts > div {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:11px 7px 12px;}
+#home-staked-section .pond-counts > div + div {border-left:1px solid #b7aa96;}
+#home-staked-section .pond-counts strong {font-size:25px;font-weight:700;line-height:1.15;color:#315735;font-variant-numeric:tabular-nums;}
+#home-staked-section .pond-counts span {font-size:12px;line-height:1.4;color:#333;}
+@media(max-width:430px){
+ #home-staked-section .pond-heading {width:calc(100% - 18px);padding:13px 14px 0;}
+ #home-staked-section .pond-heading h2 {font-size:18px;}
+ #home-staked-section .pond-intro {gap:8px;}
+ #home-staked-section .pond-counts {margin:0 -14px;}
+}
 @media(max-width:990px){body[data-layout-preview=gallery] #netStatus #home-staked-section {margin-top:26px;}}
 
 #home-staked-section #thePad .frog-market-links{
@@ -2257,7 +2276,12 @@ body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px a
  </div>
             <div id="mobile-mint-host"></div>
             <section id="home-staked-section" aria-labelledby="pond-heading-title">
-              <div class="pond-heading"><h2 id="pond-heading-title">The Pond</h2><div class="pond-counts"><span><strong id="stat-staked">—</strong> staked frogs</span><span aria-hidden="true">·</span><span><strong id="stat-stakers">—</strong> stakers</span></div></div>
+              <div class="pond-heading">
+                <div class="pond-intro"><h2 id="pond-heading-title">Stake &amp; earn $FLYZ</h2><a class="pond-stake-link" href="#pond">My Pond ↗</a></div>
+                <p class="pond-description">Stake the Fresh Frogs you own in the original staking contract to earn $FLYZ rewards over time. Connect your Ethereum wallet to stake frogs and claim your accumulated rewards in My Pond. You can unstake to return your frogs to your wallet; unstaking resets their staking progress.</p>
+                <p class="pond-fees">Ethereum network fees apply when staking, claiming, or unstaking.</p>
+                <div class="pond-counts" aria-label="Live staking totals"><div><strong id="stat-staked">—</strong><span>Frogs staked</span></div><div><strong id="stat-stakers">—</strong><span>Stakers</span></div></div>
+              </div>
               <span id="feed-title" hidden></span>
               <div id="feed-controls"></div>
               <form id="frog-search" hidden style="margin:8px 0"><input id="token-search" type="number" min="1" max="4040" placeholder="Frog #" aria-label="Frog number" required style="width:100px"><button class="frog_button" style="min-width:50px" type="submit">Find</button></form>
