@@ -1112,16 +1112,22 @@ footer {
 #viewer-art img.frogImg4, #viewer-art img.frogImg5 { position:absolute; inset:0; }
 /* The original NFT image is always the resting image; the identical layered
    reconstruction replaces it only during hover or keyboard focus. */
-#frog-viewer #viewer-art.viewer-layered {isolation:isolate;}
+#frog-viewer #viewer-art.viewer-layered {isolation:isolate;touch-action:manipulation;cursor:pointer;}
+#frog-viewer #viewer-art.viewer-layered.traits-lifted .viewer-layer-stack {visibility:visible;}
+#frog-viewer #viewer-art.viewer-layered.traits-lifted .viewer-trait-layer[data-trait-type="Hat"] {transform:translateY(-15%)!important;}
+#frog-viewer #viewer-art.viewer-layered.traits-lifted .viewer-trait-layer[data-trait-type="Eyes"] {transform:translate(-4%,-10%)!important;}
+#frog-viewer #viewer-art.viewer-layered.traits-lifted .viewer-trait-layer[data-trait-type="Mouth"] {transform:translate(7%,-5%)!important;}
+#frog-viewer #viewer-art.viewer-layered.traits-lifted .viewer-trait-layer[data-trait-type="Accessory"] {transform:translate(-8%,6%)!important;}
+@media(prefers-reduced-motion:reduce){#frog-viewer #viewer-art .viewer-trait-layer{transition:none!important;}}
 #frog-viewer #viewer-art .viewer-layer-stack {position:absolute;inset:0;visibility:hidden;pointer-events:none;}
 #frog-viewer #viewer-art .viewer-trait-layer {position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain;image-rendering:pixelated;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;transform:none!important;transition:transform .2s ease-out;}
 #frog-viewer #viewer-art .viewer-original {position:absolute;inset:0;image-rendering:pixelated;transform:none!important;}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- #frog-viewer #viewer-art.viewer-layered:hover .viewer-layer-stack,#frog-viewer #viewer-art.viewer-layered:focus-visible .viewer-layer-stack {visibility:visible;}
- #frog-viewer #viewer-art.viewer-layered:is(:hover,:focus-visible) .viewer-trait-layer[data-trait-type="Hat"] {transform:translateY(-15%)!important;}
- #frog-viewer #viewer-art.viewer-layered:is(:hover,:focus-visible) .viewer-trait-layer[data-trait-type="Eyes"] {transform:translate(-4%,-10%)!important;}
- #frog-viewer #viewer-art.viewer-layered:is(:hover,:focus-visible) .viewer-trait-layer[data-trait-type="Mouth"] {transform:translate(7%,-5%)!important;}
- #frog-viewer #viewer-art.viewer-layered:is(:hover,:focus-visible) .viewer-trait-layer[data-trait-type="Accessory"] {transform:translate(-8%,6%)!important;}
+ #frog-viewer #viewer-art.viewer-layered:hover .viewer-layer-stack {visibility:visible;}
+ #frog-viewer #viewer-art.viewer-layered:hover .viewer-trait-layer[data-trait-type="Hat"] {transform:translateY(-15%)!important;}
+ #frog-viewer #viewer-art.viewer-layered:hover .viewer-trait-layer[data-trait-type="Eyes"] {transform:translate(-4%,-10%)!important;}
+ #frog-viewer #viewer-art.viewer-layered:hover .viewer-trait-layer[data-trait-type="Mouth"] {transform:translate(7%,-5%)!important;}
+ #frog-viewer #viewer-art.viewer-layered:hover .viewer-trait-layer[data-trait-type="Accessory"] {transform:translate(-8%,6%)!important;}
 }
 
 
@@ -1959,27 +1965,24 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:not(:first-
 <style id="home-frog-market-links">
 body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px auto 0;}
 #home-staked-section .pond-heading {
- box-sizing:border-box;width:calc(100% - 24px);max-width:558px;margin:0 auto 18px;
- padding:16px 18px 0;background:antiquewhite;color:#333;
- border:1px solid #292929;border-radius:5px;box-shadow:3px 3px rgb(122 122 122 / 20%);
- text-align:left;font-family:'Open Sans',sans-serif;line-height:1.45;
+ box-sizing:border-box;width:calc(100% - 32px);max-width:530px;margin:0 auto 14px;
+ padding:0;background:transparent;color:#222;text-align:center;
+ font-family:inherit;line-height:1.45;
 }
-#home-staked-section .pond-intro {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
-#home-staked-section .pond-heading h2 {font-size:20px;font-weight:700;line-height:1.25;margin:0;padding:0;color:#222;}
-#home-staked-section .pond-stake-link {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2;color:#333;background:white;border:1px solid #292929;border-radius:4px;padding:8px 11px;white-space:nowrap;}
-#home-staked-section .pond-stake-link:hover {background:#e2eddd;}
-#home-staked-section .pond-description {font-size:13px;line-height:1.55;text-align:left;margin:10px 0 0;padding:0!important;color:#333;}
-#home-staked-section .pond-fees {font-size:11px;line-height:1.4;margin:7px 0 14px;padding:0!important;color:#655e54;}
-#home-staked-section .pond-counts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #b7aa96;gap:0;text-align:center;margin:0 -18px;padding:0;background:rgba(255,255,255,.27);border-radius:0 0 4px 4px;}
-#home-staked-section .pond-counts > div {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:11px 7px 12px;}
-#home-staked-section .pond-counts > div + div {border-left:1px solid #b7aa96;}
-#home-staked-section .pond-counts strong {font-size:25px;font-weight:700;line-height:1.15;color:#315735;font-variant-numeric:tabular-nums;}
-#home-staked-section .pond-counts span {font-size:12px;line-height:1.4;color:#333;}
+#home-staked-section .pond-heading h2 {font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px;padding:0;color:#222;}
+#home-staked-section .pond-stake-link {font:inherit;font-weight:700;color:#123b54;text-decoration:underline;text-underline-offset:2px;}
+#home-staked-section .pond-stake-link:hover {color:#223;}
+#home-staked-section .pond-description {font-size:14px;line-height:1.55;text-align:center;margin:0 auto;padding:0!important;color:#222;max-width:490px;}
+#home-staked-section .pond-fees {font-size:12px;line-height:1.4;text-align:center;margin:7px 0 0;padding:0!important;color:#263e50;}
+#home-staked-section .pond-counts {display:flex;justify-content:center;align-items:stretch;width:min(100%,300px);margin:16px auto 0;text-align:center;gap:0;padding:0;}
+#home-staked-section .pond-counts > div {flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:0 8px;}
+#home-staked-section .pond-counts > div + div {border-left:1px solid rgba(28,54,72,.35);}
+#home-staked-section .pond-counts strong {font-size:24px;font-weight:700;line-height:1.15;color:#222;font-variant-numeric:tabular-nums;}
+#home-staked-section .pond-counts span {font-size:12px;line-height:1.4;color:#263e50;}
 @media(max-width:430px){
- #home-staked-section .pond-heading {width:calc(100% - 18px);padding:13px 14px 0;}
- #home-staked-section .pond-heading h2 {font-size:18px;}
- #home-staked-section .pond-intro {gap:8px;}
- #home-staked-section .pond-counts {margin:0 -14px;}
+ #home-staked-section .pond-heading {width:calc(100% - 26px);}
+ #home-staked-section .pond-heading h2 {font-size:22px;}
+ #home-staked-section .pond-description {font-size:13px;}
 }
 @media(max-width:990px){body[data-layout-preview=gallery] #netStatus #home-staked-section {margin-top:26px;}}
 
@@ -2109,6 +2112,13 @@ body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px a
 #thisheader.mint-station #mint-grid .mint-layer-stack[data-state="error"] {
  display:flex;align-items:center;justify-content:center;color:#27465b;font-size:11px;
 }
+/* Touch activation uses the same independent layer offsets as desktop hover. */
+#thisheader.mint-station #mint-grid .mint-frog {touch-action:manipulation;cursor:pointer;}
+#thisheader.mint-station #mint-grid .mint-frog.traits-lifted {z-index:2;}
+#thisheader.mint-station #mint-grid[data-count] .mint-frog.traits-lifted .mint-trait-layer[data-trait-type="Hat"] {transform:translateY(-15%)!important;}
+#thisheader.mint-station #mint-grid[data-count] .mint-frog.traits-lifted .mint-trait-layer[data-trait-type="Eyes"] {transform:translate(-4%,-10%)!important;}
+#thisheader.mint-station #mint-grid[data-count] .mint-frog.traits-lifted .mint-trait-layer[data-trait-type="Mouth"] {transform:translate(7%,-5%)!important;}
+#thisheader.mint-station #mint-grid[data-count] .mint-frog.traits-lifted .mint-trait-layer[data-trait-type="Accessory"] {transform:translate(-8%,6%)!important;}
 /* Hover separates the wearable traits from the stationary body and color.
    Each transparent layer moves independently; the frog never scales. */
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
@@ -2277,9 +2287,9 @@ body[data-layout-preview=gallery] #netStatus #home-staked-section {margin:32px a
             <div id="mobile-mint-host"></div>
             <section id="home-staked-section" aria-labelledby="pond-heading-title">
               <div class="pond-heading">
-                <div class="pond-intro"><h2 id="pond-heading-title">Stake &amp; earn $FLYZ</h2><a class="pond-stake-link" href="#pond">My Pond ↗</a></div>
-                <p class="pond-description">Stake the Fresh Frogs you own in the original staking contract to earn $FLYZ rewards over time. Connect your Ethereum wallet to stake frogs and claim your accumulated rewards in My Pond. You can unstake to return your frogs to your wallet; unstaking resets their staking progress.</p>
-                <p class="pond-fees">Ethereum network fees apply when staking, claiming, or unstaking.</p>
+                <h2 id="pond-heading-title">The Pond</h2>
+                <p class="pond-description">Stake your Fresh Frogs to earn <strong>$FLYZ</strong> over time. Visit <a class="pond-stake-link" href="#pond">My Pond</a> to stake, claim rewards, or return your frogs to your wallet.</p>
+                <p class="pond-fees">Unstaking resets staking progress. Ethereum network fees apply.</p>
                 <div class="pond-counts" aria-label="Live staking totals"><div><strong id="stat-staked">—</strong><span>Frogs staked</span></div><div><strong id="stat-stakers">—</strong><span>Stakers</span></div></div>
               </div>
               <span id="feed-title" hidden></span>
@@ -2369,6 +2379,16 @@ const $=id=>document.getElementById(id);
 const narrowLayout=matchMedia('(max-width: 990px)');
 const previewHeader=$('thisheader'), frogViewer=$('frog-viewer');
 let viewerTrigger=null,viewerMode='frog',homeMorphLayers=[];
+// Touch screens have no reliable :hover. Tap once to separate traits, again
+// to return them. Keep mouse hover and keyboard activation independent.
+function bindTraitLift(node,enabled=()=>true){
+ const toggle=()=>{if(!enabled())return;const lifted=node.classList.toggle('traits-lifted');node.setAttribute('aria-pressed',String(lifted));};
+ node.addEventListener('click',e=>{
+  if(e.pointerType==='touch'||e.pointerType==='pen'||e.detail===0||matchMedia('(hover: none), (pointer: coarse)').matches)toggle();
+ });
+ node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)toggle();}});
+}
+bindTraitLift($('viewer-art'),()=>viewerMode==='frog'||viewerMode==='base');
 function placePreview(){
  const mobile=narrowLayout.matches;
  if(isHome){
@@ -2383,10 +2403,10 @@ function revealPreview(id,mode='frog'){
  viewerMode=mode;
  const dlg=frogViewer, artBox=$('viewer-art');
  dlg.dataset.imageOnly=mode==='frog'?'true':'false';
- artBox.classList.remove('viewer-layered');artBox.removeAttribute('tabindex');
+ artBox.classList.remove('viewer-layered','traits-lifted');artBox.removeAttribute('tabindex');artBox.removeAttribute('role');artBox.removeAttribute('aria-pressed');artBox.removeAttribute('aria-label');
  dlg.style.backgroundImage=mode==='morph'?'url("'+art(id)+'")':'none';
  if(mode==='frog'||mode==='base'){
-  const original=image(id);original.className='viewer-original';original.loading='eager';artBox.replaceChildren(original);
+  const original=image(id);original.className='viewer-original';original.loading='eager';original.draggable=false;artBox.replaceChildren(original);artBox.setAttribute('role','button');artBox.setAttribute('aria-label','Toggle floating traits for Frog #'+id);artBox.setAttribute('aria-pressed','false');artBox.tabIndex=0;
   void drawViewerSprite(artBox,original,id);
  }else{
   const sourceNodes=isHome?(mode==='morph'?homeMorphLayers:[image(id)]):[...$('frogContainer4').childNodes];
@@ -3218,8 +3238,8 @@ async function drawMintSprite(figure,id){
 }
 function makeMintSprite(id){
  const figure=element('figure','mint-frog'),stack=element('div','mint-layer-stack');
- figure.dataset.tokenId=String(id);figure.title='Upcoming Frog #'+id;stack.setAttribute('role','img');stack.setAttribute('aria-label','Upcoming Frog #'+id);stack.dataset.state='loading';
- figure.append(stack);void drawMintSprite(figure,id);return figure;
+ figure.dataset.tokenId=String(id);figure.title='Upcoming Frog #'+id;figure.tabIndex=0;figure.setAttribute('role','button');figure.setAttribute('aria-label','Toggle floating traits for upcoming Frog #'+id);figure.setAttribute('aria-pressed','false');stack.setAttribute('aria-hidden','true');stack.dataset.state='loading';
+ bindTraitLift(figure);figure.append(stack);void drawMintSprite(figure,id);return figure;
 }
 function mintGrid(){
  const grid=$('mint-grid'),show=!!account;
