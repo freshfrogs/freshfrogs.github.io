@@ -2310,6 +2310,33 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #stake-receipt [hidden] {display:none!important;}
 #stake-receipt .receipt-buttons:has(#stake-receipt-confirm[hidden]):has(#stake-approve-all[hidden]):has(#stake-approve-one[hidden]) #stake-receipt-close {grid-column:1/-1;}
 @media(min-width:700px){#stake-receipt{width:540px;}#stake-receipt .receipt-body{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:13px;align-items:start;}#stake-receipt-art{width:100%;max-width:220px;margin:0;}#stake-receipt .receipt-summary{min-width:0;}}
+
+#morph-receipt{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff7e9;color:#333;border:1px solid #333;border-radius:5px;padding:12px;font:400 12px/1.45 'Open Sans',sans-serif;text-align:left;}
+#morph-receipt::backdrop{background:rgba(0,0,0,.60);}
+#morph-receipt .receipt-head{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #333;padding-bottom:4px;font-size:13px;}
+#morph-account{font-size:12px;color:#666;}
+#morph-receipt .morph-result{display:grid;grid-template-columns:minmax(112px,160px) 1fr;align-items:center;gap:12px;margin:12px 0;}
+#morph-receipt figure{margin:0;border:1px solid #333;border-radius:4px;overflow:hidden;}
+#morph-art{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;margin:0;border:0;border-radius:0;}
+#morph-caption{padding:3px;text-align:center;font-size:11px;border-top:1px solid #333;}
+#morph-traits{overflow-wrap:anywhere;line-height:1.6;}
+#morph-form{display:grid;gap:4px;margin:0;}
+#morph-form>div{display:flex;gap:6px;}
+#morph-form input{box-sizing:border-box;min-width:0;flex:1;width:100%;border:1px solid #777;border-radius:4px;margin:0;padding:6px;font:inherit;color:#333;background:white;}
+#morph-receipt button{box-sizing:border-box;border:1px solid #333;border-radius:4px;box-shadow:none;background:white;color:#333;min-height:32px;padding:5px 8px;margin:0;font:inherit;cursor:pointer;}
+#morph-partners{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:138px;overflow:auto;margin-top:8px;}
+#morph-receipt .morph-partner{padding:2px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;}
+#morph-partners img{display:block;width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;border:0;margin:0;border-radius:0;}
+#morph-receipt .morph-note{margin:10px 0 6px;font-size:12px;}
+#morph-message{margin:6px 0;padding:6px 8px;border-radius:4px;background:#fff2d3;border:1px solid #b59b63;color:#795a25;overflow-wrap:anywhere;}
+#morph-receipt[data-state=confirmed] #morph-message{background:#e1f0d7;border-color:#7aab74;color:#315735;}
+#morph-receipt[data-state=error] #morph-message{background:#ffe3d7;border-color:#ad665c;color:#792a22;}
+#morph-receipt .receipt-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;}
+#morph-receipt #morph-save{background:#c5e7ba;}
+#morph-receipt button:disabled{background:#e7ddcd!important;color:#777;cursor:default;}
+#morph-receipt [hidden]{display:none!important;}
+#morph-receipt .receipt-buttons:has(#morph-save[hidden]) #morph-cancel{grid-column:1/-1;}
+@media(max-width:380px){#morph-partners{grid-template-columns:repeat(5,minmax(0,1fr));}#morph-receipt .morph-result{grid-template-columns:110px 1fr;}}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -2425,6 +2452,14 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
  <button id="viewer-reset" class="frog_button" type="button" hidden>Cancel morph</button>
 </dialog>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div><button type="button" class="frog_button" id="cancel-tx">Cancel</button><button type="button" class="frog_button" id="confirm-tx">Continue</button></div></dialog>
+<dialog id="morph-receipt" aria-labelledby="morph-title">
+ <div class="receipt-head"><strong id="morph-title">Morph Frog</strong><span id="morph-account"></span></div>
+ <div class="morph-result"><figure><img id="morph-art" alt="Morph preview"><figcaption id="morph-caption"></figcaption></figure><div id="morph-traits"></div></div>
+ <div id="morph-picker"><form id="morph-form"><label for="morph-donor">Partner frog</label><div><input id="morph-donor" type="number" min="1" max="4040" required placeholder="Frog ID"><button type="submit">Preview</button></div></form><div id="morph-partners"></div></div>
+ <p class="morph-note">The new look appears across Fresh Frogs while this frog is staked. Your original NFT remains unchanged. No gas fee.</p>
+ <p id="morph-message" role="status"></p>
+ <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
+</dialog>
 <dialog id="approval-receipt" aria-labelledby="approval-receipt-title">
  <div class="receipt-head"><strong id="approval-receipt-title">Staking Approval</strong><span id="approval-receipt-account"></span></div>
  <dl id="approval-receipt-details">
@@ -2578,8 +2613,8 @@ function revealPreview(id,mode='frog'){
  artBox.classList.remove('viewer-layered','traits-lifted');artBox.removeAttribute('tabindex');artBox.removeAttribute('role');artBox.removeAttribute('aria-pressed');artBox.removeAttribute('aria-label');
  dlg.style.backgroundImage=mode==='morph'?'url("'+art(id)+'")':'none';
  if(mode==='frog'||mode==='base'){
-  const original=image(id);original.className='viewer-original';original.loading='eager';original.draggable=false;artBox.replaceChildren(original);artBox.setAttribute('role','button');artBox.setAttribute('aria-label','Toggle floating traits for Frog #'+id);artBox.setAttribute('aria-pressed','false');artBox.tabIndex=0;
-  void drawViewerSprite(artBox,original,id);
+  const original=originalImage(id);original.className='viewer-original';original.loading='eager';original.draggable=false;artBox.replaceChildren(original);artBox.setAttribute('role','button');artBox.setAttribute('aria-label','Toggle floating traits for Frog #'+id);artBox.setAttribute('aria-pressed','false');artBox.tabIndex=0;
+  void drawEffectiveViewer(artBox,original,id);
  }else{
   const sourceNodes=mode==='morph'?homeMorphLayers:[image(id)];
   artBox.replaceChildren(...sourceNodes.map(node=>{const copy=mode==='morph'?node:node.cloneNode(true);if(copy.nodeType===1){copy.removeAttribute('id');if(mode!=='morph')copy.className='frogImgMint';}return copy;}));
@@ -2853,7 +2888,7 @@ async function clientApi(path){
 }
 const api=async path=>clientApi(path);
 
-function image(id){const im=element('img');im.src=art(id);im.alt='Frog #'+id;im.loading='lazy';im.decoding='async';im.onerror=()=>{im.onerror=null;im.src='https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/'+id+'.png'};return im}
+function originalImage(id){const im=element('img');im.src=art(id);im.alt='Frog #'+id;im.loading='lazy';im.decoding='async';im.onerror=()=>{im.onerror=null;im.src='https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/'+id+'.png'};return im}
 for(const [id,attrs] of Object.entries(EMBEDDED_META))metadata.set(Number(id),attrs);
 rarity=COLLECTION_COUNTS;const initialized=Promise.resolve();LIVE_API=true;
 async function traits(id){if(metadata.has(id))return metadata.get(id);try{const r=await fetch('https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/json/'+id+'.json',{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();const j=await r.json();if(!Array.isArray(j.attributes))throw Error();metadata.set(id,j.attributes);return j.attributes}catch{return null}}
@@ -2881,25 +2916,163 @@ function buildFrogRarityRanks(){
 }
 const frogRarityRanks=buildFrogRarityRanks();
 async function lookup(id){const cached=liveCache.get(id);if(cached&&Date.now()-cached.time<60000)return cached.value;const data=await api('frog?id='+id);liveCache.set(id,{time:Date.now(),value:data});return data}
-async function selectFrog(id,{ignoreMorph=false,reveal=false}={}){
- if(!valid(id))return;
- if(morphBase&&!ignoreMorph&&id!==morphBase){if(await renderMorph(morphBase,id)&&reveal)revealPreview(id,'morph');return;}
- selected=id;if(reveal)revealPreview(id,morphBase&&id===morphBase?'base':'frog');
+
+const MORPH_URL='https://freshfrogs-morphs.danielssouthworth.workers.dev';
+const MORPH_ASSETS='https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/057a7306883290509bfa8135b85227b039e31011/frog/build_files/';
+const morphRecords=new Map(),morphPending=new Map(),morphQueue=new Map(),morphArtCache=new Map(),morphLiveRequests=new Map();
+let morphTimer=null,morphDraft=null;
+const validMorph=r=>r&&r.version===2&&r.algo==='pond-blend-v1'&&valid(r.baseId)&&valid(r.donorId)&&r.baseId!==r.donorId;
+function cacheMorph(id,record){const old=morphRecords.get(id)?.record;if(old&&(!record||old.issuedAt>record.issuedAt))record=old;morphRecords.set(id,{record,until:Date.now()+60000});}
+function morphRecord(id){
+ if(!valid(id))return Promise.resolve(null);
+ const found=morphRecords.get(id);if(found&&found.until>Date.now())return Promise.resolve(found.record);
+ if(morphPending.has(id))return morphPending.get(id);
+ const promise=new Promise(resolve=>morphQueue.set(id,resolve));
+ morphPending.set(id,promise);
+ if(morphTimer===null)morphTimer=setTimeout(flushMorphQueue,0);
+ return promise;
 }
-async function renderMorph(base,sub){
- const a=await traits(base),b=await traits(sub);if(!a||!b){say('Could not load both frogs for morph preview.');return;}
- const map=arr=>Object.fromEntries(arr.map(t=>[t.trait_type,t.value])),m=map(a),n=map(b);
- const combo={Frog:n.Frog,SpecialFrog:n.SpecialFrog,Trait:n.Trait,Accessory:m.Accessory||n.Accessory,Eyes:m.Eyes||n.Eyes,Hat:m.Hat||n.Hat,Mouth:m.Mouth||n.Mouth};
- const box=document.createElement('div');
- for(const type of ['Frog','SpecialFrog','Trait','Accessory','Eyes','Hat','Mouth']){
-  const value=combo[type];if(!value||!/^[A-Za-z0-9()_ -]+$/.test(value))continue;
-  const im=element('img',type==='Trait'?'frogImg5':'frogImg4');im.alt='';
-  im.src=EMBEDDED_LAYERS[type+'/'+value]||ORIGINAL+'/the-pad/'+type+'/'+encodeURIComponent(value)+'.png';
-  im.onerror=()=>{im.onerror=null;im.src='https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/1bde0bcf958faf3b39367267b09defbf8ec92f94/the-pond/'+type+'/'+encodeURIComponent(value)+'.png'};box.append(im);
+async function flushMorphQueue(){
+ morphTimer=null;const queued=[...morphQueue];morphQueue.clear();
+ await Promise.all(Array.from({length:Math.ceil(queued.length/16)},async(_,i)=>{
+  const batch=queued.slice(i*16,i*16+16),ids=batch.map(([id])=>id);
+  let records=null;
+  try{const r=await fetch(MORPH_URL+'/v2/morphs?tokens='+ids.join(','),{signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();const j=await r.json();if(!Array.isArray(j.morphs))throw Error();records=new Map(j.morphs.filter(validMorph).map(x=>[x.baseId,x]));}catch{}
+  for(const [id,resolve] of batch){if(records)cacheMorph(id,records.get(id)||null);morphPending.delete(id);resolve(morphRecords.get(id)?.record||null);}
+ }));
+}
+function morphTraits(a,b){
+ const seed={Frog:'',SpecialFrog:'',Trait:'',Accessory:'',Eyes:'',Hat:'',Mouth:''},A={...seed},B={...seed},C={...seed,Subset:''};
+ for(const [attrs,map] of [[a,A],[b,B]])for(const t of attrs)if(Object.hasOwn(seed,t.trait_type))map[t.trait_type]=String(t.value||'');
+ if(A.SpecialFrog||B.SpecialFrog){
+  if(A.SpecialFrog&&B.SpecialFrog){B.SpecialFrog=A.SpecialFrog+'/SpecialFrog/'+B.SpecialFrog;B.Trait='';}
+  else if(A.SpecialFrog&&B.Frog){B.Trait='SpecialFrog/'+A.SpecialFrog+'/'+B.Trait;B.SpecialFrog=A.SpecialFrog+'/'+B.Frog;B.Frog='';}
+  else if(B.SpecialFrog&&A.Frog){B.Trait='SpecialFrog/'+B.SpecialFrog+'/'+A.Trait;A.SpecialFrog=B.SpecialFrog;B.SpecialFrog=B.SpecialFrog+'/'+A.Frog;A.Frog='';}
  }
- homeMorphLayers=[...box.childNodes];selected=base;say('Morph preview only. No NFT or on-chain attributes have changed.');return true;
+ if(A.Frog)C.Frog=B.Frog;else if(A.SpecialFrog)C.SpecialFrog='/bottom/'+A.SpecialFrog;
+ if(B.Frog)C.Subset=A.Frog;else if(B.SpecialFrog)C.SpecialFrog=B.SpecialFrog;
+ C.Trait=B.Trait||A.Trait;
+ for(const type of ['Accessory','Eyes','Hat','Mouth'])C[type]=A[type]||B[type];
+ return [[C.Frog?'Frog':'SpecialFrog',C.Frog||C.SpecialFrog],['Frog/subset',C.Subset],...['Trait','Accessory','Eyes','Hat','Mouth'].map(t=>[t,C[t]])].filter(([,v])=>v).map(([trait_type,value])=>({trait_type,value}));
 }
-function startMorph(id){morphBase=id;selectFrog(id,{ignoreMorph:true,reveal:true}).then(()=>say('Select a second frog to preview the morph.'));}
+async function loadMorphImage(url){const img=new Image();img.crossOrigin='anonymous';img.alt='';img.draggable=false;img.src=url;await img.decode();return img;}
+function morphLayerPath(t){
+ const parts=t.value.replace(/^\/+/,'').split('/');
+ if(!parts.every(v=>/^[A-Za-z0-9()_ -]+$/.test(v)))throw Error('Invalid morph trait');
+ return MORPH_ASSETS+t.trait_type+'/'+parts.map(encodeURIComponent).join('/')+'.png';
+}
+async function buildMorphAppearance(base,donor){
+ const key=base+':'+donor;if(morphArtCache.has(key))return morphArtCache.get(key);
+ const work=(async()=>{
+  const [a,b,original]=await Promise.all([traits(base),traits(donor),loadMorphImage(art(base)).catch(()=>loadMorphImage('https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/057a7306883290509bfa8135b85227b039e31011/frog/'+base+'.png'))]);
+  if(!a||!b)throw Error('Original frog traits are unavailable.');
+  const attrs=morphTraits(a,b);
+  if(!attrs.some(t=>t.trait_type==='Frog'||t.trait_type==='SpecialFrog'))throw Error('Frog artwork unavailable.');
+  const layers=await Promise.all(attrs.filter(t=>!(t.trait_type==='Trait'&&/(^|\/)natural$/i.test(t.value))).map(async t=>{
+   const img=await loadMorphImage(morphLayerPath(t));img.dataset.traitType=t.trait_type;return img;
+  }));
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(!ctx)throw Error('Canvas unavailable');
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(original,0,0,256,256);
+  const p=ctx.getImageData(0,0,1,1).data;if(p[3]!==255)throw Error('Original frog background unavailable.');
+  const background='rgb('+p[0]+','+p[1]+','+p[2]+')';ctx.fillStyle=background;ctx.fillRect(0,0,256,256);
+  for(const layer of layers)ctx.drawImage(layer,0,0,256,256);
+  return {attrs,layers,background,image:canvas.toDataURL('image/png')};
+ })();
+ morphArtCache.set(key,work);try{return await work;}catch(e){morphArtCache.delete(key);throw e;}
+}
+function morphLive(id){
+ if(morphLiveRequests.has(id))return morphLiveRequests.get(id);
+ const p=lookup(id).finally(()=>morphLiveRequests.delete(id));morphLiveRequests.set(id,p);return p;
+}
+async function effectiveMorph(id,known){
+ try{const record=await morphRecord(id);if(!record)return null;
+  const live=known?.stakingKnown?known:await morphLive(id);
+  if(!live.stakingKnown||live.owner!==PAD||!addr(live.staker)||live.staker===ZERO)return null;
+  return await buildMorphAppearance(record.baseId,record.donorId);
+ }catch{return null;}
+}
+async function setMorphImage(im,id){
+ im.dataset.morphToken=String(id);const result=await effectiveMorph(id);
+ if(result&&im.dataset.morphToken===String(id)){im.src=result.image;im.dataset.morphed='true';}
+}
+function image(id){const im=originalImage(id);void setMorphImage(im,id);return im;}
+async function drawEffectiveViewer(box,original,id){
+ const m=await effectiveMorph(id);if(original.parentNode!==box)return;
+ if(!m){void drawViewerSprite(box,original,id);return;}
+ original.src=m.image;const stack=element('div','viewer-layer-stack');stack.style.backgroundColor=m.background;stack.setAttribute('aria-hidden','true');
+ for(const layer of m.layers){const im=layer.cloneNode(true);im.className='viewer-trait-layer';stack.append(im);}
+ box.append(stack);box.classList.add('viewer-layered');box.tabIndex=0;
+}
+function applyCardMorph(card,meta,attrs){
+ const version=(card.morphVersion||0)+1;card.morphVersion=version;const im=card.article.querySelector('.frogImg3');
+ if(meta.stakingKnown&&(!meta.staker||meta.owner!==PAD)){if(im?.dataset.morphed){im.src=art(meta.id);delete im.dataset.morphed;}return;}
+ void effectiveMorph(meta.id,meta).then(m=>{
+  if(rows.get(meta.id)!==card||version!==card.morphVersion)return;
+  if(!m){if(im?.dataset.morphed){im.src=art(meta.id);delete im.dataset.morphed;}return;}
+  if(im){im.src=m.image;im.dataset.morphed='true';}
+  renderProperties(card.properties,m.attrs,meta,card.rarity);
+  card.rarity.title+=' (Original NFT; morphs do not alter rarity.)';
+ });
+}
+function morphMessage(v){
+ return ["Fresh Frogs: save site morph","Website: https://freshfrogs.github.io","Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: pond-blend-v1","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+}
+function morphStatus(msg,state=''){const d=$('morph-receipt');d.dataset.state=state;$('morph-message').textContent=msg;$('morph-message').hidden=!msg;}
+function startMorph(id){
+ const card=rows.get(id);if(!account||txBusy||!card?.data.stakingKnown||card.data.staker!==account)return;
+ const d=$('morph-receipt');morphDraft={base:id,who:account,donor:null,appearance:null,version:0,busy:false};
+ $('morph-account').textContent=sh(account);$('morph-title').textContent='Morph Frog #'+id;
+ $('morph-art').src=card.article.querySelector('.frogImg3')?.src||art(id);
+ $('morph-caption').textContent='Frog #'+id;$('morph-donor').value='';$('morph-traits').replaceChildren();
+ $('morph-save').hidden=false;$('morph-save').disabled=true;$('morph-cancel').textContent='Cancel';$('morph-cancel').disabled=false;$('morph-picker').hidden=false;
+ const donors=[...new Set([...(walletData?.staked||[]),...(walletData?.owned||[]),...items.filter(x=>x.owner===account||x.staker===account).map(x=>x.id)])].filter(x=>valid(x)&&x!==id);
+ const gallery=$('morph-partners');gallery.replaceChildren();
+ for(const partner of donors.slice(0,36)){const btn=element('button','morph-partner');btn.type='button';btn.title='Use Frog #'+partner;btn.append(originalImage(partner),element('span','','#'+partner));btn.onclick=()=>{$('morph-donor').value=partner;void previewMorph(partner);};gallery.append(btn);}
+ gallery.hidden=!donors.length;
+ morphStatus('Choose a frog from your wallet or pond.');if(!d.open)d.showModal();
+}
+async function previewMorph(donor){
+ const draft=morphDraft;if(!draft||draft.busy)return;
+ const version=++draft.version;draft.appearance=null;draft.donor=null;$('morph-save').disabled=true;
+ if(!valid(donor)||donor===draft.base){morphStatus('Choose another valid frog.','error');return;}
+ morphStatus('Building preview…');
+ try{
+  const appearance=await buildMorphAppearance(draft.base,donor);
+  if(morphDraft!==draft||draft.version!==version||!$('morph-receipt').open)return;
+  draft.donor=donor;draft.appearance=appearance;$('morph-art').src=appearance.image;$('morph-caption').textContent='#'+draft.base+' + #'+donor;
+  const props=$('morph-traits');props.replaceChildren(...appearance.attrs.map(t=>element('div','',(t.trait_type==='Frog/subset'?'Subset':t.trait_type)+': '+t.value.replaceAll('/',' / '))));
+  morphStatus('Preview ready. Save to apply it to your staked frog.');$('morph-save').disabled=false;
+ }catch(e){if(morphDraft===draft&&draft.version===version)morphStatus('Preview unavailable for this pair. Try another frog.','error');}
+}
+async function saveMorph(){
+ const draft=morphDraft;if(!draft?.appearance||draft.busy||txBusy||account!==draft.who)return;
+ draft.busy=true;txBusy=true;$('morph-save').disabled=true;$('morph-cancel').disabled=true;$('morph-picker').hidden=true;
+ try{
+  await activeAccount(draft.who);
+  const v={wallet:draft.who.toLowerCase(),baseId:draft.base,donorId:draft.donor,issuedAt:Date.now(),nonce:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
+  const hex='0x'+Array.from(new TextEncoder().encode(morphMessage(v)),n=>n.toString(16).padStart(2,'0')).join('');
+  morphStatus('Confirm the free signature in your wallet.');
+  v.signature=await walletRequest('personal_sign',[hex,draft.who]);await activeAccount(draft.who);
+  morphStatus('Saving your frog…');
+  const r=await fetch(MORPH_URL+'/v2/morph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v),signal:AbortSignal.timeout(30000)});
+  const j=await r.json();if(!r.ok||!j.ok||!validMorph(j.morph)||j.morph.baseId!==draft.base)throw Error(j.error||'Could not save this morph.');
+  cacheMorph(draft.base,j.morph);
+  const card=rows.get(draft.base);if(card){const data=await morphLive(draft.base).catch(()=>card.data);if(rows.get(draft.base)===card)updateCard(card,{...data,hours:card.data.hours},card.attrs);}
+  for(const im of document.querySelectorAll('img[data-frog="'+draft.base+'"]'))void setMorphImage(im,draft.base);
+  if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(m)$('morph-art').src=m.image;
+   $('morph-caption').textContent='#'+j.morph.baseId+' + #'+j.morph.donorId;
+   morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved! Your staked frog now displays its new appearance.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
+ }catch(e){if(morphDraft===draft&&$('morph-receipt').open){morphStatus(walletMessage(e,'Could not save this morph.'),'error');$('morph-save').disabled=false;$('morph-picker').hidden=false;}}
+ finally{draft.busy=false;txBusy=false;if(morphDraft===draft)$('morph-cancel').disabled=false;}
+}
+$('morph-form').addEventListener('submit',e=>{e.preventDefault();void previewMorph(Number($('morph-donor').value));});
+$('morph-donor').addEventListener('input',()=>{if(morphDraft&&!morphDraft.busy){morphDraft.version++;morphDraft.appearance=null;$('morph-save').disabled=true;}});
+$('morph-save').onclick=()=>void saveMorph();
+$('morph-cancel').onclick=()=>$('morph-receipt').close();
+$('morph-receipt').addEventListener('cancel',e=>{if(morphDraft?.busy)e.preventDefault();});
+$('morph-receipt').addEventListener('close',()=>{morphDraft=null;});
+async function selectFrog(id,{reveal=false}={}){if(!valid(id))return;selected=id;if(reveal)revealPreview(id,'frog');}
 document.querySelectorAll('[data-frog]').forEach(b=>{b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',b.alt);b.onclick=()=>selectFrog(Number(b.dataset.frog),{reveal:true});b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}};});
 
 const heroLayerOrder=['Frog','SpecialFrog','Trait','Accessory','Eyes','Hat','Mouth'];
@@ -3073,7 +3246,7 @@ function randomizedHomeFrogs(){
    im.loading='eager';im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label','Display Frog #'+id);
    const select=()=>selectFrog(Number(im.dataset.frog),{reveal:true});im.onclick=select;
    im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}};
-   im.onerror=()=>{const replacement=pickBackup();im.onerror=null;if(replacement!==null){im.src=EMBEDDED_ART[replacement];im.dataset.frog=String(replacement);im.alt='Frog #'+replacement;im.setAttribute('aria-label','Display Frog #'+replacement);}};
+   im.onerror=()=>{const replacement=pickBackup();im.onerror=null;if(replacement!==null){im.src=EMBEDDED_ART[replacement];im.dataset.frog=String(replacement);void setMorphImage(im,replacement);im.alt='Frog #'+replacement;im.setAttribute('aria-label','Display Frog #'+replacement);}};
    return im;
  }));
 }
@@ -3120,10 +3293,10 @@ function renderProperties(node,attrs,meta,rarityNode){
  rarityNode.textContent=rarityLabel;
  rarityNode.title=percentile===null?'Rarity unavailable':'Top '+percentile.toFixed(2)+'% of all 4,040 original frogs, calculated from inverse trait frequencies, including absent traits.';
  rarityNode.setAttribute('aria-label',percentile===null?'Rarity unavailable':percentile<1?'Rarity: top less than one percent':'Rarity: '+rarityLabel);
- if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const l=document.createDocumentFragment();l.append(t.trait_type+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=t.value;l.append(frog);}else l.append(t.value);node.append(l,document.createElement('br'))}
+ if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const l=document.createDocumentFragment();l.append((t.trait_type==='Frog/subset'?'Subset':t.trait_type)+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=t.value;l.append(frog);}else l.append(t.value);node.append(l,document.createElement('br'))}
 }
 function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);card.owner.textContent=owner?(account&&owner.toLowerCase()===account.toLowerCase()?'You':truncateAddress(owner)):'—';card.owner.title=owner||'Owner not yet available';if(addr(owner))card.owner.href='https://etherscan.io/address/'+owner;else card.owner.removeAttribute('href');card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'Staked':'Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';label.style.color='tomato';card.progress.append(label);}
- renderProperties(card.properties,attrs,meta,card.rarity);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
+ renderProperties(card.properties,attrs,meta,card.rarity);applyCardMorph(card,meta,attrs);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
  if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);if(staked)card.actions.append(morph);if(owned){const transfer=element('button','frog_button','Transfer');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
 }
@@ -3137,7 +3310,7 @@ function pumpCardDetails(){
   if(version!==seq||rows.get(id)!==card)continue;
   cardDetailsActive++;
   (async()=>{
-   const live=await lookup(id);
+   const live=await morphLive(id);
    if(version!==seq||rows.get(id)!==card)return;
    // A transfer out since the index was fetched is no longer a public stake.
    if(card.source.vault&&live.stakingKnown&&!live.staker){card.article.remove();rows.delete(id);return;}
@@ -3199,7 +3372,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
  article.querySelector('#price_'+id).textContent=source.price||'';const picture=article.querySelector('#cont_'+id);
  picture.removeAttribute('onclick');picture.tabIndex=0;picture.setAttribute('role','button');picture.setAttribute('aria-label','Display Frog #'+id);
  picture.style.position='relative';
- const pic=image(id);pic.className='frogImg3';pic.loading='eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
+ const pic=originalImage(id);pic.className='frogImg3';pic.loading='eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
  picture.onclick=()=>selectFrog(id,{reveal:true});picture.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFrog(id,{reveal:true})}};
  const progress=article.querySelector('#staked_'+id),ownerNode=article.querySelector('#owner_'+id),rarityNode=article.querySelector('#rarity_'+id),props=article.querySelector('#prop_'+id);
  const actions=element('div','frog-card-actions');actions.hidden=true;
@@ -3209,7 +3382,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
  const attrs=await traits(id);if(version!==seq||rows.get(id)!==card)return;updateCard(card,source,attrs);
  if(LIVE_API&&page!=='collection')scheduleCardDetails(card,attrs,version);
 }
-async function appendPage(version){if(version!==seq)return;const part=items.slice(displayed,displayed+8);displayed+=part.length;for(let i=0;i<part.length;i+=3){if(version!==seq)return;await Promise.allSettled(part.slice(i,i+3).map(x=>drawCard(x,version)))}if(version!==seq)return;$('more').hidden=displayed>=items.length&&!nextKey;$('more').disabled=false;}
+async function appendPage(version){if(version!==seq)return;const part=items.slice(displayed,displayed+8);displayed+=part.length;for(const x of part)void morphRecord(x.id);for(let i=0;i<part.length;i+=3){if(version!==seq)return;await Promise.allSettled(part.slice(i,i+3).map(x=>drawCard(x,version)))}if(version!==seq)return;$('more').hidden=displayed>=items.length&&!nextKey;$('more').disabled=false;}
 $('more').onclick=async()=>{if(nextBusy)return;nextBusy=true;const version=seq;$('more').disabled=true;try{if(displayed>=items.length&&nextKey){const publicVault=page==='vault'||page==='home';const r=publicVault?await api('vault?pageKey='+encodeURIComponent(nextKey)):await api('wallet?address='+account+'&pageKey='+encodeURIComponent(nextKey));if(version!==seq)return;const ids=r.ids??r.owned??[];const previousKey=nextKey;const seen=new Set(items.map(x=>x.id));items.push(...[...new Set(ids)].filter(id=>valid(id)&&!seen.has(id)).map(id=>publicVault?{id,vault:true}:{id}));nextKey=r.pageKey??r.next??null;if(nextKey===previousKey)nextKey=null}await appendPage(version)}catch{status('Could not load more frogs. Please retry.')}finally{nextBusy=false;$('more').disabled=false}};
 const pager=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!$('more').hidden&&!nextBusy)$('more').click()},{rootMargin:'0px 0px 180px 0px'});pager.observe($('more'));
 async function search(id){if(!valid(id))return;seq++;const version=seq;page='collection';items=[{id}];displayed=0;nextKey=null;rows.clear();$('thePad').replaceChildren();setNav();$('feed-title').textContent='Frog #'+id;status('Token lookup');await appendPage(version);selectFrog(id,{ignoreMorph:true});const card=rows.get(id);if(card)try{const live=await lookup(id);const attrs=await traits(id);if(version===seq&&rows.get(id)===card){updateCard(card,live,attrs);if(live.staker&&live.hours===null){const result=await api('stake-time?id='+id+'&staker='+live.staker);if(version===seq&&rows.get(id)===card)updateCard(card,{...live,hours:result.hours,durationChecked:true},attrs)}}}catch{if(version===seq)status('Token metadata shown. Live ownership lookup unavailable.')}}
@@ -3292,6 +3465,7 @@ async function refreshStakingApproval(who=account){
  catch{if(version===approvalVersion&&account===who)renderApprovalStatus('unknown');}
 }
 function setAccount(a){
+ if($('morph-receipt').open&&a!==account)$('morph-receipt').close();
  if($('approval-receipt').open&&a!==account)$('approval-receipt').close();
  if($('stake-receipt').open&&a!==account)$('stake-receipt').close();
  account=a;approvalVersion++;renderApprovalStatus(a?'checking':'unknown');walletData=null;mintCtx=null;mintQty=1;walletSeq++;mintLoadVersion++;mintLoading=false;
