@@ -106,7 +106,7 @@ async function publicProfile(env,address){
  const key="profile:v1:"+address;
  const cached=await env.MORPHS.get(key,"json").catch(()=>null);
  if(cached&&Object.hasOwn(cached,"username"))return cached.username;
- if(!env.OPENSEA_API_KEY)throw Error("Profile lookup is not configured");
+ if(!env.OPENSEA_API_KEY)throw Object.assign(Error("Profile lookup is not configured"),{profileStatus:"not_configured"});
  const r=await fetch("https://api.opensea.io/api/v2/accounts/"+address,{
   headers:{"Accept":"application/json","X-API-KEY":env.OPENSEA_API_KEY},
   redirect:"error",signal:AbortSignal.timeout(7000)
@@ -116,7 +116,7 @@ async function publicProfile(env,address){
   const j=await r.json();
   const n=j.username??j.account?.username;
   if(typeof n==="string"&&n.trim()&&n.length<=100&&!/[\u0000-\u001f\u007f]/.test(n))username=n.trim();
- }else if(r.status!==404)throw Error("OpenSea profile service unavailable");
+ }else if(r.status!==404)throw Object.assign(Error("OpenSea profile service unavailable"),{profileStatus:"http_"+r.status});
  await env.MORPHS.put(key,JSON.stringify({username}),{expirationTtl:username?86400:21600}).catch(()=>{});
  return username;
 }
@@ -124,12 +124,12 @@ async function listProfiles(url,env){
  const raw=(url.searchParams.get("addresses")||"").toLowerCase(),list=[...new Set(raw.split(","))];
  if(list.length>8||list.some(a=>!isAddress(a)))fail("Supply up to eight Ethereum addresses.");
  const results=await Promise.allSettled(list.map(address=>publicProfile(env,address)));
- const profiles={};let unavailable=false;
+ const profiles={},statuses=new Set();let unavailable=false;
  for(let i=0;i<list.length;i++){
   if(results[i].status==="fulfilled")profiles[list[i]]=results[i].value;
-  else unavailable=true;
+  else{unavailable=true;statuses.add(results[i].reason?.profileStatus||"network_or_service_error");}
  }
- return response({profiles,unavailable});
+ return response({profiles,unavailable,...(unavailable?{upstreamStatus:[...statuses]}:{})});
 }
 
 export default {
