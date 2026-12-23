@@ -1980,11 +1980,19 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:not(:first-
  display:block;color:#fff;font-size:10px;font-weight:400;line-height:1.2;
 }
 #thisheader.mint-station #mintingTray {
- --mint-preview-size:256px;background:transparent!important;overflow:visible;
+ --mint-preview-size:256px;background:transparent!important;overflow:visible;container-type:inline-size;
 }
 #thisheader.mint-station #mint-grid[data-count] {
  --pixel-size:64px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;
- width:min(100%,396px);max-width:100%;min-height:var(--mint-preview-size);gap:2px 0;margin:0 auto;
+ /* Reserve enough vertical space for all nine frogs, regardless of quantity. */
+ --mint-stage-height:301px;box-sizing:border-box;
+ width:min(100%,396px);max-width:100%;height:var(--mint-stage-height);min-height:var(--mint-stage-height);
+ gap:2px 0;margin:0 auto;
+}
+@supports (width:1cqw){
+ #thisheader.mint-station #mint-grid[data-count] {
+  --mint-stage-height:max(var(--mint-preview-size),calc((min(100cqw,396px) - 12px) / 1.45 + 36px));
+ }
 }
 #thisheader.mint-station #mint-grid[data-count="0"],
 #thisheader.mint-station #mint-grid[data-count="1"] {
@@ -2000,7 +2008,7 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > div:not(:first-
    Keep three sprites per full row and center any incomplete final row. */
 #thisheader.mint-station #mint-grid[data-count="2"] .mint-frog {margin-inline:-10px;}
 #thisheader.mint-station #mint-grid[data-count]:not([data-count="0"]):not([data-count="1"]):not([data-count="2"]) {
- min-height:0;padding-block:14px;
+ padding-block:14px;
 }
 #thisheader.mint-station #mint-grid[data-count]:not([data-count="0"]):not([data-count="1"]):not([data-count="2"]) .mint-frog {
  flex:0 0 calc((100% - 12px) / 3)!important;width:calc((100% - 12px) / 3)!important;
