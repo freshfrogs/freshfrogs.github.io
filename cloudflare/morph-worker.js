@@ -231,6 +231,89 @@ async function publicMarket(request,env,ctx){
  return result;
 }
 
+ // Frog activity is requested only on a card flip. A bounded, shared cache protects the OpenSea key.
+const ACTIVITY_TTL=86400000,ACTIVITY_RETRY=900000,ACTIVITY_DAILY_LIMIT=60;
+const activityFlights=new Map();
+function activityAddress(v){const a=String(typeof v==="string"?v:v?.address||v?.hash||"").toLowerCase();return isAddress(a)?a:null;}
+function activityTransaction(v){const a=String(typeof v==="string"?v:v?.hash||v?.transaction_hash||"").toLowerCase();return /^0x[0-9a-f]{64}$/.test(a)?a:null;}
+function activityPayment(p){
+ const amount=String(p?.quantity??""),decimals=Number(p?.decimals),symbol=String(p?.symbol||p?.currency||"").toUpperCase();
+ return /^\d{1,78}$/.test(amount)&&Number.isInteger(decimals)&&decimals>=0&&decimals<=36&&/^[A-Z0-9]{1,10}$/.test(symbol)?{amount,decimals,symbol}:null;
+}
+function activityEvent(e,id){
+ const type=e?.event_type,ts=Number(e?.event_timestamp),asset=e?.nft||e?.asset;
+ if(!["sale","transfer","mint"].includes(type)||!Number.isSafeInteger(ts)||ts<=0||ts>Date.now()/1000+300)return null;
+ if(asset&&(asset.identifier!=null||asset.token_id!=null)&&Number(asset.identifier??asset.token_id)!==id)return null;
+ if(asset?.contract&&String(asset.contract).toLowerCase()!==COLLECTION)return null;
+ const from=activityAddress(e.from_address??e.from_account??e.from??e.seller??e.maker);
+ const to=activityAddress(e.to_address??e.to_account??e.to??e.buyer??e.taker);
+ const tx=activityTransaction(e.transaction??e.transaction_hash);
+ const kind=type==="sale"?"sale":type==="mint"||from===ZERO?"mint":to===STAKING?"stake":from===STAKING?"unstake":"transfer";
+ const payment=type==="sale"?activityPayment(e.payment):null;
+ return {kind,ts,from,to,tx,payment};
+}
+function compactActivity(records){
+ const priority={transfer:0,mint:2,stake:3,unstake:3,sale:4};
+ const byKey=new Map();
+ for(const event of records.filter(Boolean)){
+  const key=event.tx||[event.ts,event.from,event.to,event.kind].join(":");
+  const previous=byKey.get(key);
+  if(!previous||priority[event.kind]>priority[previous.kind])byKey.set(key,event);
+ }
+ return [...byKey.values()].sort((a,b)=>b.ts-a.ts).slice(0,100);
+}
+function activityResult(record,unavailable=false,retryAt=0){
+ const events=Array.isArray(record?.events)?record.events:[];
+ return response({events,asOf:record?.asOf||0,partial:!!record?.partial,unavailable,retryAt:retryAt||0});
+}
+async function refreshActivity(env,id,key,previous){
+ const now=Date.now(),day=new Date(now).toISOString().slice(0,10),budgetKey="activity:budget:"+day;
+ const endOfDay=Date.parse(day+"T00:00:00Z")+86400000;
+ const stale=Array.isArray(previous?.events)?previous:null;
+ if(!env.OPENSEA_API_KEY)return activityResult(stale,true,now+ACTIVITY_RETRY);
+ // Reserve one of the daily history lookups before contacting OpenSea. If KV is
+ // unavailable (or overlapping requests hit its write limit), do not spend API quota.
+ try{
+  const pause=await env.MORPHS.get("activity:pause","json");
+  if(Number(pause?.until)>now)return activityResult(stale,true,pause.until);
+  const used=Number((await env.MORPHS.get(budgetKey,"json"))?.used||0);
+  if(!Number.isFinite(used)||used>=ACTIVITY_DAILY_LIMIT)return activityResult(stale,true,endOfDay);
+  await env.MORPHS.put(budgetKey,JSON.stringify({used:used+1}),{expirationTtl:172800});
+ }catch{return activityResult(stale,true,now+ACTIVITY_RETRY);}
+ try{
+  const q=new URLSearchParams({limit:"100"});
+  for(const type of ["sale","transfer","mint"])q.append("event_type",type);
+  const r=await fetch("https://api.opensea.io/api/v2/events/chain/ethereum/contract/"+COLLECTION+"/nfts/"+id+"?"+q,{
+   headers:{"Accept":"application/json","X-API-KEY":env.OPENSEA_API_KEY},redirect:"manual",signal:AbortSignal.timeout(12000)
+  });
+  if(!r.ok){
+   const delay=Number(r.headers.get("Retry-After"));const retryAt=now+Math.max(ACTIVITY_RETRY,Number.isFinite(delay)&&delay>0?Math.min(delay*1000,86400000):0);
+   if(r.status===429||r.status===401||r.status===403)try{await env.MORPHS.put("activity:pause",JSON.stringify({until:retryAt}),{expirationTtl:Math.max(60,Math.ceil((retryAt-now)/1000))});}catch{}
+   throw Object.assign(Error("Activity feed unavailable"),{retryAt});
+  }
+  const j=await r.json(),events=j.asset_events||j.events;if(!Array.isArray(events))throw Error("Invalid activity feed");
+  const record={asOf:Date.now(),partial:!!j.next,events:compactActivity(events.map(e=>activityEvent(e,id)))};
+  await env.MORPHS.put(key,JSON.stringify(record),{expirationTtl:604800}).catch(()=>{});
+  return activityResult(record);
+ }catch(e){
+  const retryAt=Number(e.retryAt)||now+ACTIVITY_RETRY;
+  // Keep the previous successful history while backing off from upstream errors.
+  try{await env.MORPHS.put(key,JSON.stringify({...stale,retryAt}),{expirationTtl:604800})}catch{}
+  return activityResult(stale,true,retryAt);
+ }
+}
+async function publicActivity(url,env){
+ const raw=url.searchParams.get("token")||"",id=Number(raw);
+ if(!/^\d{1,4}$/.test(raw)||!isId(id))fail("Supply a valid frog ID.");
+ const key="activity:v1:"+id,now=Date.now();let cached;
+ try{cached=await env.MORPHS.get(key,"json")}catch{return activityResult(null,true,now+ACTIVITY_RETRY);}
+ if(cached?.asOf&&now-cached.asOf<ACTIVITY_TTL&&Array.isArray(cached.events))return activityResult(cached);
+ if(Number(cached?.retryAt)>now)return activityResult(cached,true,cached.retryAt);
+ if(!activityFlights.has(id)){const job=refreshActivity(env,id,key,cached).finally(()=>activityFlights.delete(id));activityFlights.set(id,job);}
+ // Each caller receives its own Response object.
+ const result=await activityFlights.get(id);return result.clone();
+}
+
 export default {
  async fetch(request,env,ctx){
   const url=new URL(request.url), path=url.pathname;
@@ -239,6 +322,7 @@ export default {
   try{
    if(request.method==="GET"&&path==="/v2/profiles")return await listProfiles(url,env);
    if(request.method==="GET"&&path==="/v2/sales")return await publicMarket(request,env,ctx);
+   if(request.method==="GET"&&path==="/v2/activity")return await publicActivity(url,env);
    if(request.method==="GET"&&path==="/v2/health")return response({ok:true,version:2,algorithm:ALGO});
    if(request.method==="GET"&&path==="/v2/morph-index")return await publicMorphIndex(env);
    if(request.method==="GET"&&path==="/v2/morphs"){
