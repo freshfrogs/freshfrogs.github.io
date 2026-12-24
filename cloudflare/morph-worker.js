@@ -5,7 +5,7 @@ const SITE = "https://freshfrogs.github.io";
 const ZERO = "0x" + "0".repeat(40);
 const ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 const RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth-mainnet.g.alchemy.com/public"];
-const MAX_AGE = 300000, ALGO = "pond-blend-v1", MORPH_COST = 5n*10n**18n, WELCOME_FLYZ = 10n*10n**18n;
+const MAX_AGE = 300000, ALGO = "pond-blend-v1", MORPH_COST = 10n*10n**18n, WELCOME_FLYZ = 10n*10n**18n;
 const FLYZ_TOKEN = "0xd71d2f57819ae4be6924a36591ec6c164e087e63";
 const savingWallets=new Set(),savingFrogs=new Set();
 const isId = n => Number.isInteger(n) && n >= 1 && n <= 4040;
@@ -19,7 +19,7 @@ function response(body,status=200,legacy=false){
 }
 function fail(message,status=400){const error=new Error(message);error.status=status;throw error;}
 function morphMessage(v){
- return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Frog to morph: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Cost: 5 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+ return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Frog to morph: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Cost: 10 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
 }
 async function rpc(calls){
  for(const endpoint of RPCS){
@@ -46,22 +46,22 @@ async function verifyIntent(v,signature){
  const r=signature.slice(2,66),s=signature.slice(66,130);
  let recovery=parseInt(signature.slice(130),16);if(recovery===0||recovery===1)recovery+=27;
  if((recovery!==27&&recovery!==28)||BigInt("0x"+r)===0n||BigInt("0x"+r)>=ORDER||BigInt("0x"+s)===0n||BigInt("0x"+s)>ORDER/2n)fail("Invalid wallet signature.",401);
- const [signer,baseOwner,baseStaker,donorOwner,donorStaker,reward,state]=await rpc([
+ const [signer,baseOwner,baseStaker,donorOwner,donorStaker,reward,walletBalance]=await rpc([
   call("0x0000000000000000000000000000000000000001",hash+word(recovery)+r+s,block),
   call(COLLECTION,"0x6352211e"+word(v.baseId),block),
   call(STAKING,"0x94067045"+word(v.baseId),block),
   call(COLLECTION,"0x6352211e"+word(v.donorId),block),
   call(STAKING,"0x94067045"+word(v.donorId),block),
   call(STAKING,"0xf854a27f"+word(v.wallet),block),
-  call(STAKING,"0x9168ae72"+word(v.wallet),block)
+  call(FLYZ_TOKEN,"0x70a08231"+word(v.wallet),block)
  ]);
  if(signer==="0x"||addressResult(signer)!==v.wallet)fail("Wallet signature does not match.",401);
  const base=addressResult(baseOwner);
  if(base!==v.wallet&&(base!==STAKING||addressResult(baseStaker)!==v.wallet))fail("The frog must be owned or staked by your wallet.",403);
  const donor=addressResult(donorOwner);
  if(donor!==v.wallet&&(donor!==STAKING||addressResult(donorStaker)!==v.wallet))fail("The partner frog must be owned or staked by your wallet.",403);
- if(!/^0x[0-9a-f]{64}$/i.test(reward))fail("Invalid rewards response.",503);
- return {revision:hash.toLowerCase(),available:BigInt(reward),epoch:decodeSoftEpoch(state)};
+ if(!/^0x[0-9a-f]{64}$/i.test(reward)||!/^0x[0-9a-f]{64}$/i.test(walletBalance))fail("Invalid FLYZ balance response.",503);
+ return {revision:hash.toLowerCase(),available:BigInt(reward),walletBalance:BigInt(walletBalance)};
 }
 function validateIntent(body){
  if(!body||typeof body!=="object"||Array.isArray(body))fail("Invalid morph request.");
@@ -87,6 +87,17 @@ function newer(a,b){
  if(!a)return b;if(!b)return a;
  return a.issuedAt>b.issuedAt||(a.issuedAt===b.issuedAt&&a.revision<b.revision)?a:b;
 }
+function morphFeeParts(m){
+ const cost=m.costWei==="5000000000000000000"?5n*10n**18n:m.costWei==="10000000000000000000"?10n*10n**18n:0n;
+ const welcome=typeof m.welcomeCostWei==="string"&&/^\d{1,78}$/.test(m.welcomeCostWei)?BigInt(m.welcomeCostWei):0n;
+ return {cost,welcome:welcome<=cost?welcome:0n};
+}
+function softAllowance(record,pending,walletHeld){
+ const min=(a,b)=>a<b?a:b,whole=n=>n/FLYZ_UNIT*FLYZ_UNIT;
+ const available=whole(pending)+2n*whole(walletHeld);
+ const marked=record?min(BigInt(record.balanceWei),whole(pending))+2n*min(BigInt(record.walletWei||"0"),whole(walletHeld)):0n;
+ return {available,marked};
+}
 async function saveMorph(request,env){
  if(request.headers.get("Origin")&&request.headers.get("Origin")!==SITE)fail("Invalid website origin.",403);
  const length=Number(request.headers.get("Content-Length")||0);
@@ -101,32 +112,32 @@ async function saveMorph(request,env){
   if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
   const soft=await readSoftRecord(env,v.wallet);
   // Existing signed ownership verification also establishes eligibility for the one-time holder credit.
-  const {revision,available,epoch}=await verifyIntent(v,v.signature);
-  const softCurrent=!!soft&&epoch===soft.epoch&&available>=BigInt(soft.balanceWei);
+  const {revision,available,walletBalance}=await verifyIntent(v,v.signature);
+  const {marked}=softAllowance(soft,available,walletBalance);
   const creditCycle=soft?.cycle||soft?.revision||null;
   // Count successful paid morph records, never preview requests or failed saves.
   // One collection metadata scan on an actual signed morph; no additional debit write.
   const paid=new Map();let cursor;
   do{
    const page=await env.MORPHS.list({prefix:"v2:morph:",limit:1000,cursor});
-   for(const {metadata:m} of page.keys)if(validRecord(m,m?.baseId)&&m.wallet===v.wallet&&m.costWei===MORPH_COST.toString())paid.set(m.baseId,newer(paid.get(m.baseId),m));
+   for(const {metadata:m} of page.keys)if(validRecord(m,m?.baseId)&&m.wallet===v.wallet&&morphFeeParts(m).cost>0n)paid.set(m.baseId,newer(paid.get(m.baseId),m));
    cursor=page.list_complete?undefined:page.cursor;
   }while(cursor);
   // Welcome credit is lifetime-per-wallet, never tied to a reward claim cycle.
   let welcomeSpent=0n,earnedSpent=0n;
   for(const m of paid.values()){
-   const welcome=m.welcomeCostWei===MORPH_COST.toString()?MORPH_COST:0n;
+   const {cost,welcome}=morphFeeParts(m);
    welcomeSpent+=welcome;
-   if(creditCycle&&m.creditCycle===creditCycle)earnedSpent+=MORPH_COST-welcome;
+   earnedSpent+=cost-welcome;
   }
   const welcomeRemaining=welcomeSpent<WELCOME_FLYZ?WELCOME_FLYZ-welcomeSpent:0n;
-  const earnedRemaining=softCurrent&&BigInt(soft.balanceWei)>earnedSpent?BigInt(soft.balanceWei)-earnedSpent:0n;
+  const earnedRemaining=marked>earnedSpent?marked-earnedSpent:0n;
   const remaining=welcomeRemaining+earnedRemaining;
   if(remaining<MORPH_COST){
-   if(soft&&!softCurrent)fail("Staking rewards changed. Refresh your Soft Claim first.",422);
-   fail("You need 5 soft $FLYZ to morph.",402);
+   if(soft&&softAllowance(soft,available,walletBalance).available>marked)fail("Refresh your Soft Claim first.",422);
+   fail("You need 10 soft $FLYZ to morph.",402);
   }
-  const welcomeCost=welcomeRemaining>=MORPH_COST?MORPH_COST:0n;
+  const welcomeCost=welcomeRemaining>=MORPH_COST?MORPH_COST:welcomeRemaining;
   if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
   const currentSoft=await readSoftRecord(env,v.wallet);
   if(currentSoft?.revision!==soft?.revision)fail("Soft balance changed. Refresh and try again.",422);
@@ -136,7 +147,7 @@ async function saveMorph(request,env){
   await env.MORPHS.put(key,JSON.stringify({...record,signature:v.signature,nonce:v.nonce}),{metadata:record});
   try{await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(record))}catch{}
   try{await env.MORPHS.delete(MORPH_INDEX_KEY)}catch{}
-  return response({ok:true,morph:record,balanceWei:(remaining-MORPH_COST).toString(),welcomeBalanceWei:(welcomeRemaining-welcomeCost).toString(),earnedBalanceWei:(earnedRemaining-(MORPH_COST-welcomeCost)).toString()});
+  return response({ok:true,morph:record,balanceWei:(remaining-MORPH_COST).toString(),welcomeBalanceWei:(welcomeRemaining-welcomeCost).toString(),earnedBalanceWei:(earnedRemaining-(MORPH_COST-welcomeCost)).toString(),spentWei:(earnedSpent+MORPH_COST-welcomeCost).toString()});
  }finally{savingWallets.delete(v.wallet);savingFrogs.delete(v.baseId);}
 }
 
@@ -357,16 +368,16 @@ const FLYZ_UNIT=1000000000000000000n,SOFT_PREFIX="soft-claim:v1:";
 const softKey=wallet=>SOFT_PREFIX+wallet;
 function softClaimMessage(v){
  return ["Fresh Frogs: Soft Claim $FLYZ","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,
- "Soft-claimed total: "+(BigInt(v.amountWei)/FLYZ_UNIT).toString()+" $FLYZ","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,
- "This records pending rewards on the Fresh Frogs website only. No transaction, token transfer, approval, or gas fee."].join("\n");
+ "Unclaimed rewards: "+(BigInt(v.amountWei)/FLYZ_UNIT).toString()+" $FLYZ","Wallet FLYZ: "+(BigInt(v.walletWei)/FLYZ_UNIT).toString()+" $FLYZ","Soft credit allowance: "+((BigInt(v.amountWei)+2n*BigInt(v.walletWei))/FLYZ_UNIT).toString()+" $FLYZ","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,
+ "This records a website credit allowance: unclaimed rewards plus twice the current wallet balance, minus past morph costs. No transaction, token transfer, approval, or gas fee."].join("\n");
 }
 function softAmount(value){
  if(typeof value!=="string"||!/^\d{1,78}$/.test(value))fail("Invalid $FLYZ amount.");
- const n=BigInt(value);if(n<=0n||n>=2n**256n||n%FLYZ_UNIT!==0n)fail("Soft claims must be whole $FLYZ.");
+ const n=BigInt(value);if(n>=2n**256n||n%FLYZ_UNIT!==0n)fail("Soft claims must be whole $FLYZ.");
  return n;
 }
 function validSoftRecord(record,wallet){
- return record&&record.version===1&&record.wallet===wallet&&typeof record.balanceWei==="string"&&/^\d{1,78}$/.test(record.balanceWei)&&Number.isSafeInteger(record.epoch)&&record.epoch>=0&&/^0x[0-9a-f]+$/i.test(record.block)&&Number.isSafeInteger(record.issuedAt)&&/^0x[0-9a-f]{64}$/.test(record.revision);
+ return record&&record.version===1&&record.wallet===wallet&&typeof record.balanceWei==="string"&&/^\d{1,78}$/.test(record.balanceWei)&&(record.walletWei===undefined||typeof record.walletWei==="string"&&/^\d{1,78}$/.test(record.walletWei))&&Number.isSafeInteger(record.epoch)&&record.epoch>=0&&/^0x[0-9a-f]+$/i.test(record.block)&&Number.isSafeInteger(record.issuedAt)&&/^0x[0-9a-f]{64}$/.test(record.revision);
 }
 async function readSoftRecord(env,wallet){
  const row=await env.MORPHS.get(softKey(wallet),"json");
@@ -395,7 +406,8 @@ async function saveSoftClaim(request,env){
  const raw=await request.text();if(raw.length>4096)fail("Soft claim request too large.",413);
  let v;try{v=JSON.parse(raw)}catch{fail("Invalid JSON.")}
  if(!v||typeof v!=="object"||!isAddress(v.wallet)||v.wallet===ZERO)fail("Connect your wallet.");
- const requested=softAmount(v.amountWei);
+ const requested=softAmount(v.amountWei),requestedWallet=softAmount(v.walletWei);
+ if(requested===0n&&requestedWallet===0n)fail("No whole $FLYZ available to soft claim.");
  if(!Number.isSafeInteger(v.issuedAt)||v.issuedAt<Date.now()-MAX_AGE||v.issuedAt>Date.now()+30000)fail("Soft claim expired. Please sign again.");
  if(typeof v.nonce!=="string"||!/^[0-9a-f]{32}$/.test(v.nonce)||typeof v.signature!=="string"||!/^0x[0-9a-f]{130}$/i.test(v.signature))fail("A valid wallet signature is required.",401);
  const signature=v.signature.toLowerCase(),r=signature.slice(2,66),s=signature.slice(66,130);
@@ -405,28 +417,24 @@ async function saveSoftClaim(request,env){
  const [hash,block]=await rpc([["web3_sha3",["0x"+hex(head)+hex(bytes)]],["eth_blockNumber",[]]]);
  if(!/^0x[0-9a-f]{64}$/i.test(hash)||!/^0x[0-9a-f]+$/i.test(block))fail("Ethereum verification unavailable.",503);
  // Both the reward amount and checkpoint are verified at the very same Ethereum block.
- const [signer,rawReward,stakerState]=await rpc([
+ const [signer,rawReward,stakerState,rawWallet]=await rpc([
   call("0x0000000000000000000000000000000000000001",hash+word(recovery)+r+s,block),
   call(STAKING,"0xf854a27f"+word(v.wallet),block),
-  call(STAKING,"0x9168ae72"+word(v.wallet),block)
+  call(STAKING,"0x9168ae72"+word(v.wallet),block),
+  call(FLYZ_TOKEN,"0x70a08231"+word(v.wallet),block)
  ]);
  if(signer==="0x"||addressResult(signer)!==v.wallet)fail("Wallet signature does not match.",401);
- if(!/^0x[0-9a-f]{64}$/i.test(rawReward))fail("Invalid rewards response.",503);
- const available=BigInt(rawReward),epoch=decodeSoftEpoch(stakerState),availableWei=available.toString();
- if(requested>available)fail("Available rewards changed. Review and sign again.",409);
+ if(!/^0x[0-9a-f]{64}$/i.test(rawReward)||!/^0x[0-9a-f]{64}$/i.test(rawWallet))fail("Invalid FLYZ balance response.",503);
+ const available=BigInt(rawReward),walletBalance=BigInt(rawWallet),epoch=decodeSoftEpoch(stakerState),availableWei=available.toString(),walletWei=walletBalance.toString();
+ if(requested>available||requestedWallet>walletBalance)fail("FLYZ balance changed. Review and sign again.",409);
  const prior=await readSoftRecord(env,v.wallet),revision=hash.toLowerCase();
- if(prior?.revision===revision)return response({ok:true,record:prior,availableWei});
+ if(prior?.revision===revision)return response({ok:true,record:prior,availableWei,walletWei});
  if(prior&&prior.issuedAt>=v.issuedAt)fail("A newer soft claim is already saved. Refresh and try again.",409);
- if(prior&&prior.epoch===epoch&&BigInt(prior.balanceWei)>=requested)return response({ok:true,record:prior,availableWei});
- // Store an absolute, bounded total rather than adding a delta: repeats cannot mint credits.
- let cycle=prior?.cycle||prior?.revision||revision;
- if(prior&&prior.epoch!==epoch){
-  const unclaimed=BigInt("0x"+stakerState.slice(130,194));
-  if(unclaimed<BigInt(prior.balanceWei)||await confirmedRewardClaim(v.claimTx,v.wallet,prior,block))cycle=revision;
- }
- const record={version:1,wallet:v.wallet,balanceWei:requested.toString(),epoch,block:block.toLowerCase(),issuedAt:v.issuedAt,revision,cycle};
+ // Absolute snapshots, not credited deltas: repeating a claim cannot replenish spent credits.
+ if(prior&&BigInt(prior.balanceWei)>=requested&&BigInt(prior.walletWei||"0")>=requestedWallet)return response({ok:true,record:prior,availableWei,walletWei});
+ const record={version:1,wallet:v.wallet,balanceWei:requested.toString(),walletWei:requestedWallet.toString(),epoch,block:block.toLowerCase(),issuedAt:v.issuedAt,revision,cycle:prior?.cycle||prior?.revision||revision};
  await env.MORPHS.put(softKey(v.wallet),JSON.stringify(record));
- return response({ok:true,record,availableWei});
+ return response({ok:true,record,availableWei,walletWei});
 }
 
 export default {
