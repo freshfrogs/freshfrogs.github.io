@@ -2492,7 +2492,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro {
 body[data-layout-preview=gallery] #netStatus .collection-banner {
  box-sizing:border-box;position:relative;height:140px;
  margin:0 calc(-1 * var(--collection-gutter)) 0;
- background:#7cc1ff url('/assets/frogs/backgroundFROGS.PNG') center 42% / max(155%, 900px) auto no-repeat;
+ background:#7cc1ff url('/assets/frogs/backgroundFROGS.PNG') center 42% / max(160%, 940px) auto no-repeat;
  border-radius:5px 5px 0 0;border-bottom:1px solid #292929;
  image-rendering:pixelated;
 }
@@ -2508,7 +2508,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  body[data-layout-preview=gallery] #netStatus {--collection-gutter:8px;}
 }
 @media(max-width:520px) {
- body[data-layout-preview=gallery] #netStatus .collection-banner {height:116px;background-size:900px auto;}
+ body[data-layout-preview=gallery] #netStatus .collection-banner {height:116px;background-size:940px auto;}
  body[data-layout-preview=gallery] #netStatus .collection-emblem {width:128px;height:128px;bottom:-60px;}
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy {padding-top:63px;}
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin:8px auto 9px;}
@@ -2521,6 +2521,23 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  #thePad .frog-animated-stack {display:none!important;}
  #frog-viewer #viewer-art.viewer-animated:not(.traits-lifted) .viewer-layer-stack {visibility:hidden;}
 }
+</style>
+<style id="top-holders-stat-style">
+#top-holders[hidden],body[data-pond-view] #top-holders{display:none!important;}
+body[data-layout-preview=gallery] #netStatus #collection-stats > #top-holders:not([hidden]){
+ grid-column:1 / -1;display:block;width:100%;box-sizing:border-box;min-width:0;
+ border-top:1px solid #b7aa96!important;margin:6px 0 0!important;padding:5px 0 1px!important;text-align:left;
+}
+#top-holders table{width:100%;table-layout:fixed;border-collapse:collapse;font:inherit;font-size:12px;line-height:1.45;color:#333;}
+#top-holders th,#top-holders td{padding:2px 3px;text-align:right;white-space:nowrap;font:inherit;}
+#top-holders th{font-weight:400;font-size:11px;}
+#top-holders th:first-child,#top-holders td:first-child{width:48%;text-align:left;overflow:hidden;text-overflow:ellipsis;}
+#top-holders th:first-child{font-size:12px;font-weight:700;}
+#top-holders th:last-child,#top-holders td:last-child{font-weight:700;}
+#top-holders a{color:inherit;text-decoration:none;font:inherit;display:inline;}
+#top-holders a:hover{text-decoration:underline;}
+#top-holders .holder-rank{display:inline-block;min-width:20px;font-weight:700;}
+@media(max-width:430px){#top-holders table{font-size:11px;}#top-holders th,#top-holders td{padding:2px;}}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -2606,6 +2623,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
   <div><dt>Total Volume</dt><dd id="stat-volume" title="Previously verified mint and marketplace volume: 2.5269 ETH">2.53 ETH</dd></div>
   <div><dt>Total Owners</dt><dd id="stat-holders">—</dd></div>
   <div><dt>Mint Price</dt><dd id="stat-mint-price">—</dd></div>
+ <div id="top-holders" hidden><table aria-label="Top holders by total frogs"><thead><tr><th scope="col">Top Holders</th><th scope="col">Held</th><th scope="col">Staked</th><th scope="col">Total</th></tr></thead><tbody id="top-holder-rows"></tbody></table></div>
  </dl>
  </div>
  </div>
@@ -3347,16 +3365,16 @@ async function verifyPondSummary(){
  for(let i=0;i<100;i++){const page=await cachedVaultPage(cursor);if(!Array.isArray(page.ids))throw Error('Vault index unavailable');for(const id of page.ids)if(valid(id))ids.add(id);cursor=page.pageKey;if(!cursor){completed=true;break}if(seen.has(cursor))break;seen.add(cursor)}
  if(!completed)throw Error('Incomplete vault inventory');
  const block=await pondRpc('eth_blockNumber',[]);if(!/^0x[0-9a-f]+$/i.test(block))throw Error('Invalid block');
- const owners=new Set(),tokens=[...ids];let active=0,balance=null;
+ const owners=new Set(),stakerCounts={},tokens=[...ids];let active=0,balance=null;
  for(let at=0;at<tokens.length||at===0;at+=75){
   const batch=tokens.slice(at,at+75),calls=[];
   if(at===0)calls.push([NFT,SIG.balance+word(PAD)]);
   for(const id of batch)calls.push([NFT,SIG.owner+word(id)],[PAD,SIG.staker+word(id)]);
   const values=await pondMulticall(calls,block);
   if(at===0){balance=asNumber(values.shift());if(balance!==ids.size)throw Error('Vault inventory changed; retry');}
-  for(let i=0;i<batch.length;i++){const owner=asAddress(values[i*2]),staker=asAddress(values[i*2+1]);if(owner!==PAD)throw Error('Vault inventory changed; retry');const id=batch[i],old=liveCache.get(id);if(!old||old.value?.owner!==owner||old.value?.staker!==(staker!==ZERO?staker:null))liveCache.set(id,{time:Date.now(),value:{id,owner,staker:staker!==ZERO?staker:null,stakingKnown:true,hours:null}});if(staker!==ZERO){owners.add(staker);active++;}}
+  for(let i=0;i<batch.length;i++){const owner=asAddress(values[i*2]),staker=asAddress(values[i*2+1]);if(owner!==PAD)throw Error('Vault inventory changed; retry');const id=batch[i],old=liveCache.get(id);if(!old||old.value?.owner!==owner||old.value?.staker!==(staker!==ZERO?staker:null))liveCache.set(id,{time:Date.now(),value:{id,owner,staker:staker!==ZERO?staker:null,stakingKnown:true,hours:null}});if(staker!==ZERO){owners.add(staker);stakerCounts[staker]=(stakerCounts[staker]||0)+1;active++;}}
  }
- return {balance,active,stakers:owners.size,at:Date.now()};
+ return {balance,active,stakers:owners.size,stakerCounts,block,at:Date.now()};
 }
 function refreshPondSummary(balance){
  if(!isHome||!$('stat-stakers'))return;
@@ -3427,8 +3445,69 @@ async function collectionVaultCount(){
  }
  throw Error('Incomplete vault inventory');
 }
+const TOP_HOLDER_CACHE='freshfrogs-top-holders-v1',TOP_HOLDER_TTL=86400000;
+let topHolderData=null,topHolderFlight=null,topHolderRetryAt=0;
+function validTopHolders(data){
+ return !!data&&Number.isSafeInteger(data.asOf)&&data.asOf>0&&data.asOf<=Date.now()+60000&&Array.isArray(data.rows)&&data.rows.length>0&&data.rows.length<=3&&data.rows.every(r=>addr(r.address)&&r.address!==PAD&&r.address!=='0xceed98bf7f53f87e6ba701b8fd9d426a2d28b359'&&Number.isSafeInteger(r.held)&&r.held>=0&&Number.isSafeInteger(r.staked)&&r.staked>=0&&r.total===r.held+r.staked&&r.total<=TOTAL);
+}
+function renderTopHolders(data){
+ const panel=$('top-holders'),body=$('top-holder-rows');if(!panel||!body||!isHome)return;
+ if(!validTopHolders(data)){panel.hidden=true;return;}
+ body.replaceChildren(...data.rows.map((r,i)=>{
+  const tr=document.createElement('tr'),owner=document.createElement('td'),rank=element('span','holder-rank','#'+(i+1)),link=document.createElement('a');
+  link.textContent=typeof r.name==='string'&&r.name.trim()?r.name:truncateAddress(r.address);link.href='https://opensea.io/'+r.address;link.target='_blank';link.rel='noopener noreferrer';link.title=r.address;owner.append(rank,link);tr.append(owner);
+  for(const value of [r.held,r.staked,r.total]){const td=document.createElement('td');td.textContent=value.toLocaleString('en-US');tr.append(td);}return tr;
+ }));
+ panel.title='Held + staked frogs. Updated '+new Date(data.asOf).toLocaleString()+'. Excludes the staking contract and giveaway wallet.';panel.hidden=false;
+}
+async function fallbackTopHolders(){
+ // Reuse the normal gallery's verified staking snapshot. This avoids a second
+ // NFT ownership scan for most visitors, even when the shared Worker is down.
+ if(pondSummaryPromise)await pondSummaryPromise;
+ let summary=pondSummary;
+ if(!summary?.stakerCounts||!/^0x[0-9a-f]+$/i.test(summary.block||'')||Date.now()-summary.at>POND_SUMMARY_TTL){
+  summary=await verifyPondSummary();pondSummary=summary;try{localStorage.setItem(POND_SUMMARY_KEY,JSON.stringify(summary));}catch{}
+ }
+ const excluded=a=>a===ZERO||a===PAD||a==='0xceed98bf7f53f87e6ba701b8fd9d426a2d28b359';
+ const direct=new Map(),stakes=summary.stakerCounts;
+ async function balances(addresses){
+  const need=[...new Set(addresses)].filter(a=>addr(a)&&!excluded(a)&&!direct.has(a));
+  for(let offset=0;offset<need.length;offset+=60){
+   const part=need.slice(offset,offset+60),values=await pondMulticall(part.map(a=>[NFT,SIG.balance+word(a)]),summary.block);
+   for(let i=0;i<part.length;i++){const n=Number(BigInt(values[i]));if(!validStatCount(n))throw Error('Invalid holder balance');direct.set(part[i],n);}
+  }
+ }
+ const ranks=()=>[...direct.entries()].map(([address,held])=>({address,held,staked:stakes[address]||0,total:held+(stakes[address]||0)})).filter(r=>r.total>0).sort((a,b)=>b.total-a.total||b.staked-a.staked||a.address.localeCompare(b.address));
+ let params={},previous=Infinity,seen=new Set();
+ for(let p=0;p<20;p++){
+  const url=new URL(SCOUT+'/tokens/'+NFT+'/holders');for(const [k,v] of Object.entries(params))if(['value','address_hash','items_count','token_id'].includes(k)&&['string','number'].includes(typeof v))url.searchParams.set(k,String(v));
+  const data=await json(url.href,{},12000);if(!Array.isArray(data.items))throw Error('Holder index unavailable');
+  const addresses=p===0?Object.keys(stakes):[];
+  for(const item of data.items){const a=String(item.address?.hash||'').toLowerCase(),n=Number(item.value);if(!addr(a)||!validStatCount(n)||n>previous)throw Error('Invalid holder order');previous=n;if(!excluded(a))addresses.push(a);}
+  await balances(addresses);
+  const top=ranks();if(!data.next_page_params||(top.length>=3&&top[2].total>previous)){
+   const rows=await Promise.all(top.slice(0,3).map(async r=>({...r,name:await publicProfileName(r.address).catch(()=>null)})));
+   return {rows,asOf:Date.now()};
+  }
+  const key=JSON.stringify(data.next_page_params);if(seen.has(key))break;seen.add(key);params=data.next_page_params;
+ }
+ throw Error('Incomplete holder ranking');
+}
+async function refreshTopHolders(){
+ if(!isHome||!$('top-holders'))return;
+ if(!topHolderData){try{const stored=JSON.parse(localStorage.getItem(TOP_HOLDER_CACHE)||'null');if(validTopHolders(stored))topHolderData=stored;}catch{}}
+ if(topHolderData){renderTopHolders(topHolderData);if(Date.now()-topHolderData.asOf<TOP_HOLDER_TTL)return;}
+ if(topHolderFlight||Date.now()<topHolderRetryAt)return;
+ topHolderRetryAt=Date.now()+900000;
+ topHolderFlight=(async()=>{
+  try{let j=null;try{const r=await fetch(MORPH_URL+'/v2/top-holders',{signal:AbortSignal.timeout(15000)});if(r.ok)j=await r.json();}catch{}if(!validTopHolders(j))j=await fallbackTopHolders();if(!validTopHolders(j))return;
+   if(!topHolderData||j.asOf>=topHolderData.asOf){topHolderData=j;renderTopHolders(j);try{localStorage.setItem(TOP_HOLDER_CACHE,JSON.stringify(j));}catch{}}
+  }catch{}finally{topHolderFlight=null;}
+ })();
+}
 function refreshCollectionStats(){
  if(!$('collection-stats'))return Promise.resolve();
+ void refreshTopHolders();
 
  if(statsPromise)return statsPromise;
  const fail=(id)=>{const el=$(id);if(el){el.textContent='—';el.title='Live data unavailable; automatically retries.';}};
