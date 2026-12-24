@@ -537,7 +537,7 @@ const rankImports=new Map();
 async function publicRankSnapshot(url,env){
  const raw=url.searchParams.get("part");
  if(!/^\d$/.test(raw||"")||Number(raw)>9)fail("Choose part 0–9.",400);
- const part=Number(raw),key="v2:opensea:rank-snapshot:20261223:"+part;
+ const part=Number(raw),key="v2:opensea:rank-snapshot:20261223b:"+part;
  const cached=await env.MORPHS.get(key,"json");
  if(cached)return response(cached,cached.error?503:200);
  if(!env.OPENSEA_API_KEY)fail("OpenSea not configured.",503);
@@ -545,10 +545,10 @@ async function publicRankSnapshot(url,env){
  const job=(async()=>{
   const ranks=[],missing=[],first=part*400+1,end=Math.min((part+1)*400,3896);
   try{
-   for(let offset=first;offset<=end;offset+=50){
-    const identifiers=Array.from({length:Math.min(50,end-offset+1)},(_,i)=>({chain:"ethereum",contract_address:COLLECTION,token_id:String(offset+i)}));
+   for(let offset=first;offset<=end;offset+=20){
+    const identifiers=Array.from({length:Math.min(20,end-offset+1)},(_,i)=>({chain:"ethereum",contract_address:COLLECTION,token_id:String(offset+i)}));
     const r=await fetch("https://api.opensea.io/api/v2/nfts/batch",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json","X-API-KEY":env.OPENSEA_API_KEY},body:JSON.stringify({identifiers}),redirect:"manual",signal:AbortSignal.timeout(15000)});
-    if(!r.ok)throw Error("OpenSea HTTP "+r.status);
+    if(!r.ok){const detail=(await r.text()).replaceAll(env.OPENSEA_API_KEY,"[redacted]").slice(0,240);throw Error("OpenSea HTTP "+r.status+": "+detail);}
     const json=await r.json();
     if(!Array.isArray(json.nfts))throw Error("Unexpected OpenSea response");
     const byId=new Map(json.nfts.map(n=>[Number(n.identifier),Number(n.rarity?.rank)]));
