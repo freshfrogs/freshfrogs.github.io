@@ -4109,7 +4109,7 @@ function openStakeReceipt(action,id){
  $('stake-receipt-action').textContent=withdraw?'Return to wallet':'Stake in the Pond';
  $('stake-receipt-note').textContent=withdraw?'Return this frog to your wallet. Staking progress resets.':'Stake this frog to earn $FLYZ.';
  $('stake-receipt-contract').href='https://etherscan.io/address/'+PAD+'#code';
- const im=image(id);im.loading='eager';$('stake-receipt-art').replaceChildren(im);
+ const im=withdraw?originalImage(id):image(id);im.loading='eager';$('stake-receipt-art').replaceChildren(im);
  $('stake-receipt-tx').hidden=true;$('stake-receipt-tx').removeAttribute('href');
  if(!dlg.open)dlg.showModal();
  void checkStakeReceipt(draft);
