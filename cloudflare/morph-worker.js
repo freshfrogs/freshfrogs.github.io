@@ -5,7 +5,7 @@ const SITE = "https://freshfrogs.github.io";
 const ZERO = "0x" + "0".repeat(40);
 const ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 const RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth-mainnet.g.alchemy.com/public"];
-const MAX_AGE = 300000, ALGO = "pond-blend-v1", MORPH_COST = 5n*10n**18n;
+const MAX_AGE = 300000, ALGO = "pond-blend-v1", MORPH_COST = 5n*10n**18n, WELCOME_FLYZ = 10n*10n**18n;
 const FLYZ_TOKEN = "0xd71d2f57819ae4be6924a36591ec6c164e087e63";
 const savingWallets=new Set(),savingFrogs=new Set();
 const isId = n => Number.isInteger(n) && n >= 1 && n <= 4040;
@@ -99,30 +99,43 @@ async function saveMorph(request,env){
  try{
   if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
   const soft=await readSoftRecord(env,v.wallet);
-  if(!soft||BigInt(soft.balanceWei)<MORPH_COST)fail("You need 5 soft-claimed $FLYZ to morph.",402);
+  // Existing signed ownership verification also establishes eligibility for the one-time holder credit.
   const {revision,available,epoch}=await verifyIntent(v,v.signature);
-  if(epoch!==soft.epoch||available<BigInt(soft.balanceWei))fail("Staking rewards changed. Refresh your Soft Claim first.",422);
-  const creditCycle=soft.cycle||soft.revision;
+  const softCurrent=!!soft&&epoch===soft.epoch&&available>=BigInt(soft.balanceWei);
+  const creditCycle=soft?.cycle||soft?.revision||null;
   // Count successful paid morph records, never preview requests or failed saves.
   // One collection metadata scan on an actual signed morph; no additional debit write.
   const paid=new Map();let cursor;
   do{
    const page=await env.MORPHS.list({prefix:"v2:morph:",limit:1000,cursor});
-   for(const {metadata:m} of page.keys)if(validRecord(m,m?.baseId)&&m.wallet===v.wallet&&m.creditCycle===creditCycle&&m.costWei===MORPH_COST.toString())paid.set(m.baseId,m);
+   for(const {metadata:m} of page.keys)if(validRecord(m,m?.baseId)&&m.wallet===v.wallet&&m.costWei===MORPH_COST.toString())paid.set(m.baseId,newer(paid.get(m.baseId),m));
    cursor=page.list_complete?undefined:page.cursor;
   }while(cursor);
-  const remaining=BigInt(soft.balanceWei)-BigInt(paid.size)*MORPH_COST;
-  if(remaining<MORPH_COST)fail("You need 5 soft-claimed $FLYZ to morph.",402);
+  // Welcome credit is lifetime-per-wallet, never tied to a reward claim cycle.
+  let welcomeSpent=0n,earnedSpent=0n;
+  for(const m of paid.values()){
+   const welcome=m.welcomeCostWei===MORPH_COST.toString()?MORPH_COST:0n;
+   welcomeSpent+=welcome;
+   if(creditCycle&&m.creditCycle===creditCycle)earnedSpent+=MORPH_COST-welcome;
+  }
+  const welcomeRemaining=welcomeSpent<WELCOME_FLYZ?WELCOME_FLYZ-welcomeSpent:0n;
+  const earnedRemaining=softCurrent&&BigInt(soft.balanceWei)>earnedSpent?BigInt(soft.balanceWei)-earnedSpent:0n;
+  const remaining=welcomeRemaining+earnedRemaining;
+  if(remaining<MORPH_COST){
+   if(soft&&!softCurrent)fail("Staking rewards changed. Refresh your Soft Claim first.",422);
+   fail("You need 5 soft $FLYZ to morph.",402);
+  }
+  const welcomeCost=welcomeRemaining>=MORPH_COST?MORPH_COST:0n;
   if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
   const currentSoft=await readSoftRecord(env,v.wallet);
-  if(currentSoft?.revision!==soft.revision)fail("Soft balance changed. Refresh and try again.",422);
+  if(currentSoft?.revision!==soft?.revision)fail("Soft balance changed. Refresh and try again.",422);
   const key=prefix(v.baseId)+String(9999999999999-v.issuedAt).padStart(13,"0")+":"+revision.slice(2);
-  const record={version:2,algo:ALGO,baseId:v.baseId,donorId:v.donorId,wallet:v.wallet,issuedAt:v.issuedAt,revision,costWei:MORPH_COST.toString(),creditCycle};
+  const record={version:2,algo:ALGO,baseId:v.baseId,donorId:v.donorId,wallet:v.wallet,issuedAt:v.issuedAt,revision,costWei:MORPH_COST.toString(),welcomeCostWei:welcomeCost.toString(),creditCycle};
   // The canonical successful morph IS the charge. Secondary caches are best effort.
   await env.MORPHS.put(key,JSON.stringify({...record,signature:v.signature,nonce:v.nonce}),{metadata:record});
   try{await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(record))}catch{}
   try{await env.MORPHS.delete(MORPH_INDEX_KEY)}catch{}
-  return response({ok:true,morph:record,balanceWei:(remaining-MORPH_COST).toString()});
+  return response({ok:true,morph:record,balanceWei:(remaining-MORPH_COST).toString(),welcomeBalanceWei:(welcomeRemaining-welcomeCost).toString(),earnedBalanceWei:(earnedRemaining-(MORPH_COST-welcomeCost)).toString()});
  }finally{savingWallets.delete(v.wallet);savingFrogs.delete(v.baseId);}
 }
 
