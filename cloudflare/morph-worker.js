@@ -437,6 +437,101 @@ async function saveSoftClaim(request,env){
  return response({ok:true,record,availableWei,walletWei});
 }
 
+
+ // One small shared ranking, refreshed no more than once every six hours.
+const TOP_KEY="holders:top:v1",TOP_TTL=21600000,TOP_RETRY=3600000;
+const GIVEAWAY="0xceed98bf7f53f87e6ba701b8fd9d426a2d28b359";
+const SCOUT_API="https://eth.blockscout.com/api/v2";
+let topFlight=null;
+const excludedHolder=a=>a===ZERO||a===STAKING||a===GIVEAWAY;
+async function scoutPage(path,params={}){
+ const url=new URL(SCOUT_API+path);
+ for(const [key,value] of Object.entries(params))if(value!==null&&["string","number"].includes(typeof value))url.searchParams.set(key,String(value));
+ const r=await fetch(url.href,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error("Public NFT index unavailable");
+ const data=await r.json();if(!Array.isArray(data.items))throw Error("Invalid NFT index");
+ return data;
+}
+async function topMulticall(calls,block){
+ if(!calls.length)return [];
+ const tuples=calls.map(([to,data])=>word(to)+word(1)+word(96)+word(data.length/2)+data.padEnd(Math.ceil(data.length/64)*64,"0"));
+ let offset=tuples.length*32;const offsets=tuples.map(t=>{const v=word(offset);offset+=t.length/2;return v;});
+ const [raw]=await rpc([call("0xca11bde05977b3631167028862be2a173976ca11","0x82ad56cb"+word(32)+word(tuples.length)+offsets.join("")+tuples.join(""),block)]);
+ if(!/^0x[0-9a-f]+$/i.test(raw))throw Error("Invalid multicall");
+ const bytes=raw.slice(2),read=at=>{if(!Number.isSafeInteger(at)||at<0||at*2+64>bytes.length)throw Error("Incomplete multicall");return BigInt("0x"+bytes.slice(at*2,at*2+64));};
+ const start=Number(read(0)),n=Number(read(start)),head=start+32;if(n!==calls.length)throw Error("Incomplete multicall");
+ return calls.map((_,i)=>{const off=head+Number(read(head+i*32)),p=off+Number(read(off+32));if(read(off)!==1n||read(p)!==32n||p*2+128>bytes.length)throw Error("Incomplete contract read");return "0x"+bytes.slice(p*2+64,p*2+128);});
+}
+async function rankedHolders(){
+ // The holder endpoint is sorted by balance. Only the first page plus ALL stakers
+ // is normally necessary; more holder pages are read if the third rank is near the cutoff.
+ const holders=new Map(),stakes=new Map(),ids=new Set(),seen=new Set();
+ let params={holder_address_hash:STAKING},done=false;
+ for(let p=0;p<85;p++){
+  const page=await scoutPage("/tokens/"+COLLECTION+"/instances",params);
+  for(const item of page.items){const id=Number(item.id);if(!isId(id))throw Error("Invalid staked token");ids.add(id);}
+  if(!page.next_page_params){done=true;break;}
+  const key=JSON.stringify(page.next_page_params);if(seen.has(key))throw Error("Repeated staking page");seen.add(key);params={...page.next_page_params,holder_address_hash:STAKING};
+ }
+ if(!done)throw Error("Incomplete staking index");
+ const [block]=await rpc([["eth_blockNumber",[]]]);if(!/^0x[0-9a-f]+$/i.test(block))throw Error("Invalid block");
+ const tokens=[...ids];
+ for(let at=0;at<tokens.length||at===0;at+=60){
+  const part=tokens.slice(at,at+60),calls=[];
+  if(at===0)calls.push([COLLECTION,"70a08231"+word(STAKING)]);
+  for(const id of part)calls.push([COLLECTION,"6352211e"+word(id)],[STAKING,"94067045"+word(id)]);
+  const values=await topMulticall(calls,block);
+  if(at===0&&BigInt(values.shift())!==BigInt(ids.size))throw Error("Stake index changed; retry later");
+  for(let i=0;i<part.length;i++){if(addressResult(values[2*i])!==STAKING)throw Error("Stake ownership changed");const owner=addressResult(values[2*i+1]);if(!excludedHolder(owner))stakes.set(owner,(stakes.get(owner)||0)+1);}
+ }
+ // Include staked-only wallets; verify the direct wallet balances at the same block.
+ const direct=new Map();
+ async function verifyHeld(addresses){
+  const missing=[...new Set(addresses)].filter(a=>!excludedHolder(a)&&!direct.has(a));
+  for(let at=0;at<missing.length;at+=60){const part=missing.slice(at,at+60),values=await topMulticall(part.map(a=>[COLLECTION,"70a08231"+word(a)]),block);for(let i=0;i<part.length;i++){const n=Number(BigInt(values[i]));if(!Number.isSafeInteger(n)||n<0||n>4040)throw Error("Invalid holder balance");direct.set(part[i],n);}}
+ }
+ await verifyHeld([...stakes.keys()]);
+ const ranked=()=>[...direct].map(([address,held])=>({address,held,staked:stakes.get(address)||0,total:held+(stakes.get(address)||0)})).filter(r=>r.total>0).sort((a,b)=>b.total-a.total||b.staked-a.staked||a.address.localeCompare(b.address));
+ params={};seen.clear();let previous=Infinity;
+ for(let p=0;p<20;p++){
+  const page=await scoutPage("/tokens/"+COLLECTION+"/holders",params),addresses=[];
+  for(const item of page.items){
+   const address=String(item.address?.hash||"").toLowerCase(),value=Number(item.value);
+   if(!isAddress(address)||!Number.isSafeInteger(value)||value<0||value>4040||value>previous)throw Error("Invalid holder order");
+   previous=value;if(!excludedHolder(address)){holders.set(address,value);addresses.push(address);}
+  }
+  await verifyHeld(addresses);
+  const top=ranked();
+  if(!page.next_page_params||(top.length>=3&&top[2].total>previous))return top.slice(0,3);
+  const key=JSON.stringify(page.next_page_params);if(seen.has(key))throw Error("Repeated holder page");seen.add(key);params=page.next_page_params;
+ }
+ throw Error("Incomplete holder ranking");
+}
+async function refreshTopHolders(env,old){
+ let snapshot;
+ try{
+  const rows=await rankedHolders();
+  if(!rows.length)throw Error("Empty holder rankings");
+  const names=await Promise.all(rows.map(r=>publicProfile(env,r.address).catch(()=>null)));
+  snapshot={rows:rows.map((r,i)=>({...r,name:names[i]})),checkedAt:Date.now(),retryAt:Date.now()+TOP_TTL};
+ }catch{snapshot={rows:old?.rows||[],checkedAt:old?.checkedAt||null,retryAt:Date.now()+TOP_RETRY};}
+ try{await env.MORPHS.put(TOP_KEY,JSON.stringify(snapshot))}catch{}
+ return snapshot;
+}
+async function publicTopHolders(request,env,ctx){
+ const edgeKey=new Request(new URL("/v2/top-holders",request.url).href),cache=typeof caches!=="undefined"?caches.default:null;
+ if(cache){try{const hit=await cache.match(edgeKey);if(hit)return hit;}catch{}}
+ let snapshot;try{snapshot=await env.MORPHS.get(TOP_KEY,"json");}catch{snapshot=null;const res=response({rows:[],asOf:null},503);res.headers.set("Cache-Control","public, max-age=900");return res;}
+ if(!snapshot||Date.now()>=Number(snapshot.retryAt||0)){
+  const refresh=()=>{if(!topFlight)topFlight=refreshTopHolders(env,snapshot).finally(()=>{topFlight=null;});return topFlight;};
+  if(snapshot?.checkedAt&&ctx?.waitUntil)ctx.waitUntil(refresh());else snapshot=await refresh();
+ }
+ const result=response({rows:snapshot?.rows||[],asOf:snapshot?.checkedAt||null},snapshot?.checkedAt?200:503);
+ result.headers.set("Cache-Control","public, max-age="+(snapshot?.checkedAt?3600:900));
+ if(cache&&ctx?.waitUntil)ctx.waitUntil(cache.put(edgeKey,result.clone()).catch(()=>{}));
+ return result;
+}
+
 export default {
  async fetch(request,env,ctx){
   const url=new URL(request.url), path=url.pathname;
@@ -445,6 +540,7 @@ export default {
   try{
    if(request.method==="GET"&&path==="/v2/profiles")return await listProfiles(url,env);
    if(request.method==="GET"&&path==="/v2/sales")return await publicMarket(request,env,ctx);
+   if(request.method==="GET"&&path==="/v2/top-holders")return await publicTopHolders(request,env,ctx);
    if(request.method==="GET"&&path==="/v2/activity")return await publicActivity(url,env);
    if(request.method==="GET"&&path==="/v2/soft-claim")return await publicSoftClaim(url,env);
    if(request.method==="POST"&&path==="/v2/soft-claim")return await saveSoftClaim(request,env);
