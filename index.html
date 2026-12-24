@@ -1744,14 +1744,15 @@ footer {
 #thePad .frog_imgContainer {box-sizing:content-box;padding:0!important;margin:8px auto!important;width:128px!important;height:128px!important;}
 #thePad .frogImg3 {box-sizing:content-box;width:128px!important;height:128px!important;max-width:128px!important;max-height:128px!important;margin:0!important;padding:0!important;border:0!important;border-radius:100%!important;}
 #thePad .trait_list,#thePad .properties {font:inherit;text-align:left;box-sizing:content-box;overflow-wrap:normal;}
-#thePad .frog-morph-note {font-size:small;font-weight:400;color:#333;text-align:center;margin:2px 4px 3px;line-height:1.5;overflow-wrap:anywhere;}
+#thePad .frog-morph-note {font-size:small;font-weight:700;color:#333;text-align:center;margin:2px 4px 3px;line-height:1.5;overflow-wrap:anywhere;}
+#thePad .frog-morph-link {display:inline!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;text-decoration:underline;text-underline-offset:2px;box-shadow:none!important;cursor:pointer;}
 #thePad .frog-rarity-value {float:right;font-weight:700;color:#222!important;white-space:nowrap;font-size:inherit;}
 #thePad .frog-card-footer {display:flex;align-items:center;justify-content:space-between;gap:5px;margin:4px 8px 0;padding:8px 0 0;border-top:1px solid #b7aa96;min-height:30px;text-align:left;}
 #thePad .frog-card-owner {flex:1;text-align:center;font-size:13px;line-height:1.3;color:#333;min-width:0;}
 #thePad .frog-card-owner a {display:block;color:inherit;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;padding:0!important;margin:0!important;line-height:inherit!important;}
 #thePad .frog-card-owner a[href]:hover {text-decoration:underline;}
 #thePad .myProgress {box-sizing:content-box;}
-#thePad .frog_level {text-align:center;line-height:1.5;}
+#thePad .frog_level {text-align:center;line-height:1.5;font-weight:700;}
 #thePad .frog_button {margin:0 7px;min-width:100px;}
 #thePad .frogTokenCont {width:auto;height:auto;display:block;}
 /* Two faces share the original tan card and its exact footprint. */
@@ -1765,7 +1766,7 @@ footer {
 #thePad .frog-card-heading-text {display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
 #thePad .frog-card-heading .frog_name,#thePad .frog-card-heading .frog_price {float:none;text-align:left;display:block;line-height:1.3;}
 #thePad .frog-card-heading .frog_price {font-weight:600;font-size:12px;color:#333!important;min-height:16px;}
-#thePad .frog-flip-button {appearance:none;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;margin:-2px -3px 0 0;color:#292929;background:transparent;border:0;border-radius:4px;cursor:pointer;box-shadow:none;font:600 24px/1 'Open Sans',sans-serif;touch-action:manipulation;}
+#thePad .frog-flip-button {appearance:none;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;margin:-2px -3px 0 0;color:#71695e;background:transparent;border:0;border-radius:4px;cursor:pointer;box-shadow:none;font:400 20px/1 'Open Sans',sans-serif;touch-action:manipulation;}
 #thePad .frog-flip-button:hover {background:#e8d8bf;}
 #thePad .frog-flip-button:focus-visible {outline:2px solid #365b89;outline-offset:1px;}
 #thePad .frog-activity-title {font:inherit;font-weight:600;color:#333;}
@@ -2487,7 +2488,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro {
 body[data-layout-preview=gallery] #netStatus .collection-banner {
  box-sizing:border-box;position:relative;height:140px;
  margin:0 calc(-1 * var(--collection-gutter)) 0;
- background:#7cc1ff url('/assets/frogs/backgroundFROGS.PNG') center 42% / cover no-repeat;
+ background:#7cc1ff url('/assets/frogs/backgroundFROGS.PNG') center 42% / max(125%, 700px) auto no-repeat;
  border-radius:5px 5px 0 0;border-bottom:1px solid #292929;
  image-rendering:pixelated;
 }
@@ -2503,7 +2504,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  body[data-layout-preview=gallery] #netStatus {--collection-gutter:8px;}
 }
 @media(max-width:520px) {
- body[data-layout-preview=gallery] #netStatus .collection-banner {height:116px;background-size:560px auto;}
+ body[data-layout-preview=gallery] #netStatus .collection-banner {height:116px;background-size:700px auto;}
  body[data-layout-preview=gallery] #netStatus .collection-emblem {width:92px;height:92px;bottom:-42px;}
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy {padding-top:45px;}
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin:8px auto 9px;}
@@ -2657,7 +2658,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  <div class="morph-result"><figure><img id="morph-art" alt="Morph preview"><figcaption id="morph-caption"></figcaption></figure><div id="morph-traits"></div></div>
  <div id="morph-picker"><form id="morph-form"><label for="morph-donor">Partner frog</label><div><input id="morph-donor" type="number" min="1" max="4040" required placeholder="Frog ID"><button type="submit">Preview</button></div></form><div id="morph-partners"></div></div>
  <dl id="morph-cost-details"><div><dt>Morph cost</dt><dd>5 $FLYZ</dd></div><div><dt>Soft balance</dt><dd id="morph-balance">—</dd></div><div><dt>Balance after morph</dt><dd id="morph-after">—</dd></div></dl>
- <p class="morph-note">Uses soft-claimed $FLYZ only. Your NFT stays unchanged. No gas fee.</p>
+ <p class="morph-note">Uses soft $FLYZ credits, including your holder welcome credit. Your NFT stays unchanged. No gas fee.</p>
  <p id="morph-message" role="status"></p>
  <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
 </dialog>
@@ -3214,10 +3215,10 @@ function morphMessage(v){
  return ["Fresh Frogs: save site morph","Website: https://freshfrogs.github.io","Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: pond-blend-v1","Cost: 5 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
 }
 function morphFunds(){
- const v=softView?.who===account?softView:null,ready=!!v?.verified&&!v.refresh&&v.balance>=MORPH_COST;
+ const v=softView?.who===account?softView:null,ready=!!v?.verified&&v.balance>=MORPH_COST;
  $('morph-balance').textContent=v?.verified?flyzText(v.balance):'—';
  $('morph-after').textContent=ready?flyzText(v.balance-MORPH_COST):'—';
- return {ready,message:!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':v.balance<MORPH_COST?'Soft claim at least 5 $FLYZ to morph.':''};
+ return {ready,message:ready?'':!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':'You need 5 soft $FLYZ to morph.'};
 }
 function morphStatus(msg,state=''){const d=$('morph-receipt');d.dataset.state=state;$('morph-message').textContent=msg;$('morph-message').hidden=!msg;}
 async function startMorph(id){
@@ -3276,7 +3277,7 @@ async function saveMorph(){
   if(r.status===409){const saved=await fetch(MORPH_URL+'/v2/morphs?tokens='+draft.base).then(x=>x.json()).catch(()=>null);const record=saved?.morphs?.find(validMorph);if(record){cacheMorph(draft.base,record);const card=rows.get(draft.base);if(card)updateCard(card,card.data,card.attrs);reorderMorphCards();}morphStatus('This frog has already morphed.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';return;}
   if(!r.ok||!j.ok||!validMorph(j.morph)||j.morph.baseId!==draft.base){if(r.status===402||r.status===422){morphIndexUntil=0;softRecordCache.delete(draft.who);if(walletData?.rewardsWei!=null)await syncSoftBalance(draft.who,walletData.rewardsWei,walletSeq);}throw Error(j.error||'Could not save this morph.');}
   cacheMorph(draft.base,j.morph);reorderMorphCards();
-  if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;softView={...softView,balance:BigInt(j.balanceWei),spent:softView.marked-BigInt(j.balanceWei)};paintSoftBalance(softView);$('morph-after').textContent=flyzText(softView.balance);}
+  if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;const welcome=/^\d+$/.test(j.welcomeBalanceWei||'')?BigInt(j.welcomeBalanceWei):softView.welcome||0n,earned=/^\d+$/.test(j.earnedBalanceWei||'')?BigInt(j.earnedBalanceWei):BigInt(j.balanceWei)-welcome;softView={...softView,balance:BigInt(j.balanceWei),welcome,earnedBalance:earned,spent:softView.marked>earned?softView.marked-earned:0n};paintSoftBalance(softView);$('morph-after').textContent=flyzText(softView.balance);}
   const card=rows.get(draft.base);if(card){const data=await morphLive(draft.base).catch(()=>card.data);if(rows.get(draft.base)===card)updateCard(card,{...data,hours:card.data.hours},card.attrs);}
   for(const im of document.querySelectorAll('img[data-frog="'+draft.base+'"]'))void setMorphImage(im,draft.base);
   if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(m)$('morph-art').src=m.image;
@@ -3522,7 +3523,7 @@ function getProgress(el,hours,stakedKnown){
 }
 function renderMorphNote(progress,morph){
  progress.querySelector('.frog-morph-note')?.remove();
- if(validMorph(morph))progress.append(element('div','frog-morph-note','🍄 Morphed with Frog #'+morph.donorId));
+ if(validMorph(morph)){const note=element('div','frog-morph-note','🍄 Morphed with '),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append(link);progress.append(note);}
 }
 function renderProperties(node,attrs,meta,rarityNode,morphRank=null){
  node.replaceChildren();
@@ -3939,9 +3940,9 @@ function wholeFlyz(raw){
  try{const n=BigInt(raw);return n>=0n?{whole:(n/10n**18n).toLocaleString('en-US'),claimable:n>0n}:null;}catch{return null;}
 }
 
-const FLYZ_UNIT=10n**18n,MORPH_COST=5n*FLYZ_UNIT,FLYZ_TOKEN='0xd71d2f57819ae4be6924a36591ec6c164e087e63';
+const FLYZ_UNIT=10n**18n,MORPH_COST=5n*FLYZ_UNIT,WELCOME_FLYZ=10n*FLYZ_UNIT,FLYZ_TOKEN='0xd71d2f57819ae4be6924a36591ec6c164e087e63';
 const softRecordCache=new Map(),softRecordPending=new Map(),softReconciled=new Map(),softRedeemed=new Set(),softClaimProofs=new Map();
-let softView=null,softViewVersion=0;
+let softView=null,softViewVersion=0,welcomeEligible=false;
 function validSoftRecord(r,who){return !!r&&r.version===1&&r.wallet===who&&typeof r.balanceWei==='string'&&/^\d{1,78}$/.test(r.balanceWei)&&Number.isSafeInteger(r.epoch)&&r.epoch>=0&&/^0x[0-9a-f]+$/i.test(r.block)&&/^0x[0-9a-f]{64}$/.test(r.revision);}
 function wholeRewardWei(raw){try{return BigInt(raw)/FLYZ_UNIT*FLYZ_UNIT;}catch{return 0n;}}
 function flyzText(wei){return (BigInt(wei)/FLYZ_UNIT).toLocaleString('en-US')+' $FLYZ';}
@@ -3966,13 +3967,13 @@ async function paidSoft(record){
  if(!record)return 0n;
  const index=await getMorphIndex();if(!index)throw Error('Morph balance unavailable.');
  const cycle=record.cycle||record.revision;
- let spent=0n;for(const m of index.values())if(m.wallet===record.wallet&&m.creditCycle===cycle&&m.costWei===MORPH_COST.toString())spent+=MORPH_COST;
+ let spent=0n;for(const m of index.values())if(m.wallet===record.wallet&&m.creditCycle===cycle&&m.costWei===MORPH_COST.toString())spent+=MORPH_COST-(m.welcomeCostWei===MORPH_COST.toString()?MORPH_COST:0n);
  return spent;
 }
 function softResult(record,marked,available,spent,verified,refresh=false,claimTx=null){
  return {record,marked,spent,balance:marked>spent?marked-spent:0n,available,verified,refresh,claimTx};
 }
-async function resolveSoftBalance(who,rewardsWei){
+async function resolveEarnedSoftBalance(who,rewardsWei){
  const available=wholeRewardWei(rewardsWei),record=await softRecord(who);
  if(!record)return softResult(null,0n,available,0n,true);
  if(softRedeemed.has(record.revision))return softResult(record,0n,available,0n,true,true,softClaimProofs.get(record.revision));
@@ -3996,6 +3997,20 @@ async function resolveSoftBalance(who,rewardsWei){
  }
  try{return softResult(record,marked,available,await paidSoft(record),true,state.epoch!==record.epoch||marked<saved);}catch{return softResult(record,marked,available,0n,false,true);}
 }
+async function welcomeSoftBalance(who){
+ if(who!==account||!welcomeEligible)return 0n;
+ const index=await getMorphIndex();if(!index)throw Error('Welcome balance unavailable.');
+ let spent=0n;for(const m of index.values())if(m.wallet===who&&m.welcomeCostWei===MORPH_COST.toString()&&m.costWei===MORPH_COST.toString())spent+=MORPH_COST;
+ return WELCOME_FLYZ>spent?WELCOME_FLYZ-spent:0n;
+}
+function withWelcome(earned,welcome){
+ const earnedBalance=earned.verified&&!earned.refresh?earned.balance:0n;
+ return {...earned,welcome,earnedBalance,balance:earnedBalance+welcome,verified:earned.verified||welcome>0n};
+}
+async function resolveSoftBalance(who,rewardsWei){
+ const [earned,welcome]=await Promise.all([resolveEarnedSoftBalance(who,rewardsWei).catch(()=>softResult(null,0n,wholeRewardWei(rewardsWei),0n,false,true)),welcomeSoftBalance(who)]);
+ return withWelcome(earned,welcome);
+}
 function paintRewardButtons(raw){
  const reward=wholeFlyz(raw),button=$('claim-rewards');
  if($('claim-count'))$('claim-count').textContent=reward?(reward.claimable&&BigInt(raw)<FLYZ_UNIT?'<1 $FLYZ':reward.whole+' $FLYZ'):'—';
@@ -4005,7 +4020,7 @@ function paintSoftBalance(view){
  const amount=$('wallet-flyz');if(!amount)return;
  const validView=!!view&&view.who===account;
  amount.textContent=validView&&view.verified?(view.balance/FLYZ_UNIT).toLocaleString('en-US'):'—';
- amount.title=validView?(view.verified?'Soft-claimed rewards minus successful morph costs. Not tokens in your Ethereum wallet.':'Previous soft balance could not be verified. Soft Claim can refresh the current total.'):'Checking saved soft claim balance';
+ amount.title=validView?(view.verified?'Includes the one-time 10 soft $FLYZ holder credit and earned soft claims, minus successful morph costs. Website credits only.':'Previous soft balance could not be verified. Soft Claim can refresh the current total.'):'Checking saved soft claim balance';
 }
 async function syncSoftBalance(who,raw,version){
  const check=++softViewVersion;
@@ -4018,13 +4033,14 @@ function softClaimMessage(v){
  "This records pending rewards on the Fresh Frogs website only. No transaction, token transfer, approval, or gas fee."].join("\n");
 }
 function renderWalletStats(owned,staked,rewardsWei){
+ welcomeEligible=!!account&&(Number(owned)>0||Number(staked)>0);
  const count=n=>n===null||n===undefined?'—':Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n).toLocaleString('en-US'):'—';
  $('wallet-owned').textContent=count(owned);
  $('wallet-counts').textContent=count(staked);
  paintRewardButtons(rewardsWei);
  if($('wallet-flyz')){
   if(!account||rewardsWei==null){softViewVersion++;softView=null;paintSoftBalance(null);}
-  else{paintSoftBalance(softView?.who===account?{...softView,available:wholeRewardWei(rewardsWei),marked:softView.marked>wholeRewardWei(rewardsWei)?wholeRewardWei(rewardsWei):softView.marked,balance:softView.balance>wholeRewardWei(rewardsWei)?wholeRewardWei(rewardsWei):softView.balance}:null);void syncSoftBalance(account,rewardsWei,walletSeq);}
+  else{paintSoftBalance(softView?.who===account?softView:null);void syncSoftBalance(account,rewardsWei,walletSeq);}
  }
 }
 async function loadWallet(version){
@@ -4210,7 +4226,7 @@ async function readSoftAction(draft){
  return {...view,delta,rewards,who:draft.who};
 }
 function showSoftSnapshot(draft,view){
- draft.soft=view;$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=view.verified?flyzText(view.available>view.spent?view.available-view.spent:0n):'—';
+ draft.soft=view;$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=view.verified?flyzText((view.available>view.spent?view.available-view.spent:0n)+(view.welcome||0n)):'—';
  $('action-note').textContent=view.verified?'Records earned rewards in your Pond. Previous morph costs stay deducted. No gas fee.':'Previous balance could not be verified. This records the current total, not an additional token balance. No gas fee.';
 }
 async function runSoftClaim(draft){
@@ -4230,7 +4246,7 @@ async function runSoftClaim(draft){
   cacheSoftRecord(draft.who,j.record);
   if(account===draft.who){softViewVersion++;const actual=BigInt(j.availableWei),saved=BigInt(j.record.balanceWei),available=wholeRewardWei(actual);
    let spent=0n,verified=true;try{spent=await paidSoft(j.record);}catch{verified=false;}
-   softView={who:draft.who,...softResult(j.record,saved>available?available:saved,available,spent,verified)};paintSoftBalance(softView);paintRewardButtons(actual);
+   const welcome=await welcomeSoftBalance(draft.who).catch(()=>0n);softView={who:draft.who,...withWelcome(softResult(j.record,saved>available?available:saved,available,spent,verified),welcome)};paintSoftBalance(softView);paintRewardButtons(actual);
    if(walletData)walletData.rewardsWei=actual.toString();
   }
   if(actionCurrent(draft)){$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=softView?.verified?flyzText(softView.balance):'—';actionFeedback(draft,'confirmed','Soft claim saved. No gas fee paid.');}
