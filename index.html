@@ -2235,23 +2235,27 @@ body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats >
  border:0!important;border-top:1px solid #b7aa96!important;margin:5px 0 0!important;padding:5px 1px 1px!important;
 }
 body[data-pond-view] #pond-wallet-panel #wallet-detail:not([hidden]) {
- box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;
+ box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
  width:100%;max-width:none;margin:0!important;padding:0!important;background:transparent;border:0;border-radius:0;box-shadow:none;
 }
-body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval) {
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#staking-approval) {
  display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;
  width:auto!important;min-width:0;max-width:none;min-height:32px;height:auto;
  margin:0!important;padding:5px 9px!important;background:antiquewhite;color:#292929!important;
  border:1px solid #292929!important;border-radius:5px!important;box-shadow:2px 2px rgb(122 122 122 / 18%);
  font:700 12px/1.2 'Open Sans',sans-serif;text-align:center;white-space:normal;cursor:pointer;
 }
-body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards) {flex:1 1 120px;order:0;}
-body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval) strong {font:inherit;color:inherit!important;}
-body[data-pond-view] #pond-wallet-panel :is(#claim-count,#soft-claim-count) {font:600 11px/1.15 "Open Sans",sans-serif;color:inherit;white-space:nowrap;}
+body[data-pond-view] #pond-wallet-panel #claim-rewards {
+ order:0;flex-direction:column;gap:2px;width:100%!important;min-height:42px;
+ background:#4d9856;color:#fff!important;border-color:#315735!important;font-size:13px;
+}
+body[data-pond-view] #pond-wallet-panel #claim-rewards:hover:not(:disabled) {background:#41864a;}
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#staking-approval) strong {font:inherit;color:inherit!important;}
+body[data-pond-view] #pond-wallet-panel #claim-count {display:block;font:400 12px/1.2 "Open Sans",sans-serif;color:inherit;white-space:nowrap;}
 body[data-pond-view] #pond-wallet-panel #staking-approval {order:1;flex:0 0 auto;min-height:28px;padding:4px 9px!important;font-size:11px;}
 body[data-pond-view] #pond-wallet-panel #staking-approval #approval-detail {font-size:10px;font-weight:400;line-height:1.2;color:inherit;}
-body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval):hover:not(:disabled) {background:#f4e3c9;}
-body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval):disabled {background:#e7ddcd;border-color:#b7aa96!important;color:#777!important;cursor:default;}
+body[data-pond-view] #pond-wallet-panel #staking-approval:hover:not(:disabled) {background:#f4e3c9;}
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#staking-approval):disabled {background:#e7ddcd;border-color:#b7aa96!important;color:#777!important;cursor:default;}
 body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"] {background:transparent;color:#fff!important;border-color:transparent!important;box-shadow:none;}
 body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"]:hover {text-decoration:underline;}
 body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"] #approval-detail {display:none;}
@@ -2427,6 +2431,9 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #action-recipient,#morph-form input{box-sizing:border-box;width:100%;border:1px solid #333;border-radius:4px;padding:7px 6px;margin:0;font:inherit;background:white;color:#333;min-width:0;}
 #action-recipient{font-size:12px;}
 #action-recipient:read-only{background:#f5e5d1;}
+#action-receipt .receipt-buttons:has(#action-soft-option:not([hidden])) {grid-template-columns:repeat(3,minmax(0,1fr));}
+#action-receipt #action-soft-option {background:antiquewhite;}
+#action-receipt #action-soft-option:hover:not(:disabled) {background:#f4e3c9;}
 #action-receipt .receipt-buttons:has(#action-confirm[hidden]) #action-close,#approval-receipt .receipt-buttons:has(#approval-receipt-confirm[hidden]) #approval-receipt-cancel{grid-column:1/-1;}
 #stake-receipt .receipt-buttons:has(#stake-approve-all:not([hidden])) #stake-receipt-close{grid-column:1/-1;grid-row:2;}
 #morph-receipt .morph-result{margin:0 0 10px;}
@@ -2487,8 +2494,7 @@ body:not([data-pond-view]) #thisheader.mint-station:has(#mint-grid:not([hidden])
               <div id="wallet-detail" hidden>
                 <strong id="account-text" hidden></strong><a id="disconnect-wallet" href="#" hidden>Disconnect</a>
                 <button id="staking-approval" class="frog_button" type="button" data-status="checking" disabled><strong id="approval-value">Checking approval…</strong><span id="approval-detail" hidden></span></button>
-                <button id="claim-rewards" class="frog_button" type="button" title="Redeem all available $FLYZ into your wallet" disabled><strong id="claim-value">Claim $FLYZ</strong><span id="claim-count">—</span></button>
-                <button id="soft-claim-rewards" class="frog_button" type="button" title="Record unredeemed rewards with a gas-free wallet signature" disabled><strong>Soft Claim</strong><span id="soft-claim-count">—</span></button>
+                <button id="claim-rewards" class="frog_button" type="button" title="Review claim options for $FLYZ" disabled><strong id="claim-value">Claim $FLYZ</strong><span id="claim-count">—</span></button>
               </div>
               <div id="mint-controls" hidden><button id="mint" type="button" hidden disabled></button></div>
               <div id="console-pre" class="console_pre" role="status"></div>
@@ -2600,7 +2606,7 @@ body:not([data-pond-view]) #thisheader.mint-station:has(#mint-grid:not([hidden])
     <a id="action-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan</a>
    </div>
   </div>
-  <div class="receipt-buttons"><button id="action-close" type="button">Cancel</button><button id="action-confirm" type="submit" disabled>Confirm Claim</button></div>
+  <div class="receipt-buttons"><button id="action-close" type="button">Cancel</button><button id="action-soft-option" type="button" hidden>Soft Claim</button><button id="action-confirm" type="submit" disabled>Confirm Claim</button></div>
  </form>
 </dialog>
 <dialog id="morph-receipt" aria-labelledby="morph-title">
@@ -3945,13 +3951,10 @@ function paintRewardButtons(raw){
  button.disabled=!account||!reward||!reward.claimable;
 }
 function paintSoftBalance(view){
- const amount=$('wallet-flyz'),button=$('soft-claim-rewards');if(!amount||!button)return;
- const validView=!!view&&view.who===account,delta=validView?view.available-view.marked:0n;
+ const amount=$('wallet-flyz');if(!amount)return;
+ const validView=!!view&&view.who===account;
  amount.textContent=validView&&view.verified?(view.balance/FLYZ_UNIT).toLocaleString('en-US'):'—';
  amount.title=validView?(view.verified?'Soft-claimed rewards minus successful morph costs. Not tokens in your Ethereum wallet.':'Previous soft balance could not be verified. Soft Claim can refresh the current total.'):'Checking saved soft claim balance';
- $('soft-claim-count').textContent=validView?(delta<=0n&&view.refresh&&view.available>0n?'Refresh':flyzText(delta)):'—';
- button.title=validView&&view.verified?'Record '+flyzText(delta)+' of newly earned rewards with a gas-free signature':'Record the currently available reward total with a gas-free signature';
- button.disabled=!account||!validView||view.available<=0n||(delta<=0n&&!view.refresh);
 }
 async function syncSoftBalance(who,raw,version){
  const check=++softViewVersion;
@@ -3968,7 +3971,7 @@ function renderWalletStats(owned,staked,rewardsWei){
  $('wallet-owned').textContent=count(owned);
  $('wallet-counts').textContent=count(staked);
  paintRewardButtons(rewardsWei);
- if($('soft-claim-rewards')){
+ if($('wallet-flyz')){
   if(!account||rewardsWei==null){softViewVersion++;softView=null;paintSoftBalance(null);}
   else{paintSoftBalance(softView?.who===account?{...softView,available:wholeRewardWei(rewardsWei),marked:softView.marked>wholeRewardWei(rewardsWei)?wholeRewardWei(rewardsWei):softView.marked,balance:softView.balance>wholeRewardWei(rewardsWei)?wholeRewardWei(rewardsWei):softView.balance}:null);void syncSoftBalance(account,rewardsWei,walletSeq);}
  }
@@ -4128,7 +4131,10 @@ function actionFeedback(draft,state,message=''){
  draft.state=state;if(!actionCurrent(draft))return;
  const dlg=$('action-receipt'),confirm=$('action-confirm'),close=$('action-close'),transfer=draft.action==='transfer';
  dlg.dataset.state=state;$('action-message').textContent=message;$('action-message').hidden=!message;
- const terminal=['confirmed','pending','failed'].includes(state);
+ const terminal=['confirmed','pending','failed'].includes(state),softOption=$('action-soft-option');
+ softOption.hidden=transfer||terminal;softOption.disabled=state==='submitting'||state==='checking'||(draft.action==='claim'&&state!=='ready');
+ softOption.textContent=draft.action==='soft'?'Back to Claim':'Soft Claim';
+ softOption.title=draft.action==='soft'?'Return to the on-chain claim receipt':'Review a gas-free soft claim';
  close.disabled=state==='submitting';close.textContent=terminal?'Close':'Cancel';
  confirm.hidden=terminal;confirm.disabled=(state!=='ready'&&state!=='error')||(transfer&&state==='ready'&&isStakingRecipient($('action-recipient').value));
  confirm.textContent=state==='checking'?'Checking…':state==='submitting'?(draft.action==='soft'?'Sign in wallet…':'Confirm in wallet…'):state==='error'?'Retry':transfer?'Confirm Transfer':draft.action==='soft'?'Confirm Soft Claim':'Confirm Claim';
@@ -4202,7 +4208,7 @@ function openAction(action,id){
  if(transfer){const img=originalImage(id);img.loading='eager';$('action-art').append(img);}
  $('action-recipient-row').hidden=!transfer;$('action-recipient').value='';$('action-recipient').setCustomValidity('');$('action-recipient').removeAttribute('aria-invalid');$('action-recipient').required=transfer;$('action-recipient').readOnly=true;
  $('action-contract').href='https://etherscan.io/address/'+(transfer?NFT:PAD)+'#code';$('action-contract').title=transfer?NFT:PAD;
- $('action-note').textContent=transfer?'Transfers this frog permanently. Double-check the recipient address.':soft?'Records rewards on Fresh Frogs without a blockchain transaction.':'Redeem all available rewards, including soft-claimed and fractional $FLYZ, into your wallet.';
+ $('action-note').textContent=transfer?'Transfers this frog permanently. Double-check the recipient address.':soft?'Records rewards on Fresh Frogs without a blockchain transaction.':'Claim sends all available rewards to your wallet. Soft Claim records rewards in your Pond for morphing without gas.';
  $('action-tx').hidden=true;$('action-tx').removeAttribute('href');$('action-message').hidden=true;
  if(!dlg.open)dlg.showModal();void checkAction(draft);
 }
@@ -4245,7 +4251,7 @@ $('action-form').onsubmit=e=>{
  if(draft.state==='error')void checkAction(draft);else if(draft.state==='ready')void runAction(draft);
 };
 $('claim-rewards').onclick=()=>openAction('claim');
-if($('soft-claim-rewards'))$('soft-claim-rewards').onclick=()=>openAction('soft');
+$('action-soft-option').onclick=()=>{const draft=actionDraft;if(!draft||txBusy||!actionCurrent(draft)||!['ready','error'].includes(draft.state)||draft.action==='transfer')return;openAction(draft.action==='soft'?'claim':'soft');};
 if($('staking-approval'))$('staking-approval').onclick=openApprovalReceipt;
 const PUBLIC_INVITE='0x'+'0'.repeat(64), INVITE_SELECTOR='164ec6f5', MINT_SELECTOR='b774cf90';
 let mintSupply=null,mintMessage='',mintLoadVersion=0;
