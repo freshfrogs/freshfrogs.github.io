@@ -2235,6 +2235,10 @@ body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats >
  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
  border:0!important;border-top:1px solid #b7aa96!important;margin:5px 0 0!important;padding:5px 1px 1px!important;
 }
+body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats > .pond-wallet-address:not([hidden]) {grid-column:1 / -1;padding-top:5px!important;width:100%;box-sizing:border-box;}
+body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats > .pond-wallet-address dd {font-size:11px;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats > .pond-wallet-address dd a {display:inline;color:inherit;font:inherit;text-decoration:none;}
+body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats > .pond-wallet-address dd a:hover {text-decoration:underline;}
 body[data-pond-view] #pond-wallet-panel #wallet-detail:not([hidden]) {
  box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:4px;
  width:100%;max-width:none;margin:0!important;padding:0!important;background:transparent;border:0;border-radius:0;box-shadow:none;
@@ -2767,7 +2771,7 @@ if(!isHome){
   const node=home.querySelector(selector).cloneNode(true);document.getElementById(slot).replaceWith(node);
  }
  const stats=document.querySelector('#original-layout #collection-stats');
- stats.insertAdjacentHTML('beforeend','<div class="pond-wallet-stat" hidden><dt>Owned</dt><dd id="wallet-owned">—</dd></div><div class="pond-wallet-stat" hidden><dt>Staked</dt><dd id="wallet-counts">—</dd></div><div class="pond-wallet-stat" hidden><dt>Soft $FLYZ balance</dt><dd id="wallet-flyz">—</dd></div>');
+ stats.insertAdjacentHTML('beforeend','<div class="pond-wallet-stat" hidden><dt>Owned</dt><dd id="wallet-owned">—</dd></div><div class="pond-wallet-stat" hidden><dt>Staked</dt><dd id="wallet-counts">—</dd></div><div class="pond-wallet-stat" hidden><dt>Soft $FLYZ balance</dt><dd id="wallet-flyz">—</dd></div><div class="pond-wallet-stat pond-wallet-address" hidden><dt>Connected wallet</dt><dd><a id="pond-wallet-address" target="_blank" rel="noopener">—</a></dd></div>');
  const stakeLink=document.querySelector('#original-layout .intro-copy [data-route="pond"]');
  if(stakeLink){stakeLink.removeAttribute('data-route');stakeLink.addEventListener('click',e=>{e.preventDefault();document.getElementById('connect-wallet').scrollIntoView({behavior:'smooth',block:'center'});});}
 }
@@ -4034,6 +4038,7 @@ function softClaimMessage(v){
 }
 function renderWalletStats(owned,staked,rewardsWei){
  welcomeEligible=!!account&&(Number(owned)>0||Number(staked)>0);
+ const walletAddress=$('pond-wallet-address');if(walletAddress){walletAddress.textContent=account||'—';if(account){walletAddress.href='https://etherscan.io/address/'+account;walletAddress.title=account;}else{walletAddress.removeAttribute('href');walletAddress.removeAttribute('title');}}
  const count=n=>n===null||n===undefined?'—':Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n).toLocaleString('en-US'):'—';
  $('wallet-owned').textContent=count(owned);
  $('wallet-counts').textContent=count(staked);
