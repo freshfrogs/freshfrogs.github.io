@@ -88,17 +88,36 @@ async function saveMorph(request,env){
  const raw=await request.text();if(raw.length>8192)fail("Morph request is too large.",413);
  let body;try{body=JSON.parse(raw)}catch{fail("Invalid JSON.")}
  const v=validateIntent(body);
+ // One save per main frog. Use the existing record, not another verification service.
+ if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
  const revision=await verifyIntent(v,v.signature);
  const key=prefix(v.baseId)+String(9999999999999-v.issuedAt).padStart(13,"0")+":"+revision.slice(2);
  const record={version:2,algo:ALGO,baseId:v.baseId,donorId:v.donorId,wallet:v.wallet,issuedAt:v.issuedAt,revision};
- const prior=newer(await latest(env,v.baseId),await newestRevision(env,v.baseId));
- if(prior&&newer(prior,record).revision!==record.revision)return response({ok:true,morph:prior,superseded:true});
- if(prior?.revision===record.revision)return response({ok:true,morph:prior});
- // Keep each signed revision for recovery, and a compact pointer for cheap public reads.
+ // Recheck after wallet verification to avoid ordinary overlapping saves.
+ if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
  await env.MORPHS.put(key,JSON.stringify({...record,signature:v.signature,nonce:v.nonce}),{metadata:record});
- const mostRecent=newer(record,newer(await latest(env,v.baseId),await newestRevision(env,v.baseId)));
- await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(mostRecent));
- return response({ok:true,morph:mostRecent,superseded:mostRecent.revision!==record.revision});
+ await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(record));
+ // Invalidate the shared public snapshot only when a morph is saved.
+ try{await env.MORPHS.delete(MORPH_INDEX_KEY)}catch{}
+ return response({ok:true,morph:record});
+}
+
+// One shared snapshot replaces separate public KV reads for every card.
+// Revision metadata already holds all public fields, so no per-token lookups.
+const MORPH_INDEX_KEY="v2:public-index:v1",MORPH_INDEX_TTL=15*60*1000;
+async function publicMorphIndex(env){
+ let cached=null;
+ try{cached=await env.MORPHS.get(MORPH_INDEX_KEY,"json")}catch{}
+ if(cached&&Array.isArray(cached.morphs)&&Date.now()-cached.at<MORPH_INDEX_TTL)return response({morphs:cached.morphs});
+ const found=new Map();let cursor;
+ do{
+  const page=await env.MORPHS.list({prefix:"v2:morph:",limit:1000,cursor});
+  for(const key of page.keys){const m=key.metadata;if(validRecord(m,m?.baseId))found.set(m.baseId,newer(found.get(m.baseId),m));}
+  cursor=page.list_complete?undefined:page.cursor;
+ }while(cursor);
+ const morphs=[...found.values()];
+ try{await env.MORPHS.put(MORPH_INDEX_KEY,JSON.stringify({at:Date.now(),morphs}))}catch{}
+ return response({morphs});
 }
 
 // Public OpenSea display names only; the API key stays in the encrypted Worker secret.
@@ -221,6 +240,7 @@ export default {
    if(request.method==="GET"&&path==="/v2/profiles")return await listProfiles(url,env);
    if(request.method==="GET"&&path==="/v2/sales")return await publicMarket(request,env,ctx);
    if(request.method==="GET"&&path==="/v2/health")return response({ok:true,version:2,algorithm:ALGO});
+   if(request.method==="GET"&&path==="/v2/morph-index")return await publicMorphIndex(env);
    if(request.method==="GET"&&path==="/v2/morphs"){
     const raw=url.searchParams.get("tokens")||"";
     if(!/^\d+(,\d+)*$/.test(raw)||raw.length>100)fail("Supply a comma-separated list of token IDs.");
