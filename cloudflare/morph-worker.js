@@ -19,7 +19,7 @@ function response(body,status=200,legacy=false){
 }
 function fail(message,status=400){const error=new Error(message);error.status=status;throw error;}
 function morphMessage(v){
- return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Cost: 5 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+ return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Frog to morph: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Cost: 5 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
 }
 async function rpc(calls){
  for(const endpoint of RPCS){
@@ -56,7 +56,8 @@ async function verifyIntent(v,signature){
   call(STAKING,"0x9168ae72"+word(v.wallet),block)
  ]);
  if(signer==="0x"||addressResult(signer)!==v.wallet)fail("Wallet signature does not match.",401);
- if(addressResult(baseOwner)!==STAKING||addressResult(baseStaker)!==v.wallet)fail("You must have this frog staked in your wallet.",403);
+ const base=addressResult(baseOwner);
+ if(base!==v.wallet&&(base!==STAKING||addressResult(baseStaker)!==v.wallet))fail("The frog must be owned or staked by your wallet.",403);
  const donor=addressResult(donorOwner);
  if(donor!==v.wallet&&(donor!==STAKING||addressResult(donorStaker)!==v.wallet))fail("The partner frog must be owned or staked by your wallet.",403);
  if(!/^0x[0-9a-f]{64}$/i.test(reward))fail("Invalid rewards response.",503);
