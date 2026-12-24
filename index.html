@@ -197,7 +197,7 @@ function traitSrc(trait, value) {
 let customRarityPromise;
 function loadCustomRarityRanks() {
   if (!customRarityPromise) {
-    customRarityPromise = fetch('/frog/rarity-ranks.json?v=2')
+    customRarityPromise = fetch('/frog/rarity-ranks.json?v=10948d6', { cache: 'no-store' })
       .then(function(res) { if (!res.ok) throw new Error('Rarity data unavailable'); return res.json(); })
       .then(function(data) { return data.ranks || {}; })
       .catch(function() { customRarityPromise = null; return {}; });
