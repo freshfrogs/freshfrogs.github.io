@@ -3507,7 +3507,7 @@ async function refreshTopHolders(){
 }
 function refreshCollectionStats(){
  if(!$('collection-stats'))return Promise.resolve();
- void refreshTopHolders();
+ // Top holders temporarily disabled; keep implementation for a later release.
 
  if(statsPromise)return statsPromise;
  const fail=(id)=>{const el=$(id);if(el){el.textContent='—';el.title='Live data unavailable; automatically retries.';}};
