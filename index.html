@@ -2661,9 +2661,8 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  <div class="receipt-head"><strong id="morph-title">Morph Frog</strong><span id="morph-account"></span></div>
  <div class="morph-result"><figure><img id="morph-art" alt="Morph preview"><figcaption id="morph-caption"></figcaption></figure><div id="morph-traits"></div></div>
  <div id="morph-picker"><form id="morph-form"><label for="morph-donor">Partner frog</label><div><input id="morph-donor" type="number" min="1" max="4040" required placeholder="Frog ID"><button type="submit">Preview</button></div></form><div id="morph-partners"></div></div>
- <dl id="morph-cost-details"><div><dt>Morph cost</dt><dd>5 $FLYZ</dd></div><div><dt>Soft balance</dt><dd id="morph-balance">—</dd></div><div><dt>Balance after morph</dt><dd id="morph-after">—</dd></div></dl>
- <p class="morph-note">Uses soft $FLYZ credits, including your holder welcome credit. Your NFT stays unchanged. No gas fee.</p>
- <p id="morph-message" role="status"></p>
+ <dl id="morph-cost-details"><div><dt>Morph cost</dt><dd>5 soft $FLYZ</dd></div></dl>
+ <p id="morph-message" role="status" hidden></p>
  <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
 </dialog>
 <dialog id="approval-receipt" aria-labelledby="approval-receipt-title">
@@ -3217,8 +3216,6 @@ function morphMessage(v){
 }
 function morphFunds(){
  const v=softView?.who===account?softView:null,ready=!!v?.verified&&v.balance>=MORPH_COST;
- $('morph-balance').textContent=v?.verified?flyzText(v.balance):'—';
- $('morph-after').textContent=ready?flyzText(v.balance-MORPH_COST):'—';
  return {ready,message:ready?'':!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':'You need 5 soft $FLYZ to morph.'};
 }
 function morphStatus(msg,state=''){const d=$('morph-receipt');d.dataset.state=state;$('morph-message').textContent=msg;$('morph-message').hidden=!msg;}
@@ -3235,7 +3232,7 @@ async function startMorph(id){
  const gallery=$('morph-partners');gallery.replaceChildren();
  for(const partner of donors){const btn=element('button','morph-partner');btn.type='button';btn.title='Use Frog #'+partner;btn.append(originalImage(partner),element('span','','#'+partner));btn.onclick=()=>{$('morph-donor').value=partner;void previewMorph(partner);};gallery.append(btn);}
  gallery.hidden=!donors.length;
- const funds=morphFunds();morphStatus(funds.ready?'Choose another frog you own. Each frog can morph once.':funds.message);if(!d.open)d.showModal();
+ const funds=morphFunds();morphStatus(funds.message);if(!d.open)d.showModal();
 }
 async function verifyMorphPair(draft,donor){
  if(!draft||account!==draft.who||!valid(donor)||donor===draft.base)throw Error('Choose two different frogs from your wallet.');
@@ -3279,7 +3276,7 @@ async function saveMorph(){
   if(r.status===409){const saved=await fetch(MORPH_URL+'/v2/morphs?tokens='+draft.base).then(x=>x.json()).catch(()=>null);const record=saved?.morphs?.find(validMorph);if(record){cacheMorph(draft.base,record);const card=rows.get(draft.base);if(card)updateCard(card,card.data,card.attrs);reorderMorphCards();}morphStatus('This frog has already morphed.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';return;}
   if(!r.ok||!j.ok||!validMorph(j.morph)||j.morph.baseId!==draft.base){if(r.status===402||r.status===422){morphIndexUntil=0;softRecordCache.delete(draft.who);if(walletData?.rewardsWei!=null)await syncSoftBalance(draft.who,walletData.rewardsWei,walletSeq);}throw Error(j.error||'Could not save this morph.');}
   cacheMorph(draft.base,j.morph);reorderMorphCards();
-  if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;const welcome=/^\d+$/.test(j.welcomeBalanceWei||'')?BigInt(j.welcomeBalanceWei):softView.welcome||0n,earned=/^\d+$/.test(j.earnedBalanceWei||'')?BigInt(j.earnedBalanceWei):BigInt(j.balanceWei)-welcome;softView={...softView,balance:BigInt(j.balanceWei),welcome,earnedBalance:earned,spent:softView.marked>earned?softView.marked-earned:0n};paintSoftBalance(softView);$('morph-after').textContent=flyzText(softView.balance);}
+  if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;const welcome=/^\d+$/.test(j.welcomeBalanceWei||'')?BigInt(j.welcomeBalanceWei):softView.welcome||0n,earned=/^\d+$/.test(j.earnedBalanceWei||'')?BigInt(j.earnedBalanceWei):BigInt(j.balanceWei)-welcome;softView={...softView,balance:BigInt(j.balanceWei),welcome,earnedBalance:earned,spent:softView.marked>earned?softView.marked-earned:0n};paintSoftBalance(softView);}
   const card=rows.get(draft.base);if(card){const data=await morphLive(draft.base).catch(()=>card.data);if(rows.get(draft.base)===card)updateCard(card,{...data,hours:card.data.hours},card.attrs);}
   for(const im of document.querySelectorAll('img[data-frog="'+draft.base+'"]'))void setMorphImage(im,draft.base);
   if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(m)$('morph-art').src=m.image;
