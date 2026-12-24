@@ -2474,6 +2474,41 @@ body:not([data-pond-view]) #thisheader.mint-station:has(#mint-grid:not([hidden])
  body:not([data-pond-view])[data-layout-preview=gallery] #netStatus:has(#mint-grid:not([hidden])) #home-staked-section{margin-top:46px!important;}
 }
 </style>
+<style id="collection-banner-layout">
+/* One continuous blue panel, with the original mosaic as its banner.
+   The same shared .front-intro is cloned for the home and Pond. */
+body[data-layout-preview=gallery] #netStatus {
+ --collection-gutter:14px;
+ padding-top:0!important;
+}
+body[data-layout-preview=gallery] #netStatus .front-intro {
+ padding-top:0; 
+}
+body[data-layout-preview=gallery] #netStatus .collection-banner {
+ box-sizing:border-box;position:relative;height:140px;
+ margin:0 calc(-1 * var(--collection-gutter)) 0;
+ background:#7cc1ff url('/assets/frogs/backgroundFROGS.PNG') center 42% / cover no-repeat;
+ border-radius:5px 5px 0 0;border-bottom:1px solid #292929;
+ image-rendering:pixelated;
+}
+body[data-layout-preview=gallery] #netStatus .collection-emblem {
+ position:absolute;display:block;left:50%;bottom:-48px;transform:translateX(-50%);
+ box-sizing:border-box;width:104px;height:104px;max-width:none;object-fit:cover;
+ margin:0;padding:0;background:#000;border:2px solid #fff;border-radius:50%;
+ outline:1px solid #292929;box-shadow:2px 2px rgba(122,122,122,.20);image-rendering:pixelated;
+}
+body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy {padding-top:51px;}
+body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin:10px auto 9px;}
+@media(max-width:990px) {
+ body[data-layout-preview=gallery] #netStatus {--collection-gutter:8px;}
+}
+@media(max-width:520px) {
+ body[data-layout-preview=gallery] #netStatus .collection-banner {height:116px;background-size:560px auto;}
+ body[data-layout-preview=gallery] #netStatus .collection-emblem {width:92px;height:92px;bottom:-42px;}
+ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy {padding-top:45px;}
+ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin:8px auto 9px;}
+}
+</style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
 <template id="pond-layout"><div class="wrapper">
@@ -2545,7 +2580,7 @@ body:not([data-pond-view]) #thisheader.mint-station:has(#mint-grid:not([hidden])
         <div class="top"></div>
         <div class="downloads pre">
           <div id="netStatus" class="netStatus">
-            <div class="front-intro"><div id="recent_mints" class="recent_mints" aria-label="Random Fresh Frogs"></div><div class="intro-copy"><h1 style="color: white !important;">FreshFrogsNFT</h1>
+            <div class="front-intro"><div class="collection-banner" aria-label="Fresh Frogs collection artwork"><img class="collection-emblem" src="data:image/webp;base64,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" alt="Fresh Frogs black and white logo" width="104" height="104"></div><div class="intro-copy"><h1 style="color: white !important;">FreshFrogsNFT</h1>
             <p style="padding: 10%; padding-top: 0%; padding-bottom: 0%;">Fresh Frogs NFT is a collection of 4,040 randomly generated frogs that are each unique with thousands of different color combinations, traits, accessories, and more!</p>
             opensea.io/collection/fresh-frogs<a class="pointer" href="https://opensea.io/collection/fresh-frogs" target="_blank"><b id="connected">Shop on OpenSea ⛵</b></a>
             <hr class="hr2">already own a Frog?<a class="pointer" href="#pond" data-route="pond"><b>Stake and Earn Rewards! 🐸</b></a>
@@ -4615,7 +4650,6 @@ $('mint').onclick=()=>{
  void checkMintReceipt(session);
 };
  setInterval(()=>{if(document.visibilityState==='visible'){refreshCollectionStats();if(!isHome&&account&&!txBusy)void refreshStakingApproval();}},300000);
- randomizedHomeFrogs();
  initialized.then(()=>{go(routeFromLocation(),false);if(!isHome)refreshCollectionStats();updateMint();continueExplicitNavigation();restoreMintTracking();});
 
 </script></body></html>
