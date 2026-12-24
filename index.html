@@ -2492,7 +2492,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro {
 body[data-layout-preview=gallery] #netStatus .collection-banner {
  box-sizing:border-box;position:relative;height:140px;
  margin:0 calc(-1 * var(--collection-gutter)) 0;
- background:#7cc1ff url('/assets/frogs/backgroundFROGS.PNG') center 42% / max(140%, 800px) auto no-repeat;
+ background:#7cc1ff url('/assets/frogs/backgroundFROGS.PNG') center 42% / max(170%, 1000px) auto no-repeat;
  border-radius:5px 5px 0 0;border-bottom:1px solid #292929;
  image-rendering:pixelated;
 }
@@ -2508,7 +2508,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  body[data-layout-preview=gallery] #netStatus {--collection-gutter:8px;}
 }
 @media(max-width:520px) {
- body[data-layout-preview=gallery] #netStatus .collection-banner {height:116px;background-size:800px auto;}
+ body[data-layout-preview=gallery] #netStatus .collection-banner {height:116px;background-size:1000px auto;}
  body[data-layout-preview=gallery] #netStatus .collection-emblem {width:128px;height:128px;bottom:-60px;}
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy {padding-top:63px;}
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin:8px auto 9px;}
@@ -2661,7 +2661,7 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  <div class="receipt-head"><strong id="morph-title">Morph Frog</strong><span id="morph-account"></span></div>
  <div class="morph-result"><figure><img id="morph-art" alt="Morph preview"><figcaption id="morph-caption"></figcaption></figure><div id="morph-traits"></div></div>
  <div id="morph-picker"><form id="morph-form"><label for="morph-donor">Partner frog</label><div><input id="morph-donor" type="number" min="1" max="4040" required placeholder="Frog ID"><button type="submit">Preview</button></div></form><div id="morph-partners"></div></div>
- <dl id="morph-cost-details"><div><dt>Morph cost</dt><dd>5 soft $FLYZ</dd></div></dl>
+ <dl id="morph-cost-details"><div><dt>Morph cost</dt><dd>10 soft $FLYZ</dd></div></dl>
  <p id="morph-message" role="status" hidden></p>
  <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
 </dialog>
@@ -3212,11 +3212,11 @@ function applyCardMorph(card,meta,attrs){
  });
 }
 function morphMessage(v){
- return ["Fresh Frogs: save site morph","Website: https://freshfrogs.github.io","Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Frog to morph: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: pond-blend-v1","Cost: 5 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+ return ["Fresh Frogs: save site morph","Website: https://freshfrogs.github.io","Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Frog to morph: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: pond-blend-v1","Cost: 10 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
 }
 function morphFunds(){
  const v=softView?.who===account?softView:null,ready=!!v?.verified&&v.balance>=MORPH_COST;
- return {ready,message:ready?'':!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':'You need 5 soft $FLYZ to morph.'};
+ return {ready,message:ready?'':!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':'You need 10 soft $FLYZ to morph.'};
 }
 function morphStatus(msg,state=''){const d=$('morph-receipt');d.dataset.state=state;$('morph-message').textContent=msg;$('morph-message').hidden=!msg;}
 function ownsMorphFrog(meta,who){return !!(who&&meta?.stakingKnown&&(meta.owner===who||(meta.owner===PAD&&meta.staker===who)));}
@@ -3276,12 +3276,12 @@ async function saveMorph(){
   if(r.status===409){const saved=await fetch(MORPH_URL+'/v2/morphs?tokens='+draft.base).then(x=>x.json()).catch(()=>null);const record=saved?.morphs?.find(validMorph);if(record){cacheMorph(draft.base,record);const card=rows.get(draft.base);if(card)updateCard(card,card.data,card.attrs);reorderMorphCards();}morphStatus('This frog has already morphed.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';return;}
   if(!r.ok||!j.ok||!validMorph(j.morph)||j.morph.baseId!==draft.base){if(r.status===402||r.status===422){morphIndexUntil=0;softRecordCache.delete(draft.who);if(walletData?.rewardsWei!=null)await syncSoftBalance(draft.who,walletData.rewardsWei,walletSeq);}throw Error(j.error||'Could not save this morph.');}
   cacheMorph(draft.base,j.morph);reorderMorphCards();
-  if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;const welcome=/^\d+$/.test(j.welcomeBalanceWei||'')?BigInt(j.welcomeBalanceWei):softView.welcome||0n,earned=/^\d+$/.test(j.earnedBalanceWei||'')?BigInt(j.earnedBalanceWei):BigInt(j.balanceWei)-welcome;softView={...softView,balance:BigInt(j.balanceWei),welcome,earnedBalance:earned,spent:softView.marked>earned?softView.marked-earned:0n};paintSoftBalance(softView);}
+  if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;const welcome=/^\d+$/.test(j.welcomeBalanceWei||'')?BigInt(j.welcomeBalanceWei):softView.welcome||0n,earned=/^\d+$/.test(j.earnedBalanceWei||'')?BigInt(j.earnedBalanceWei):BigInt(j.balanceWei)-welcome;softView={...softView,balance:BigInt(j.balanceWei),welcome,earnedBalance:earned,spent:/^\d+$/.test(j.spentWei||'')?BigInt(j.spentWei):softView.spent};paintSoftBalance(softView);}
   const card=rows.get(draft.base);if(card){const data=await morphLive(draft.base).catch(()=>card.data);if(rows.get(draft.base)===card)updateCard(card,{...data,hours:card.data.hours},card.attrs);}
   for(const im of document.querySelectorAll('img[data-frog="'+draft.base+'"]'))void setMorphImage(im,draft.base);
   if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(m)$('morph-art').src=m.image;
    $('morph-caption').textContent='#'+j.morph.baseId+' + #'+j.morph.donorId;
-   morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved. 5 $FLYZ used.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
+   morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved. 10 $FLYZ used.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
  }catch(e){if(morphDraft===draft&&$('morph-receipt').open){morphStatus(walletMessage(e,'Could not save this morph.'),'error');$('morph-save').disabled=!draft.appearance||!morphFunds().ready;$('morph-picker').hidden=false;}}
  finally{draft.busy=false;txBusy=false;if(morphDraft===draft)$('morph-cancel').disabled=false;}
 }
@@ -3939,10 +3939,10 @@ function wholeFlyz(raw){
  try{const n=BigInt(raw);return n>=0n?{whole:(n/10n**18n).toLocaleString('en-US'),claimable:n>0n}:null;}catch{return null;}
 }
 
-const FLYZ_UNIT=10n**18n,MORPH_COST=5n*FLYZ_UNIT,WELCOME_FLYZ=10n*FLYZ_UNIT,FLYZ_TOKEN='0xd71d2f57819ae4be6924a36591ec6c164e087e63';
-const softRecordCache=new Map(),softRecordPending=new Map(),softReconciled=new Map(),softRedeemed=new Set(),softClaimProofs=new Map();
+const FLYZ_UNIT=10n**18n,MORPH_COST=10n*FLYZ_UNIT,WELCOME_FLYZ=10n*FLYZ_UNIT,FLYZ_TOKEN='0xd71d2f57819ae4be6924a36591ec6c164e087e63';
+const softRecordCache=new Map(),softRecordPending=new Map();
 let softView=null,softViewVersion=0,welcomeEligible=false;
-function validSoftRecord(r,who){return !!r&&r.version===1&&r.wallet===who&&typeof r.balanceWei==='string'&&/^\d{1,78}$/.test(r.balanceWei)&&Number.isSafeInteger(r.epoch)&&r.epoch>=0&&/^0x[0-9a-f]+$/i.test(r.block)&&/^0x[0-9a-f]{64}$/.test(r.revision);}
+function validSoftRecord(r,who){return !!r&&r.version===1&&r.wallet===who&&typeof r.balanceWei==='string'&&/^\d{1,78}$/.test(r.balanceWei)&&(r.walletWei===undefined||typeof r.walletWei==='string'&&/^\d{1,78}$/.test(r.walletWei))&&Number.isSafeInteger(r.epoch)&&r.epoch>=0&&/^0x[0-9a-f]+$/i.test(r.block)&&/^0x[0-9a-f]{64}$/.test(r.revision);}
 function wholeRewardWei(raw){try{return BigInt(raw)/FLYZ_UNIT*FLYZ_UNIT;}catch{return 0n;}}
 function flyzText(wei){return (BigInt(wei)/FLYZ_UNIT).toLocaleString('en-US')+' $FLYZ';}
 function cacheSoftRecord(who,record){softRecordCache.set(who,{record,until:Date.now()+300000});}
@@ -3956,70 +3956,44 @@ async function softRecord(who){
   cacheSoftRecord(who,data.record);return data.record;
  })().finally(()=>softRecordPending.delete(who));softRecordPending.set(who,work);return work;
 }
-function decodeSoftState(raw){
- if(typeof raw!=='string'||!/^0x[0-9a-f]{192}$/i.test(raw))throw Error('Invalid staking checkpoint.');
- const epoch=Number(BigInt('0x'+raw.slice(66,130))),unclaimed=BigInt('0x'+raw.slice(130,194));
- if(!Number.isSafeInteger(epoch)||epoch<0)throw Error('Invalid staking checkpoint.');
- return {epoch,unclaimed};
+function morphFeeParts(m){
+ const cost=m.costWei==="5000000000000000000"?5n*10n**18n:m.costWei==="10000000000000000000"?10n*10n**18n:0n;
+ const welcome=typeof m.welcomeCostWei==="string"&&/^\d{1,78}$/.test(m.welcomeCostWei)?BigInt(m.welcomeCostWei):0n;
+ return {cost,welcome:welcome<=cost?welcome:0n};
 }
-async function paidSoft(record){
- if(!record)return 0n;
+function softAllowance(record,pending,walletHeld){
+ const min=(a,b)=>a<b?a:b,whole=n=>n/FLYZ_UNIT*FLYZ_UNIT;
+ const available=whole(pending)+2n*whole(walletHeld);
+ const marked=record?min(BigInt(record.balanceWei),whole(pending))+2n*min(BigInt(record.walletWei||"0"),whole(walletHeld)):0n;
+ return {available,marked};
+}
+async function softLedger(who){
  const index=await getMorphIndex();if(!index)throw Error('Morph balance unavailable.');
- const cycle=record.cycle||record.revision;
- let spent=0n;for(const m of index.values())if(m.wallet===record.wallet&&m.creditCycle===cycle&&m.costWei===MORPH_COST.toString())spent+=MORPH_COST-(m.welcomeCostWei===MORPH_COST.toString()?MORPH_COST:0n);
- return spent;
+ let spent=0n,welcomeSpent=0n;
+ for(const m of index.values())if(m.wallet===who){const {cost,welcome}=morphFeeParts(m);spent+=cost-welcome;welcomeSpent+=welcome;}
+ const welcome=who===account&&welcomeEligible&&WELCOME_FLYZ>welcomeSpent?WELCOME_FLYZ-welcomeSpent:0n;
+ return {spent,welcome};
 }
-function softResult(record,marked,available,spent,verified,refresh=false,claimTx=null){
- return {record,marked,spent,balance:marked>spent?marked-spent:0n,available,verified,refresh,claimTx};
-}
-async function resolveEarnedSoftBalance(who,rewardsWei){
- const available=wholeRewardWei(rewardsWei),record=await softRecord(who);
- if(!record)return softResult(null,0n,available,0n,true);
- if(softRedeemed.has(record.revision))return softResult(record,0n,available,0n,true,true,softClaimProofs.get(record.revision));
- const saved=BigInt(record.balanceWei);let state;
- try{state=decodeSoftState(await publicCall(PAD,'9168ae72',who));}catch{return softResult(record,0n,available,0n,false,true);}
- const marked=saved>available?available:saved;
- if(state.epoch<record.epoch)return softResult(record,0n,available,0n,false,true);
- if(state.epoch!==record.epoch){
-  if(state.unclaimed<saved){softRedeemed.add(record.revision);return softResult(record,0n,available,0n,true,true);}
-  const key=record.revision+':'+state.epoch;let checked=softReconciled.get(key);
-  if(!checked||checked.until<Date.now()){
-   if(!HAS_ALCHEMY)return softResult(record,0n,available,0n,false,true);
-   try{
-    const query={fromBlock:'0x'+(BigInt(record.block)+1n).toString(16),toBlock:'latest',fromAddress:PAD,toAddress:who,contractAddresses:[FLYZ_TOKEN],category:['erc20'],excludeZeroValue:true,maxCount:'0x1',order:'desc'};
-    const result=await json(ALCHEMY_RPC+encodeURIComponent(ALCHEMY_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:rpcCounter++,method:'alchemy_getAssetTransfers',params:[query]})},8000);
-    if(!Array.isArray(result?.result?.transfers))throw Error('Reward history unavailable.');
-    checked={redeemed:result.result.transfers.length>0,tx:result.result.transfers[0]?.hash,until:Date.now()+60000};softReconciled.set(key,checked);
-   }catch{return softResult(record,0n,available,0n,false,true);}
-  }
-  if(checked.redeemed){softRedeemed.add(record.revision);if(checked.tx)softClaimProofs.set(record.revision,checked.tx);return softResult(record,0n,available,0n,true,true,checked.tx);}
- }
- try{return softResult(record,marked,available,await paidSoft(record),true,state.epoch!==record.epoch||marked<saved);}catch{return softResult(record,marked,available,0n,false,true);}
-}
-async function welcomeSoftBalance(who){
- if(who!==account||!welcomeEligible)return 0n;
- const index=await getMorphIndex();if(!index)throw Error('Welcome balance unavailable.');
- let spent=0n;for(const m of index.values())if(m.wallet===who&&m.welcomeCostWei===MORPH_COST.toString()&&m.costWei===MORPH_COST.toString())spent+=MORPH_COST;
- return WELCOME_FLYZ>spent?WELCOME_FLYZ-spent:0n;
-}
-function withWelcome(earned,welcome){
- const earnedBalance=earned.verified&&!earned.refresh?earned.balance:0n;
- return {...earned,welcome,earnedBalance,balance:earnedBalance+welcome,verified:earned.verified||welcome>0n};
+function makeSoftView(record,pending,walletHeld,ledger){
+ const {marked,available}=softAllowance(record,pending,walletHeld);
+ const earnedBalance=marked>ledger.spent?marked-ledger.spent:0n;
+ return {record,pending:wholeRewardWei(pending),walletHeld:wholeRewardWei(walletHeld),marked,available,spent:ledger.spent,welcome:ledger.welcome,earnedBalance,balance:earnedBalance+ledger.welcome,verified:true,refresh:available>marked};
 }
 async function resolveSoftBalance(who,rewardsWei){
- const [earned,welcome]=await Promise.all([resolveEarnedSoftBalance(who,rewardsWei).catch(()=>softResult(null,0n,wholeRewardWei(rewardsWei),0n,false,true)),welcomeSoftBalance(who)]);
- return withWelcome(earned,welcome);
+ const [record,rawWallet,ledger]=await Promise.all([softRecord(who),publicCall(FLYZ_TOKEN,'70a08231',who),softLedger(who)]);
+ if(typeof rawWallet!=='string'||!/^0x[0-9a-f]{64}$/i.test(rawWallet))throw Error('Wallet FLYZ balance unavailable.');
+ return makeSoftView(record,BigInt(rewardsWei),BigInt(rawWallet),ledger);
 }
 function paintRewardButtons(raw){
  const reward=wholeFlyz(raw),button=$('claim-rewards');
  if($('claim-count'))$('claim-count').textContent=reward?(reward.claimable&&BigInt(raw)<FLYZ_UNIT?'<1 $FLYZ':reward.whole+' $FLYZ'):'—';
- button.disabled=!account||!reward||!reward.claimable;
+ button.disabled=!account||!reward;
 }
 function paintSoftBalance(view){
  const amount=$('wallet-flyz');if(!amount)return;
  const validView=!!view&&view.who===account;
  amount.textContent=validView&&view.verified?(view.balance/FLYZ_UNIT).toLocaleString('en-US'):'—';
- amount.title=validView?(view.verified?'Includes the one-time 10 soft $FLYZ holder credit and earned soft claims, minus successful morph costs. Website credits only.':'Previous soft balance could not be verified. Soft Claim can refresh the current total.'):'Checking saved soft claim balance';
+ amount.title=validView?(view.verified?'Includes the 10 soft $FLYZ holder credit, signed unclaimed rewards and twice the signed wallet FLYZ balance, capped at live balances and minus past morph costs.':'Previous soft balance could not be verified. Soft Claim can refresh the current total.'):'Checking saved soft claim balance';
 }
 async function syncSoftBalance(who,raw,version){
  const check=++softViewVersion;
@@ -4028,8 +4002,8 @@ async function syncSoftBalance(who,raw,version){
 }
 function softClaimMessage(v){
  return ["Fresh Frogs: Soft Claim $FLYZ","Website: https://freshfrogs.github.io","Network: Ethereum mainnet (1)","Wallet: "+v.wallet,
- "Soft-claimed total: "+(BigInt(v.amountWei)/FLYZ_UNIT).toString()+" $FLYZ","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,
- "This records pending rewards on the Fresh Frogs website only. No transaction, token transfer, approval, or gas fee."].join("\n");
+ "Unclaimed rewards: "+(BigInt(v.amountWei)/FLYZ_UNIT).toString()+" $FLYZ","Wallet FLYZ: "+(BigInt(v.walletWei)/FLYZ_UNIT).toString()+" $FLYZ","Soft credit allowance: "+((BigInt(v.amountWei)+2n*BigInt(v.walletWei))/FLYZ_UNIT).toString()+" $FLYZ","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,
+ "This records a website credit allowance: unclaimed rewards plus twice the current wallet balance, minus past morph costs. No transaction, token transfer, approval, or gas fee."].join("\n");
 }
 function renderWalletStats(owned,staked,rewardsWei){
  welcomeEligible=!!account&&(Number(owned)>0||Number(staked)>0);
@@ -4203,7 +4177,7 @@ function actionFeedback(draft,state,message=''){
  softOption.textContent=draft.action==='soft'?'Back to Claim':'Soft Claim';
  softOption.title=draft.action==='soft'?'Return to the on-chain claim receipt':'Review a gas-free soft claim';
  close.disabled=state==='submitting';close.textContent=terminal?'Close':'Cancel';
- confirm.hidden=terminal;confirm.disabled=(state!=='ready'&&state!=='error')||(transfer&&state==='ready'&&isStakingRecipient($('action-recipient').value));
+ confirm.hidden=terminal;confirm.disabled=(state!=='ready'&&state!=='error')||(transfer&&state==='ready'&&isStakingRecipient($('action-recipient').value))||(draft.action==='claim'&&state==='ready'&&draft.rewards===0n);
  confirm.textContent=state==='checking'?'Checking…':state==='submitting'?(draft.action==='soft'?'Sign in wallet…':'Confirm in wallet…'):state==='error'?'Retry':transfer?'Confirm Transfer':draft.action==='soft'?'Confirm Soft Claim':'Confirm Claim';
  $('action-recipient').readOnly=state!=='ready';
 }
@@ -4214,28 +4188,27 @@ async function readAction(draft){
   if(owner!==draft.who||staker!==ZERO)throw Error('Only unstaked frogs held by your wallet can be transferred.');
   return null;
  }
- const rewards=BigInt(await callWallet(PAD,SIG.rewards,draft.who));if(rewards<=0n)throw Error('No rewards to claim.');
- return rewards;
+ const rewards=BigInt(await callWallet(PAD,SIG.rewards,draft.who));return rewards;
 }
 
 async function readSoftAction(draft){
  await activeAccount(draft.who);
  const rewards=BigInt(await callWallet(PAD,SIG.rewards,draft.who));
- const view=await resolveSoftBalance(draft.who,rewards.toString()),delta=view.available-view.marked;
- if(view.available<=0n||(delta<=0n&&!view.refresh))throw Error('No new whole $FLYZ available to soft claim.');
+ const view=await resolveSoftBalance(draft.who,rewards.toString()),delta=(view.available>view.spent?view.available-view.spent:0n)-view.earnedBalance;
+ if(delta<=0n)throw Error('No new whole $FLYZ available to soft claim.');
  return {...view,delta,rewards,who:draft.who};
 }
 function showSoftSnapshot(draft,view){
  draft.soft=view;$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=view.verified?flyzText((view.available>view.spent?view.available-view.spent:0n)+(view.welcome||0n)):'—';
- $('action-note').textContent=view.verified?'Records earned rewards in your Pond. Previous morph costs stay deducted. No gas fee.':'Previous balance could not be verified. This records the current total, not an additional token balance. No gas fee.';
+ $('action-note').textContent='Unclaimed rewards + 2× wallet FLYZ, minus previous morph costs. No gas fee.';
 }
 async function runSoftClaim(draft){
  if(!actionCurrent(draft)||txBusy||draft.state!=='ready')return;
  txBusy=true;actionFeedback(draft,'submitting','Review the gas-free message in your wallet.');
  try{
   const view=await readSoftAction(draft);if(!actionCurrent(draft))return;
-  if(!draft.soft||view.available!==draft.soft.available||view.delta!==draft.soft.delta){showSoftSnapshot(draft,view);actionFeedback(draft,'ready','Rewards updated. Review the new amount.');return;}
-  const v={wallet:draft.who,amountWei:view.available.toString(),claimTx:view.claimTx||undefined,issuedAt:Date.now(),nonce:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
+  if(!draft.soft||view.pending!==draft.soft.pending||view.walletHeld!==draft.soft.walletHeld||view.delta!==draft.soft.delta){showSoftSnapshot(draft,view);actionFeedback(draft,'ready','Rewards updated. Review the new amount.');return;}
+  const v={wallet:draft.who,amountWei:view.pending.toString(),walletWei:view.walletHeld.toString(),issuedAt:Date.now(),nonce:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
   const hex='0x'+Array.from(new TextEncoder().encode(softClaimMessage(v)),n=>n.toString(16).padStart(2,'0')).join('');
   if(!actionCurrent(draft)||draft.state!=='submitting')return;
   v.signature=await walletRequest('personal_sign',[hex,draft.who]);await activeAccount(draft.who);
@@ -4244,10 +4217,8 @@ async function runSoftClaim(draft){
   const r=await fetch(MORPH_URL+'/v2/soft-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v),signal:AbortSignal.timeout(30000)});
   const j=await r.json();if(!r.ok||!j.ok||!validSoftRecord(j.record,draft.who)){if(r.status===409)softRecordCache.delete(draft.who);throw Error(j.error||'Could not save soft claim.');}
   cacheSoftRecord(draft.who,j.record);
-  if(account===draft.who){softViewVersion++;const actual=BigInt(j.availableWei),saved=BigInt(j.record.balanceWei),available=wholeRewardWei(actual);
-   let spent=0n,verified=true;try{spent=await paidSoft(j.record);}catch{verified=false;}
-   const welcome=await welcomeSoftBalance(draft.who).catch(()=>0n);softView={who:draft.who,...withWelcome(softResult(j.record,saved>available?available:saved,available,spent,verified),welcome)};paintSoftBalance(softView);paintRewardButtons(actual);
-   if(walletData)walletData.rewardsWei=actual.toString();
+  if(account===draft.who){softViewVersion++;const actual=BigInt(j.availableWei),walletHeld=BigInt(j.walletWei);const ledger=await softLedger(draft.who);
+   if(account===draft.who){softView={who:draft.who,...makeSoftView(j.record,actual,walletHeld,ledger)};paintSoftBalance(softView);paintRewardButtons(actual);if(walletData)walletData.rewardsWei=actual.toString();}
   }
   if(actionCurrent(draft)){$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=softView?.verified?flyzText(softView.balance):'—';actionFeedback(draft,'confirmed','Soft claim saved. No gas fee paid.');}
  }catch(e){actionFeedback(draft,'error',walletMessage(e,'Soft claim could not be saved.'));}
@@ -4275,7 +4246,7 @@ function openAction(action,id){
  if(transfer){const img=originalImage(id);img.loading='eager';$('action-art').append(img);}
  $('action-recipient-row').hidden=!transfer;$('action-recipient').value='';$('action-recipient').setCustomValidity('');$('action-recipient').removeAttribute('aria-invalid');$('action-recipient').required=transfer;$('action-recipient').readOnly=true;
  $('action-contract').href='https://etherscan.io/address/'+(transfer?NFT:PAD)+'#code';$('action-contract').title=transfer?NFT:PAD;
- $('action-note').textContent=transfer?'Transfers this frog permanently. Double-check the recipient address.':soft?'Records rewards on Fresh Frogs without a blockchain transaction.':'Claim sends all available rewards to your wallet. Soft Claim records rewards in your Pond for morphing without gas.';
+ $('action-note').textContent=transfer?'Transfers this frog permanently. Double-check the recipient address.':soft?'Records rewards on Fresh Frogs without a blockchain transaction.':'Claim sends available rewards to your wallet. Soft Claim records unclaimed rewards plus 2× wallet FLYZ without gas.';
  $('action-tx').hidden=true;$('action-tx').removeAttribute('href');$('action-message').hidden=true;
  if(!dlg.open)dlg.showModal();void checkAction(draft);
 }
@@ -4288,6 +4259,7 @@ async function runAction(draft){
  txBusy=true;actionFeedback(draft,'submitting','Confirm in your wallet.');
  try{
   const rewards=await readAction(draft);if(!actionCurrent(draft))return;
+  if(rewards===0n){draft.rewards=0n;$('action-amount').textContent=claimDisplay(0n);actionFeedback(draft,'ready','No on-chain rewards to claim.');return;}
   if(rewards!==null&&claimDisplay(rewards)!==claimDisplay(draft.rewards)){
    draft.rewards=rewards;$('action-amount').textContent=claimDisplay(rewards);
    actionFeedback(draft,'ready','Rewards updated. Review the new amount.');return;
@@ -4301,7 +4273,7 @@ async function runAction(draft){
   if(!done){actionFeedback(draft,'pending','Still pending. Check Etherscan before trying again.');return;}
   actionFeedback(draft,'confirmed',action==='transfer'?'Frog transferred.':'$FLYZ claimed.');
   if(action==='transfer'){liveCache.delete(id);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go('pond',false);}
-  else if(account===who){const old=softRecordCache.get(who)?.record;if(old){softRedeemed.add(old.revision);if(draft.hash)softClaimProofs.set(old.revision,draft.hash);}softViewVersion++;softView=null;paintSoftBalance(null);await loadWallet(seq);}
+  else if(account===who){softViewVersion++;softView=null;paintSoftBalance(null);await loadWallet(seq);}
  }catch(e){actionFeedback(draft,draft.hash?'failed':'error',walletMessage(e,'Transaction could not be completed.'));}
  finally{txBusy=false;}
 }
