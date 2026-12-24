@@ -314,6 +314,71 @@ async function publicActivity(url,env){
  const result=await activityFlights.get(id);return result.clone();
 }
 
+ // Soft claims are an off-chain marker of already-earned rewards, never an ERC20 transfer.
+const FLYZ_UNIT=1000000000000000000n,SOFT_PREFIX="soft-claim:v1:";
+const softKey=wallet=>SOFT_PREFIX+wallet;
+function softClaimMessage(v){
+ return ["Fresh Frogs: Soft Claim $FLYZ","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,
+ "Soft-claimed total: "+(BigInt(v.amountWei)/FLYZ_UNIT).toString()+" $FLYZ","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,
+ "This records pending rewards on the Fresh Frogs website only. No transaction, token transfer, approval, or gas fee."].join("\n");
+}
+function softAmount(value){
+ if(typeof value!=="string"||!/^\d{1,78}$/.test(value))fail("Invalid $FLYZ amount.");
+ const n=BigInt(value);if(n<=0n||n>=2n**256n||n%FLYZ_UNIT!==0n)fail("Soft claims must be whole $FLYZ.");
+ return n;
+}
+function validSoftRecord(record,wallet){
+ return record&&record.version===1&&record.wallet===wallet&&typeof record.balanceWei==="string"&&/^\d{1,78}$/.test(record.balanceWei)&&Number.isSafeInteger(record.epoch)&&record.epoch>=0&&/^0x[0-9a-f]+$/i.test(record.block)&&Number.isSafeInteger(record.issuedAt)&&/^0x[0-9a-f]{64}$/.test(record.revision);
+}
+async function readSoftRecord(env,wallet){
+ const row=await env.MORPHS.get(softKey(wallet),"json");
+ return validSoftRecord(row,wallet)?row:null;
+}
+async function publicSoftClaim(url,env){
+ const wallet=String(url.searchParams.get("wallet")||"").toLowerCase();
+ if(!isAddress(wallet)||wallet===ZERO)fail("Supply a valid wallet address.");
+ return response({record:await readSoftRecord(env,wallet)});
+}
+function decodeSoftEpoch(raw){
+ if(typeof raw!=="string"||!/^0x[0-9a-f]{192}$/i.test(raw))fail("Invalid staking checkpoint.",503);
+ const epoch=Number(BigInt("0x"+raw.slice(66,130)));if(!Number.isSafeInteger(epoch)||epoch<0)fail("Invalid staking checkpoint.",503);
+ return epoch;
+}
+async function saveSoftClaim(request,env){
+ if(request.headers.get("Origin")&&request.headers.get("Origin")!==SITE)fail("Invalid website origin.",403);
+ if(Number(request.headers.get("Content-Length")||0)>4096)fail("Soft claim request too large.",413);
+ const raw=await request.text();if(raw.length>4096)fail("Soft claim request too large.",413);
+ let v;try{v=JSON.parse(raw)}catch{fail("Invalid JSON.")}
+ if(!v||typeof v!=="object"||!isAddress(v.wallet)||v.wallet===ZERO)fail("Connect your wallet.");
+ const requested=softAmount(v.amountWei);
+ if(!Number.isSafeInteger(v.issuedAt)||v.issuedAt<Date.now()-MAX_AGE||v.issuedAt>Date.now()+30000)fail("Soft claim expired. Please sign again.");
+ if(typeof v.nonce!=="string"||!/^[0-9a-f]{32}$/.test(v.nonce)||typeof v.signature!=="string"||!/^0x[0-9a-f]{130}$/i.test(v.signature))fail("A valid wallet signature is required.",401);
+ const signature=v.signature.toLowerCase(),r=signature.slice(2,66),s=signature.slice(66,130);
+ let recovery=parseInt(signature.slice(130),16);if(recovery===0||recovery===1)recovery+=27;
+ if((recovery!==27&&recovery!==28)||BigInt("0x"+r)===0n||BigInt("0x"+r)>=ORDER||BigInt("0x"+s)===0n||BigInt("0x"+s)>ORDER/2n)fail("Invalid wallet signature.",401);
+ const bytes=new TextEncoder().encode(softClaimMessage(v)),head=new TextEncoder().encode("\x19Ethereum Signed Message:\n"+bytes.length);
+ const [hash,block]=await rpc([["web3_sha3",["0x"+hex(head)+hex(bytes)]],["eth_blockNumber",[]]]);
+ if(!/^0x[0-9a-f]{64}$/i.test(hash)||!/^0x[0-9a-f]+$/i.test(block))fail("Ethereum verification unavailable.",503);
+ // Both the reward amount and checkpoint are verified at the very same Ethereum block.
+ const [signer,rawReward,stakerState]=await rpc([
+  call("0x0000000000000000000000000000000000000001",hash+word(recovery)+r+s,block),
+  call(STAKING,"0xf854a27f"+word(v.wallet),block),
+  call(STAKING,"0x9168ae72"+word(v.wallet),block)
+ ]);
+ if(signer==="0x"||addressResult(signer)!==v.wallet)fail("Wallet signature does not match.",401);
+ if(!/^0x[0-9a-f]{64}$/i.test(rawReward))fail("Invalid rewards response.",503);
+ const available=BigInt(rawReward),epoch=decodeSoftEpoch(stakerState),availableWei=available.toString();
+ if(requested>available)fail("Available rewards changed. Review and sign again.",409);
+ const prior=await readSoftRecord(env,v.wallet),revision=hash.toLowerCase();
+ if(prior?.revision===revision)return response({ok:true,record:prior,availableWei});
+ if(prior&&prior.issuedAt>=v.issuedAt)fail("A newer soft claim is already saved. Refresh and try again.",409);
+ if(prior&&prior.epoch===epoch&&BigInt(prior.balanceWei)>=requested)return response({ok:true,record:prior,availableWei});
+ // Store an absolute, bounded total rather than adding a delta: repeats cannot mint credits.
+ const record={version:1,wallet:v.wallet,balanceWei:requested.toString(),epoch,block:block.toLowerCase(),issuedAt:v.issuedAt,revision};
+ await env.MORPHS.put(softKey(v.wallet),JSON.stringify(record));
+ return response({ok:true,record,availableWei});
+}
+
 export default {
  async fetch(request,env,ctx){
   const url=new URL(request.url), path=url.pathname;
@@ -323,6 +388,8 @@ export default {
    if(request.method==="GET"&&path==="/v2/profiles")return await listProfiles(url,env);
    if(request.method==="GET"&&path==="/v2/sales")return await publicMarket(request,env,ctx);
    if(request.method==="GET"&&path==="/v2/activity")return await publicActivity(url,env);
+   if(request.method==="GET"&&path==="/v2/soft-claim")return await publicSoftClaim(url,env);
+   if(request.method==="POST"&&path==="/v2/soft-claim")return await saveSoftClaim(request,env);
    if(request.method==="GET"&&path==="/v2/health")return response({ok:true,version:2,algorithm:ALGO});
    if(request.method==="GET"&&path==="/v2/morph-index")return await publicMorphIndex(env);
    if(request.method==="GET"&&path==="/v2/morphs"){
