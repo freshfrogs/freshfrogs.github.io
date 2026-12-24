@@ -2543,9 +2543,8 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > #top-holders:no
 #home-staked-section .pond-ranking-nav{margin:10px auto 0;text-align:center;font-size:13px;line-height:1.5;}
 </style>
 <style>
-#sold-notice{margin:8px auto 12px;text-align:center;font:13px/1.55 'Open Sans',sans-serif;color:white!important;background:#205439;padding:12px 10px;border-radius:7px;box-sizing:border-box;max-width:280px}
-#sold-notice strong{display:block;letter-spacing:.12em;font-size:19px;color:white!important;margin-bottom:4px}
-#pre #sold-notice strong{display:block;color:white!important}
+#netStatus .intro-copy #sold-notice{color:white;font:inherit;text-align:center}
+#netStatus #sold-notice b{color:inherit;font-size:inherit}
 body[data-pond-view] #sold-notice,#mint-info,#mint-select,#mint-retry,#mint-grid{display:none!important}
 </style><style>#thePad .morph-date{display:block;font-size:12px;font-weight:400;color:#484338}#home-staked-section #feed-controls{text-align:center;margin:8px 0}#home-staked-section{scroll-margin-top:12px}</style></head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -2623,11 +2622,11 @@ body[data-pond-view] #sold-notice,#mint-info,#mint-select,#mint-retry,#mint-grid
             <p style="padding: 10%; padding-top: 0%; padding-bottom: 0%;">Fresh Frogs NFT is a collection of 4,040 randomly generated frogs that are each unique with thousands of different color combinations, traits, accessories, and more!</p>
             opensea.io/collection/fresh-frogs<a class="pointer" href="https://opensea.io/collection/fresh-frogs" target="_blank"><b id="connected">Shop on OpenSea ⛵</b></a>
             <hr class="hr2"><span id="stake-intro-label">already own a Frog?</span><a class="pointer" href="#pond" data-route="pond"><b>Stake and Earn Rewards! 🐸</b></a>
+            <div id="sold-notice"><hr class="hr2"><b>SOLD OUT</b><br>All 4,040 Fresh Frogs have found a home.<br>Thank you for being part of the pond!</div>
             
             </div></div>
 <div id="pre" class="mintingTextWhite2"><div id="account-controls">
  
- <div id="sold-notice"><strong>SOLD OUT</strong>All 4,040 Fresh Frogs have found a home.<br>Thank you for being part of the pond!</div>
  <dl id="collection-stats" aria-label="Collection statistics">
   <div><dt>Remaining Supply</dt><dd id="stat-supply">— / 4,040</dd></div>
   <div><dt>Total Volume</dt><dd id="stat-volume" title="Previously verified mint and marketplace volume: 2.5269 ETH">2.53 ETH</dd></div>
@@ -4096,7 +4095,7 @@ async function softRecord(who){
  })().finally(()=>softRecordPending.delete(who));softRecordPending.set(who,work);return work;
 }
 function morphFeeParts(m){
- const cost=m.costWei==="5000000000000000000"?5n*10n**18n:m.costWei==="10000000000000000000"?10n*10n**18n:0n;
+ const cost=m.costWei==="1000000000000000000"?FLYZ_UNIT:m.costWei==="5000000000000000000"?5n*10n**18n:m.costWei==="10000000000000000000"?10n*10n**18n:0n;
  const welcome=typeof m.welcomeCostWei==="string"&&/^\d{1,78}$/.test(m.welcomeCostWei)?BigInt(m.welcomeCostWei):0n;
  return {cost,welcome:welcome<=cost?welcome:0n};
 }
