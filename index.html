@@ -4442,15 +4442,23 @@ async function buildInteractiveFrogLayers(id,className){
 const STAKED_GIF_TRAITS=new Set(["Accessory/goldDollarChain","Accessory/silverEthChain","Eyes/circleNightVision","Eyes/circleShadesPurple","Eyes/circleShadesRed","Eyes/shades","Eyes/shadesPurple","Eyes/shadesThreeD","Eyes/shadesWhite","Frog/blueDartFrog","Frog/blueTreeFrog","Frog/brownTreeFrog","Frog/goldenDartFrog","Frog/redEyedTreeFrog","Mouth/mask","Mouth/smoking","Mouth/smokingCigar","Mouth/smokingPipe","Mouth/tongue","Mouth/tongueFly","Mouth/tongueSpider","Mouth/tongueSpiderRed","SpecialFrog/closedEyes","SpecialFrog/croaking","SpecialFrog/inversedEyes","SpecialFrog/peace","SpecialFrog/thirdEye","Trait/blue","Trait/blue(2)","Trait/brown","Trait/cyan","Trait/yellow"]);
 function confirmedStaked(meta){return !!(meta?.stakingKnown&&meta.owner===PAD&&addr(meta.staker)&&meta.staker!==ZERO);}
 function animationAllowed(){return !matchMedia('(prefers-reduced-motion: reduce)').matches;}
-function hasAnimatedTraits(attrs){return Array.isArray(attrs)&&attrs.some(t=>STAKED_GIF_TRAITS.has(t.trait_type+'/'+t.value));}
+// Exact pixel-art composite of the original closedEyes animation and both orders
+// of the original closedEyes/thirdEye morph. The loop and original closed pose are preserved.
+const CLOSED_THIRD_EYE_ANIMATION='data:image/gif;base64,R0lGODlhQABAAPMAAAAAADI1CUtPDUpPDmJpEmJpE8gWCeUZCnqDFpKdGtXiTtvmaOHqguHh4f///wAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQFeAEAACwRABEAHwAfAAAE/xDISSkhY9TN+8VZJ3JXZmqjB15Bm31EapWnCWMyQNdDCYcplmsQ6GFol4KseCreYAhlakg0PgmF7JR3xRQQYGlHwDMubuDwSBAA9c6wRRqR0FYEeIBA0bYiPnN0BQxKWUp4BXhFfGBPaQl1DFFZUQMChkMLGYGQkFmSk38YlwUZTgQLmiaGn6BRoqOlRacXqQsMuLmBBUejpkQfLwg1YV9/PUZVylYmqQQIqsYryUzIVl8LCn8Kcq9I1Mg+Sdx/zqi84kYt3xdRZwgK2vAKzNMBAMkYaV8E3LWqwY4QkZDP2Ktsz+KJE2iKYAlKYeJt04SK2ZB7+AYU2wcHYT+KJTuYtJgA0WCpAf4GqLIiEqOEkvvA1PDxi4hLg682wtpR0wQAVpQ6TSpjkQqho4MQSMLFIR5KlAHoaVoQAQAh+QQFCAAAACwYABMAEQAGAAAEGxDICYKlmLZmdv5W8FXXOJyA4xzqp7IOKZpoBAAh+QQFIAAAACwYABUAEQAFAAAEFxDI2ZqpM2sQ+v7g5DjH+I2lw3ng4AIRACH5BA1AAAAALBkAFAAOAAUAAAQQEMhp2ry44s3lcZ3nfCHwRQAh+QQFCAAAACwAAAAAAQABAAAEAhBEACH5BA1AAAAALBoAFAAOAAUAAAQQEMjZzLy44s2lO513fCHwRQAh+QQFCAAAACwAAAAAAQABAAAEAhBEACH5BA1AAAAALBkAFAAOAAUAAAQQEMhp2ry44s3lcZ3nfCHwRQAh+QQFIAAAACwAAAAAAQABAAAEAhBEACH5BAUIAAAALBgAFQARAAUAAAQZEMg5gh0zazAG2WBIWQG2Ed2AcJ1IEAUQAQA7';
+function traitAnimationSource(type,value){
+ if(type==='SpecialFrog'&&(value==='closedEyes/SpecialFrog/thirdEye'||value==='thirdEye/SpecialFrog/closedEyes'))return CLOSED_THIRD_EYE_ANIMATION;
+ return STAKED_GIF_TRAITS.has(type+'/'+value)?MORPH_ASSETS+type+'/animations/'+encodeURIComponent(value)+'_animation.gif':null;
+}
+function hasAnimatedTraits(attrs){return Array.isArray(attrs)&&attrs.some(t=>!!traitAnimationSource(t.trait_type,t.value));}
 async function animatedLayerCopies(layers,attrs,className){
  let animated=false;
  const result=await Promise.all(layers.map(async layer=>{
   const copy=layer.cloneNode(true);copy.className=className;
   const type=layer.dataset.traitType,value=layer.dataset.traitValue||attrs?.find(t=>t.trait_type===type)?.value;
-  if(!animationAllowed()||!STAKED_GIF_TRAITS.has(type+'/'+value))return copy;
+  const source=animationAllowed()?traitAnimationSource(type,value):null;
+  if(!source)return copy;
   const gif=copy.cloneNode(true);gif.crossOrigin='anonymous';
-  gif.src=MORPH_ASSETS+type+'/animations/'+encodeURIComponent(value)+'_animation.gif';
+  gif.src=source;
   try{await gif.decode();animated=true;return gif;}catch{return copy;}
  }));
  return {layers:result,animated};
