@@ -2643,7 +2643,7 @@ body[data-pond-view] #sold-notice,#mint-info,#mint-select,#mint-retry,#mint-grid
                 <h2 id="pond-heading-title">The Pond</h2>
                 <p class="pond-description">Stake your Fresh Frogs to earn <strong>$FLYZ</strong> over time. Visit <a class="pond-stake-link" href="#pond" data-route="pond">My Pond</a> to stake, claim rewards, or return your frogs to your wallet.</p>
                 <div class="pond-counts" aria-label="Live staking totals"><div><strong id="stat-staked">—</strong><span>Frogs staked</span></div><div><strong id="stat-stakers">—</strong><span>Stakers</span></div></div>
-                <div class="pond-ranking-nav"><a id="pond-rarity-toggle" class="pond-stake-link" href="#home-staked-section" aria-controls="thePad">Rarity Rankings</a> · <a class="pond-stake-link" href="#morphs" data-route="morphs" id="recent-morphs-link">Recent Morphs</a></div>
+                <div class="pond-ranking-nav"><a id="pond-rarity-toggle" class="pond-stake-link" href="#home-staked-section" aria-controls="thePad">Rarity Rankings</a><span id="morph-back-nav" hidden> · <a class="pond-stake-link" href="#home" data-route="home">Staked Frogs</a></span></div>
               </div>
               <span id="feed-title" hidden></span>
               <div id="feed-controls"></div>
@@ -3599,8 +3599,7 @@ async function go(next,push=true,refreshStats=true){
    const section=$('home-staked-section');
    section.querySelector('.pond-counts').style.setProperty('display','none','important');
    section.querySelector('.pond-description').textContent='Latest saved morph per frog, newest first. Select a partner to view it.';
-   const back=$('recent-morphs-link');
-   back.textContent='Staked Frogs';back.dataset.route='home';back.href='#home';
+   $('morph-back-nav').hidden=false;
    const refresh=element('button','frog_button','Refresh');
    refresh.type='button';refresh.onclick=()=>{morphIndexUntil=0;void go('home',false,false)};
    $('feed-controls').append(refresh);
