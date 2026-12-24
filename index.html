@@ -1754,6 +1754,33 @@ footer {
 #thePad .frog_level {text-align:center;line-height:1.5;}
 #thePad .frog_button {margin:0 7px;min-width:100px;}
 #thePad .frogTokenCont {width:auto;height:auto;display:block;}
+/* Two faces share the original tan card and its exact footprint. */
+#thePad .frog_token {position:relative;perspective:900px;}
+#thePad .frogTokenCont,#thePad .frog-card-back {backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .38s ease;}
+#thePad .frogTokenCont {transform:rotateY(0deg);}
+#thePad .frog-card-back {position:absolute;inset:4px;display:flex;flex-direction:column;min-height:0;transform:rotateY(-180deg);pointer-events:none;background:antiquewhite;color:#333;text-align:left;border-radius:4px;}
+#thePad .frog_token.is-flipped .frogTokenCont {transform:rotateY(180deg);pointer-events:none;}
+#thePad .frog_token.is-flipped .frog-card-back {transform:rotateY(0deg);pointer-events:auto;}
+#thePad .frog-card-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:8px 8px 4px;line-height:1.3;text-align:left;}
+#thePad .frog-card-heading-text {display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+#thePad .frog-card-heading .frog_name,#thePad .frog-card-heading .frog_price {float:none;text-align:left;display:block;line-height:1.3;}
+#thePad .frog-card-heading .frog_price {font-weight:600;font-size:12px;color:#333!important;min-height:16px;}
+#thePad .frog-flip-button {appearance:none;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;margin:-2px -3px 0 0;color:#292929;background:transparent;border:0;border-radius:4px;cursor:pointer;box-shadow:none;font:600 24px/1 'Open Sans',sans-serif;touch-action:manipulation;}
+#thePad .frog-flip-button:hover {background:#e8d8bf;}
+#thePad .frog-flip-button:focus-visible {outline:2px solid #365b89;outline-offset:1px;}
+#thePad .frog-activity-title {font:inherit;font-weight:600;color:#333;}
+#thePad .frog-activity-list {flex:1;min-height:0;margin:3px 8px 0;padding:0 3px 0 0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-top:1px solid #b7aa96;}
+#thePad .frog-activity-row {padding:8px 0;border-bottom:1px solid #d3c4ad;line-height:1.35;}
+#thePad .frog-activity-row:last-child {border-bottom:0;}
+#thePad .frog-activity-row-head {display:flex;align-items:baseline;justify-content:space-between;gap:5px;}
+#thePad .frog-activity-kind {font:inherit;font-weight:700;color:#292929;}
+#thePad .frog-activity-date {font:inherit;font-size:11px;color:#56504a;white-space:nowrap;}
+#thePad a.frog-activity-date {text-decoration:underline;text-underline-offset:2px;}
+#thePad .frog-activity-detail {font:inherit;font-size:12px;color:#333;margin-top:3px;overflow-wrap:anywhere;}
+#thePad .frog-activity-state {font:inherit;line-height:1.45;color:#554a3a;padding:12px 1px;}
+#thePad .frog-activity-footer {border-top:1px solid #b7aa96;padding:8px 1px 5px;margin:6px 8px 0;text-align:center;font:inherit;font-weight:600;}
+#thePad .frog-activity-footer a {color:#333;text-decoration:underline;text-underline-offset:2px;}
+@media(prefers-reduced-motion:reduce){#thePad .frogTokenCont,#thePad .frog-card-back{transition:none;}}
 /* The selector only changes the composition around the source-based cards. */
 #layout-switcher {position:sticky;top:0;z-index:10000;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;background:#191d1a;color:#fff;padding:9px 12px;font:12px/1.4 'Open Sans',sans-serif;border-bottom:1px solid #4c5b4e;margin:-12px -12px 24px;}
 #layout-switcher .preview-caption {color:#b9c9bb;margin-left:14px;}
@@ -3478,6 +3505,7 @@ function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source
  renderProperties(card.properties,merged||attrs,meta,card.rarity,saved&&recalculatedMorphRank(saved,merged),saved);applyCardMorph(card,meta,attrs);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
  if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph 🡥');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);if(staked)void morphRecord(meta.id).then(record=>{if(!record&&morphRecords.get(meta.id)?.until>Date.now()&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me&&card.data.staker===me)card.actions.append(morph);});if(owned){const transfer=element('button','frog_button','Transfer');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
+ if(card.activityList&&card.article.classList.contains('is-flipped'))renderFrogActivity(card);
 }
 const cardDetailJobs=[];let cardDetailsActive=0;
 function scheduleCardDetails(card,attrs,version){
@@ -3531,13 +3559,128 @@ function addHomeFrogMarketLinks(article,id){
  }
  article.querySelector('.frog-card-footer').append(group);
 }
+
+const FROG_ACTIVITY_PREFIX='freshfrogs-activity-v1:',FROG_ACTIVITY_TTL=86400000,FROG_ACTIVITY_RETRY=900000;
+const frogActivityCache=new Map(),frogActivityPending=new Map();
+function activityUntil(data){const now=Date.now();return data.unavailable?Math.max(now+60000,Number(data.retryAt)||now+FROG_ACTIVITY_RETRY):Math.max(now+60000,Math.min(now+FROG_ACTIVITY_TTL,(Number(data.asOf)||now)+FROG_ACTIVITY_TTL));}
+function storedFrogActivity(id){
+ let data=frogActivityCache.get(id);
+ if(!data)try{data=JSON.parse(localStorage.getItem(FROG_ACTIVITY_PREFIX+id)||'null');}catch{}
+ return data&&Array.isArray(data.events)?data:null;
+}
+function requestFrogActivity(id){
+ const old=storedFrogActivity(id);if(old&&Number(old.until)>Date.now())return Promise.resolve(old);
+ if(frogActivityPending.has(id))return frogActivityPending.get(id);
+ const promise=(async()=>{
+  let data;try{
+   const r=await fetch(MORPH_URL+'/v2/activity?token='+id,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Activity unavailable');
+   data=await r.json();if(!Array.isArray(data.events))throw Error('Invalid activity');
+  }catch{data={events:old?.events||[],asOf:old?.asOf||0,partial:!!old?.partial,unavailable:true,retryAt:Date.now()+FROG_ACTIVITY_RETRY};}
+  if(data.unavailable&&!data.events.length&&old?.events?.length){data.events=old.events;data.asOf=old.asOf;data.partial=old.partial;}
+  data.until=activityUntil(data);frogActivityCache.set(id,data);
+  try{localStorage.setItem(FROG_ACTIVITY_PREFIX+id,JSON.stringify(data));}catch{}
+  return data;
+ })().finally(()=>frogActivityPending.delete(id));
+ frogActivityPending.set(id,promise);return promise;
+}
+function activityAmount(payment){
+ if(!payment||!/^\d{1,78}$/.test(payment.amount)||!Number.isInteger(payment.decimals)||payment.decimals<0||payment.decimals>36||!/^[A-Z0-9]{1,10}$/.test(payment.symbol))return '';
+ const digits=payment.amount.padStart(payment.decimals+1,'0'),whole=payment.decimals?digits.slice(0,-payment.decimals):digits;
+ let fraction=payment.decimals?digits.slice(-payment.decimals).replace(/0+$/,''):'';
+ // Keep significant digits for very small sales instead of displaying a false zero.
+ if(fraction.length>6)fraction=fraction.slice(0,Math.max(6,fraction.search(/[1-9]/)+3)).replace(/0+$/,'');
+ return whole+(fraction?'.'+fraction:'')+' '+payment.symbol;
+}
+function cachedTransferActivity(t){
+ const from=t?.from?.hash?.toLowerCase(),to=t?.to?.hash?.toLowerCase(),time=transferTimestamp(t);
+ if(!addr(from)||!addr(to)||time===null)return null;
+ const tx=String(t.transaction_hash||t.transaction?.hash||'').toLowerCase(),kind=from===ZERO?'mint':to===PAD?'stake':from===PAD?'unstake':'transfer';
+ return {kind,ts:Math.floor(time/1000),from,to,tx:/^0x[0-9a-f]{64}$/.test(tx)?tx:null};
+}
+function activityRows(card){
+ const id=card.data.id,all=[...(card.activityPayload?.events||[]),...(card.cachedActivityTransfers||[])];
+ const morph=morphRecords.get(id)?.record||morphIndexRecords?.get(id);
+ if(validMorph(morph))all.push({kind:'morph',ts:Math.floor(morph.issuedAt/1000),donor:morph.donorId});
+ // Reuse the already-verified current stake time, if OpenSea omits the custody transfer.
+ const stake=card.data.staker&&stakeDateCache.get(id+':'+card.data.staker);
+ if(Number.isFinite(stake?.ts)&&!all.some(e=>e.kind==='stake'&&Math.abs(e.ts-stake.ts/1000)<5))all.push({kind:'stake',ts:Math.floor(stake.ts/1000),from:card.data.staker,to:PAD});
+ const priority={transfer:0,mint:2,stake:3,unstake:3,sale:4,morph:5},unique=new Map();
+ for(const event of all){
+  if(!Object.hasOwn(priority,event?.kind)||!Number.isFinite(event.ts)||event.ts<=0)continue;
+  const key=(typeof event.tx==='string'&&/^0x[0-9a-f]{64}$/.test(event.tx))?event.tx:[event.kind,event.ts,event.from||'',event.to||'',event.donor||''].join(':');
+  const old=unique.get(key);if(!old||priority[event.kind]>priority[old.kind])unique.set(key,event);
+ }
+ return [...unique.values()].sort((a,b)=>b.ts-a.ts);
+}
+function activityPerson(address,card){
+ if(!addr(address))return '';
+ if(address===PAD)return 'The Pond';if(account===address)return 'You';
+ if(card.owner.dataset.address===address&&card.owner.textContent&&card.owner.textContent!=='—')return card.owner.textContent;
+ return truncateAddress(address);
+}
+function renderFrogActivity(card){
+ if(!card.activityList||!card.article.classList.contains('is-flipped'))return;
+ const list=card.activityList,rows=activityRows(card),scroll=list.scrollTop;list.replaceChildren();
+ const payload=card.activityPayload,labels={sale:'Sold',transfer:'Transferred',mint:'Minted',stake:'Staked',unstake:'Unstaked',morph:'Morphed'};
+ if(!payload)list.append(element('div','frog-activity-state','Loading activity…'));
+ else if(payload.unavailable)list.append(element('div','frog-activity-state',rows.length?'Activity feed unavailable. Showing known history.':'Activity temporarily unavailable.'));
+ else if(!rows.length)list.append(element('div','frog-activity-state','No verified activity found.'));
+ for(const event of rows){
+  const row=element('div','frog-activity-row'),head=element('div','frog-activity-row-head');
+  const amount=event.kind==='sale'?activityAmount(event.payment):'';
+  head.append(element('strong','frog-activity-kind',labels[event.kind]+(amount?' · '+amount:'')));
+  const date=new Date(event.ts*1000),dateLabel=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),hasTx=typeof event.tx==='string'&&/^0x[0-9a-f]{64}$/.test(event.tx);
+  const dateNode=element(hasTx?'a':'span','frog-activity-date',dateLabel);
+  if(hasTx){dateNode.href='https://etherscan.io/tx/'+event.tx;dateNode.target='_blank';dateNode.rel='noopener';dateNode.title='View transaction on Etherscan';}
+  head.append(dateNode);row.append(head);
+  const from=activityPerson(event.from,card),to=activityPerson(event.to,card);
+  const detail=event.kind==='morph'&&valid(event.donor)?'With Frog #'+event.donor:event.kind==='mint'?(to?'To '+to:''):event.kind==='stake'?(from?'By '+from:''):event.kind==='unstake'?(to?'To '+to:''):from&&to?from+' → '+to:to?'To '+to:from?'From '+from:'';
+  if(detail)row.append(element('div','frog-activity-detail',detail));list.append(row);
+ }
+ if(payload?.partial)list.append(element('div','frog-activity-state','Showing recent activity. More history on Etherscan.'));
+ list.scrollTop=scroll;
+}
+function setFrogCardFlipped(card,flipped){
+ const article=card.article,id=card.data.id;
+ article.classList.toggle('is-flipped',flipped);
+ card.front.inert=flipped;card.front.setAttribute('aria-hidden',String(flipped));
+ card.back.inert=!flipped;card.back.setAttribute('aria-hidden',String(!flipped));
+ card.flipButton.setAttribute('aria-expanded',String(flipped));
+ (flipped?card.backButton:card.flipButton).focus({preventScroll:true});
+ if(!flipped)return;
+ // This is the only path that asks for activity. No eager loading or hover lookups.
+ const previous=storedFrogActivity(id);card.activityPayload=previous||null;renderFrogActivity(card);
+ // If the normal staking UI already fetched transfers, reuse them at no additional cost.
+ const known=transferLists.get(id);
+ if(known)void known.then(records=>{if(rows.get(id)!==card)return;card.cachedActivityTransfers=records.map(cachedTransferActivity).filter(Boolean);renderFrogActivity(card);}).catch(()=>{});
+ void requestFrogActivity(id).then(data=>{if(rows.get(id)!==card)return;card.activityPayload=data;renderFrogActivity(card);});
+}
+function attachFrogActivity(card){
+ const {article,data}=card,id=data.id;
+ card.front=article.querySelector('.frogTokenCont');
+ card.flipButton=article.querySelector('.frog-flip-button');
+ const back=element('div','frog-card-back');back.id='activity-'+id;back.inert=true;back.setAttribute('aria-hidden','true');
+ const header=element('div','frog-card-heading'),titles=element('div','frog-card-heading-text');
+ titles.append(element('strong','frog_name','Frog #'+id),element('div','frog-activity-title','Activity'));
+ const backButton=element('button','frog-flip-button','↻');backButton.type='button';backButton.title='Show frog';backButton.setAttribute('aria-label','Return to Frog #'+id+' properties');
+ header.append(titles,backButton);
+ const list=element('div','frog-activity-list');list.setAttribute('aria-live','polite');list.tabIndex=0;
+ const footer=element('div','frog-activity-footer'),link=element('a','','View on Etherscan');
+ link.href='https://etherscan.io/nft/'+NFT+'/'+id;link.target='_blank';link.rel='noopener';footer.append(link);
+ back.append(header,list,footer);article.append(back);
+ Object.assign(card,{back,backButton,activityList:list});
+ card.flipButton.setAttribute('aria-controls',back.id);card.flipButton.setAttribute('aria-expanded','false');
+ card.flipButton.onclick=()=>setFrogCardFlipped(card,true);backButton.onclick=()=>setFrogCardFlipped(card,false);
+}
+
 async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.has(id))return;
  const article=element('div','frog_token');article.id='card-'+id;
  const frog_id=id,frog_name='Frog #'+id,recent_sale='',owner='';
     article.innerHTML =
       '<div class="frogTokenCont">'+
-        '<div style="text-align: left; margin: 8px; height: 16px;">'+
-          '<strong id="frog_'+frog_id+'" class="frog_name">'+frog_name+'</strong><strong id="price_'+frog_id+'" class="frog_price">'+recent_sale+'</strong>'+
+        '<div class="frog-card-heading">'+
+          '<div class="frog-card-heading-text"><strong id="frog_'+frog_id+'" class="frog_name">'+frog_name+'</strong><strong id="price_'+frog_id+'" class="frog_price">'+recent_sale+'</strong></div>'+
+          '<button type="button" class="frog-flip-button" title="Show activity" aria-label="Show activity for Frog #'+frog_id+'">↻</button>'+
         '</div>'+
         '<div class="frog_imgContainer" id="cont_'+frog_id+'" onclick="display_token('+frog_id+')">'+
           //'<img src="'+frog_external+'" class="frog_img"/>'+
@@ -3557,7 +3700,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
  const actions=element('div','frog-card-actions');actions.hidden=true;
  if($('mint-topbar'))addHomeFrogMarketLinks(article,id);
  $('thePad').append(article);
- const card={source,data:source,article,owner:ownerNode,rarity:rarityNode,progress,properties:props,actions};rows.set(id,card);schedulePrice(card,id,version);
+ const card={source,data:source,article,owner:ownerNode,rarity:rarityNode,progress,properties:props,actions};rows.set(id,card);attachFrogActivity(card);schedulePrice(card,id,version);
  const attrs=await traits(id);if(version!==seq||rows.get(id)!==card)return;updateCard(card,source,attrs);
  if(LIVE_API&&page!=='collection')scheduleCardDetails(card,attrs,version);
 }
