@@ -3657,7 +3657,7 @@ function getProgress(el,hours,stakedKnown){
  const description='Next whole $FLYZ in '+next.trim()+' (1 $FLYZ every 1,000 hours per frog)';
  bar.title=description;bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progress toward next $FLYZ');
  bar.setAttribute('aria-valuenow',String(Math.round(percent*10)/10));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuetext',description);bar.append(fill);
- const label=element('div','frog_level','📌 Staked: '+days.toLocaleString()+' day'+(days===1?'':'s'));label.style.color='tomato';
+ const label=element('div','frog_level','📌 '+(hours/FLYZ_HOURS).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' $FLYZ earned');label.style.color='tomato';
  el.append(bar,label);
 }
 function renderMorphNote(progress,morph){
