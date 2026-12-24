@@ -2235,32 +2235,26 @@ body[data-pond-view][data-layout-preview=gallery] #netStatus #collection-stats >
  border:0!important;border-top:1px solid #b7aa96!important;margin:5px 0 0!important;padding:5px 1px 1px!important;
 }
 body[data-pond-view] #pond-wallet-panel #wallet-detail:not([hidden]) {
- box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+ box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;
  width:100%;max-width:none;margin:0!important;padding:0!important;background:transparent;border:0;border-radius:0;box-shadow:none;
 }
-body[data-pond-view] #pond-wallet-panel #claim-rewards,
-body[data-pond-view] #pond-wallet-panel #soft-claim-rewards,
-body[data-pond-view] #pond-wallet-panel #staking-approval {
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;
- width:100%!important;min-width:0;max-width:none;height:42px;min-height:42px;
- margin:0!important;padding:4px!important;background:#4d9856;color:#fff!important;
- border:1px solid #315735!important;border-radius:5px!important;box-shadow:2px 2px rgb(122 122 122 / 18%);
- font:700 13px/1.2 'Open Sans',sans-serif;text-align:center;white-space:normal;cursor:pointer;
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval) {
+ display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;
+ width:auto!important;min-width:0;max-width:none;min-height:32px;height:auto;
+ margin:0!important;padding:5px 9px!important;background:antiquewhite;color:#292929!important;
+ border:1px solid #292929!important;border-radius:5px!important;box-shadow:2px 2px rgb(122 122 122 / 18%);
+ font:700 12px/1.2 'Open Sans',sans-serif;text-align:center;white-space:normal;cursor:pointer;
 }
-body[data-pond-view] #pond-wallet-panel #claim-rewards strong,
-body[data-pond-view] #pond-wallet-panel #soft-claim-rewards strong,
-body[data-pond-view] #pond-wallet-panel #staking-approval strong {font:inherit;color:inherit!important;}
-body[data-pond-view] #pond-wallet-panel #staking-approval {grid-column:1/-1;}
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards) {flex:1 1 120px;order:0;}
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval) strong {font:inherit;color:inherit!important;}
 body[data-pond-view] #pond-wallet-panel :is(#claim-count,#soft-claim-count) {font:600 11px/1.15 "Open Sans",sans-serif;color:inherit;white-space:nowrap;}
+body[data-pond-view] #pond-wallet-panel #staking-approval {order:1;flex:0 0 auto;min-height:28px;padding:4px 9px!important;font-size:11px;}
 body[data-pond-view] #pond-wallet-panel #staking-approval #approval-detail {font-size:10px;font-weight:400;line-height:1.2;color:inherit;}
-body[data-pond-view] #pond-wallet-panel #claim-rewards:hover:not(:disabled),
-body[data-pond-view] #pond-wallet-panel #soft-claim-rewards:hover:not(:disabled),
-body[data-pond-view] #pond-wallet-panel #staking-approval:hover:not(:disabled) {background:#41864a;}
-body[data-pond-view] #pond-wallet-panel #claim-rewards:disabled,
-body[data-pond-view] #pond-wallet-panel #soft-claim-rewards:disabled,
-body[data-pond-view] #pond-wallet-panel #staking-approval:disabled {background:#e7ddcd;border-color:#b7aa96!important;color:#777!important;cursor:default;}
-body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"] {background:#4d9856;border-color:#315735!important;color:#fff!important;}
-body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"]:hover {background:#41864a;}
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval):hover:not(:disabled) {background:#f4e3c9;}
+body[data-pond-view] #pond-wallet-panel :is(#claim-rewards,#soft-claim-rewards,#staking-approval):disabled {background:#e7ddcd;border-color:#b7aa96!important;color:#777!important;cursor:default;}
+body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"] {background:transparent;color:#fff!important;border-color:transparent!important;box-shadow:none;}
+body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"]:hover {text-decoration:underline;}
+body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="approved"] #approval-detail {display:none;}
 body[data-pond-view] #pond-wallet-panel #staking-approval[data-status="unknown"] {background:antiquewhite;border-color:#292929!important;color:#333!important;}
 body[data-pond-view] #pond-wallet-panel #console-pre {color:white;font-size:13px;line-height:1.5;margin:8px auto 0;}
 body[data-pond-view] #pond-wallet-panel #console-pre:empty {display:none;}
@@ -2361,6 +2355,7 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #morph-partners{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:138px;overflow:auto;margin-top:8px;}
 #morph-receipt .morph-partner{padding:2px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;}
 #morph-partners img{display:block;width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;border:0;margin:0;border-radius:0;}
+#morph-cost-details{margin:9px 0 5px;border-top:1px solid #b7aa96;padding-top:6px;}#morph-cost-details div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;}#morph-cost-details dt,#morph-cost-details dd{margin:0;}#morph-cost-details dd{font-weight:700;}
 #morph-receipt .morph-note{margin:10px 0 6px;font-size:12px;}
 #morph-message{margin:6px 0;padding:6px 8px;border-radius:4px;background:#fff2d3;border:1px solid #b59b63;color:#795a25;overflow-wrap:anywhere;}
 #morph-receipt[data-state=confirmed] #morph-message{background:#e1f0d7;border-color:#7aab74;color:#315735;}
@@ -2612,7 +2607,8 @@ body:not([data-pond-view]) #thisheader.mint-station:has(#mint-grid:not([hidden])
  <div class="receipt-head"><strong id="morph-title">Morph Frog</strong><span id="morph-account"></span></div>
  <div class="morph-result"><figure><img id="morph-art" alt="Morph preview"><figcaption id="morph-caption"></figcaption></figure><div id="morph-traits"></div></div>
  <div id="morph-picker"><form id="morph-form"><label for="morph-donor">Partner frog</label><div><input id="morph-donor" type="number" min="1" max="4040" required placeholder="Frog ID"><button type="submit">Preview</button></div></form><div id="morph-partners"></div></div>
- <p class="morph-note">Appears only while staked. Your NFT stays unchanged. No gas fee.</p>
+ <dl id="morph-cost-details"><div><dt>Morph cost</dt><dd>5 $FLYZ</dd></div><div><dt>Soft balance</dt><dd id="morph-balance">—</dd></div><div><dt>Balance after morph</dt><dd id="morph-after">—</dd></div></dl>
+ <p class="morph-note">Uses soft-claimed $FLYZ only. Your NFT stays unchanged. No gas fee.</p>
  <p id="morph-message" role="status"></p>
  <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
 </dialog>
@@ -2721,7 +2717,7 @@ if(!isHome){
   const node=home.querySelector(selector).cloneNode(true);document.getElementById(slot).replaceWith(node);
  }
  const stats=document.querySelector('#original-layout #collection-stats');
- stats.insertAdjacentHTML('beforeend','<div class="pond-wallet-stat" hidden><dt>Owned</dt><dd id="wallet-owned">—</dd></div><div class="pond-wallet-stat" hidden><dt>Staked</dt><dd id="wallet-counts">—</dd></div><div class="pond-wallet-stat" hidden><dt>Soft-claimed $FLYZ</dt><dd id="wallet-flyz">—</dd></div>');
+ stats.insertAdjacentHTML('beforeend','<div class="pond-wallet-stat" hidden><dt>Owned</dt><dd id="wallet-owned">—</dd></div><div class="pond-wallet-stat" hidden><dt>Staked</dt><dd id="wallet-counts">—</dd></div><div class="pond-wallet-stat" hidden><dt>Soft $FLYZ balance</dt><dd id="wallet-flyz">—</dd></div>');
  const stakeLink=document.querySelector('#original-layout .intro-copy [data-route="pond"]');
  if(stakeLink){stakeLink.removeAttribute('data-route');stakeLink.addEventListener('click',e=>{e.preventDefault();document.getElementById('connect-wallet').scrollIntoView({behavior:'smooth',block:'center'});});}
 }
@@ -3161,7 +3157,13 @@ function applyCardMorph(card,meta,attrs){
  });
 }
 function morphMessage(v){
- return ["Fresh Frogs: save site morph","Website: https://freshfrogs.github.io","Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: pond-blend-v1","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+ return ["Fresh Frogs: save site morph","Website: https://freshfrogs.github.io","Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: pond-blend-v1","Cost: 5 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+}
+function morphFunds(){
+ const v=softView?.who===account?softView:null,ready=!!v?.verified&&!v.refresh&&v.balance>=MORPH_COST;
+ $('morph-balance').textContent=v?.verified?flyzText(v.balance):'—';
+ $('morph-after').textContent=ready?flyzText(v.balance-MORPH_COST):'—';
+ return {ready,message:!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':v.balance<MORPH_COST?'Soft claim at least 5 $FLYZ to morph.':''};
 }
 function morphStatus(msg,state=''){const d=$('morph-receipt');d.dataset.state=state;$('morph-message').textContent=msg;$('morph-message').hidden=!msg;}
 async function startMorph(id){
@@ -3176,7 +3178,7 @@ async function startMorph(id){
  const gallery=$('morph-partners');gallery.replaceChildren();
  for(const partner of donors){const btn=element('button','morph-partner');btn.type='button';btn.title='Use Frog #'+partner;btn.append(originalImage(partner),element('span','','#'+partner));btn.onclick=()=>{$('morph-donor').value=partner;void previewMorph(partner);};gallery.append(btn);}
  gallery.hidden=!donors.length;
- morphStatus('Choose another frog you own. Each staked frog can morph once.');if(!d.open)d.showModal();
+ const funds=morphFunds();morphStatus(funds.ready?'Choose another frog you own. Each staked frog can morph once.':funds.message);if(!d.open)d.showModal();
 }
 async function verifyMorphPair(draft,donor){
  if(!draft||account!==draft.who||!valid(donor)||donor===draft.base)throw Error('Choose two different frogs from your wallet.');
@@ -3199,11 +3201,12 @@ async function previewMorph(donor){
   if(morphDraft!==draft||draft.version!==version||!$('morph-receipt').open)return;
   draft.donor=donor;draft.appearance=appearance;$('morph-art').src=appearance.image;$('morph-caption').textContent='#'+draft.base+' + #'+donor;
   const props=$('morph-traits');props.replaceChildren(...appearance.attrs.map(t=>element('div','',(t.trait_type==='Frog/subset'?'Subset':t.trait_type)+': '+t.value.replaceAll('/',' / '))));
-  morphStatus('');$('morph-save').disabled=false;
+  const funds=morphFunds();morphStatus(funds.message);$('morph-save').disabled=!funds.ready;
  }catch(e){if(morphDraft===draft&&draft.version===version){const card=rows.get(draft.base);$('morph-art').src=card?.article.querySelector('.frogImg3')?.src||art(draft.base);$('morph-caption').textContent='Frog #'+draft.base;$('morph-traits').replaceChildren();morphStatus(walletMessage(e,'Preview unavailable for this pair. Try another frog.'),'error');}}
 }
 async function saveMorph(){
  const draft=morphDraft;if(!draft?.appearance||draft.busy||txBusy||account!==draft.who)return;
+ const funds=morphFunds();if(!funds.ready){morphStatus(funds.message,'error');return;}
  draft.busy=true;txBusy=true;$('morph-save').disabled=true;$('morph-cancel').disabled=true;$('morph-picker').hidden=true;
  try{
   await activeAccount(draft.who);
@@ -3217,14 +3220,15 @@ async function saveMorph(){
   const r=await fetch(MORPH_URL+'/v2/morph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v),signal:AbortSignal.timeout(30000)});
   const j=await r.json();
   if(r.status===409){const saved=await fetch(MORPH_URL+'/v2/morphs?tokens='+draft.base).then(x=>x.json()).catch(()=>null);const record=saved?.morphs?.find(validMorph);if(record){cacheMorph(draft.base,record);const card=rows.get(draft.base);if(card)updateCard(card,card.data,card.attrs);reorderMorphCards();}morphStatus('This frog has already morphed.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';return;}
-  if(!r.ok||!j.ok||!validMorph(j.morph)||j.morph.baseId!==draft.base)throw Error(j.error||'Could not save this morph.');
+  if(!r.ok||!j.ok||!validMorph(j.morph)||j.morph.baseId!==draft.base){if(r.status===402||r.status===422){morphIndexUntil=0;softRecordCache.delete(draft.who);if(walletData?.rewardsWei!=null)await syncSoftBalance(draft.who,walletData.rewardsWei,walletSeq);}throw Error(j.error||'Could not save this morph.');}
   cacheMorph(draft.base,j.morph);reorderMorphCards();
+  if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;softView={...softView,balance:BigInt(j.balanceWei),spent:softView.marked-BigInt(j.balanceWei)};paintSoftBalance(softView);$('morph-after').textContent=flyzText(softView.balance);}
   const card=rows.get(draft.base);if(card){const data=await morphLive(draft.base).catch(()=>card.data);if(rows.get(draft.base)===card)updateCard(card,{...data,hours:card.data.hours},card.attrs);}
   for(const im of document.querySelectorAll('img[data-frog="'+draft.base+'"]'))void setMorphImage(im,draft.base);
   if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(m)$('morph-art').src=m.image;
    $('morph-caption').textContent='#'+j.morph.baseId+' + #'+j.morph.donorId;
-   morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
- }catch(e){if(morphDraft===draft&&$('morph-receipt').open){morphStatus(walletMessage(e,'Could not save this morph.'),'error');$('morph-save').disabled=!draft.appearance;$('morph-picker').hidden=false;}}
+   morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved. 5 $FLYZ used.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
+ }catch(e){if(morphDraft===draft&&$('morph-receipt').open){morphStatus(walletMessage(e,'Could not save this morph.'),'error');$('morph-save').disabled=!draft.appearance||!morphFunds().ready;$('morph-picker').hidden=false;}}
  finally{draft.busy=false;txBusy=false;if(morphDraft===draft)$('morph-cancel').disabled=false;}
 }
 $('morph-form').addEventListener('submit',e=>{e.preventDefault();void previewMorph(Number($('morph-donor').value));});
@@ -3878,8 +3882,8 @@ function wholeFlyz(raw){
  try{const n=BigInt(raw);return n>=0n?{whole:(n/10n**18n).toLocaleString('en-US'),claimable:n>0n}:null;}catch{return null;}
 }
 
-const FLYZ_UNIT=10n**18n,FLYZ_TOKEN='0xd71d2f57819ae4be6924a36591ec6c164e087e63';
-const softRecordCache=new Map(),softRecordPending=new Map(),softReconciled=new Map(),softRedeemed=new Set();
+const FLYZ_UNIT=10n**18n,MORPH_COST=5n*FLYZ_UNIT,FLYZ_TOKEN='0xd71d2f57819ae4be6924a36591ec6c164e087e63';
+const softRecordCache=new Map(),softRecordPending=new Map(),softReconciled=new Map(),softRedeemed=new Set(),softClaimProofs=new Map();
 let softView=null,softViewVersion=0;
 function validSoftRecord(r,who){return !!r&&r.version===1&&r.wallet===who&&typeof r.balanceWei==='string'&&/^\d{1,78}$/.test(r.balanceWei)&&Number.isSafeInteger(r.epoch)&&r.epoch>=0&&/^0x[0-9a-f]+$/i.test(r.block)&&/^0x[0-9a-f]{64}$/.test(r.revision);}
 function wholeRewardWei(raw){try{return BigInt(raw)/FLYZ_UNIT*FLYZ_UNIT;}catch{return 0n;}}
@@ -3901,29 +3905,39 @@ function decodeSoftState(raw){
  if(!Number.isSafeInteger(epoch)||epoch<0)throw Error('Invalid staking checkpoint.');
  return {epoch,unclaimed};
 }
+async function paidSoft(record){
+ if(!record)return 0n;
+ const index=await getMorphIndex();if(!index)throw Error('Morph balance unavailable.');
+ const cycle=record.cycle||record.revision;
+ let spent=0n;for(const m of index.values())if(m.wallet===record.wallet&&m.creditCycle===cycle&&m.costWei===MORPH_COST.toString())spent+=MORPH_COST;
+ return spent;
+}
+function softResult(record,marked,available,spent,verified,refresh=false,claimTx=null){
+ return {record,marked,spent,balance:marked>spent?marked-spent:0n,available,verified,refresh,claimTx};
+}
 async function resolveSoftBalance(who,rewardsWei){
  const available=wholeRewardWei(rewardsWei),record=await softRecord(who);
- if(!record||softRedeemed.has(record.revision))return {record,balance:0n,available,verified:true};
- const saved=BigInt(record.balanceWei);
- let state;try{state=decodeSoftState(await publicCall(PAD,'9168ae72',who));}catch{return {record,balance:0n,available,verified:false};}
- if(state.epoch===record.epoch)return {record,balance:saved>available?available:saved,available,verified:true};
- if(state.epoch<record.epoch)return {record,balance:0n,available,verified:false};
- // The verified staking contract preserves unclaimed rewards on stake/withdraw.
- // A lower checkpoint balance proves redemption; otherwise check the indexed FLYZ
- // transfer only when that on-chain checkpoint changed.
- if(state.unclaimed<saved){softRedeemed.add(record.revision);return {record,balance:0n,available,verified:true};}
- const key=record.revision+':'+state.epoch;let checked=softReconciled.get(key);
- if(!checked||checked.until<Date.now()){
-  if(!HAS_ALCHEMY)return {record,balance:0n,available,verified:false};
-  try{
-   const query={fromBlock:'0x'+(BigInt(record.block)+1n).toString(16),toBlock:'latest',fromAddress:PAD,toAddress:who,contractAddresses:[FLYZ_TOKEN],category:['erc20'],excludeZeroValue:true,maxCount:'0x1',order:'desc'};
-   const result=await json(ALCHEMY_RPC+encodeURIComponent(ALCHEMY_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:rpcCounter++,method:'alchemy_getAssetTransfers',params:[query]})},8000);
-   if(!Array.isArray(result?.result?.transfers))throw Error('Reward history unavailable.');
-   checked={redeemed:result.result.transfers.length>0,until:Date.now()+60000};softReconciled.set(key,checked);
-  }catch{return {record,balance:0n,available,verified:false};}
+ if(!record)return softResult(null,0n,available,0n,true);
+ if(softRedeemed.has(record.revision))return softResult(record,0n,available,0n,true,true,softClaimProofs.get(record.revision));
+ const saved=BigInt(record.balanceWei);let state;
+ try{state=decodeSoftState(await publicCall(PAD,'9168ae72',who));}catch{return softResult(record,0n,available,0n,false,true);}
+ const marked=saved>available?available:saved;
+ if(state.epoch<record.epoch)return softResult(record,0n,available,0n,false,true);
+ if(state.epoch!==record.epoch){
+  if(state.unclaimed<saved){softRedeemed.add(record.revision);return softResult(record,0n,available,0n,true,true);}
+  const key=record.revision+':'+state.epoch;let checked=softReconciled.get(key);
+  if(!checked||checked.until<Date.now()){
+   if(!HAS_ALCHEMY)return softResult(record,0n,available,0n,false,true);
+   try{
+    const query={fromBlock:'0x'+(BigInt(record.block)+1n).toString(16),toBlock:'latest',fromAddress:PAD,toAddress:who,contractAddresses:[FLYZ_TOKEN],category:['erc20'],excludeZeroValue:true,maxCount:'0x1',order:'desc'};
+    const result=await json(ALCHEMY_RPC+encodeURIComponent(ALCHEMY_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:rpcCounter++,method:'alchemy_getAssetTransfers',params:[query]})},8000);
+    if(!Array.isArray(result?.result?.transfers))throw Error('Reward history unavailable.');
+    checked={redeemed:result.result.transfers.length>0,tx:result.result.transfers[0]?.hash,until:Date.now()+60000};softReconciled.set(key,checked);
+   }catch{return softResult(record,0n,available,0n,false,true);}
+  }
+  if(checked.redeemed){softRedeemed.add(record.revision);if(checked.tx)softClaimProofs.set(record.revision,checked.tx);return softResult(record,0n,available,0n,true,true,checked.tx);}
  }
- if(checked.redeemed){softRedeemed.add(record.revision);return {record,balance:0n,available,verified:true};}
- return {record,balance:saved>available?available:saved,available,verified:true};
+ try{return softResult(record,marked,available,await paidSoft(record),true,state.epoch!==record.epoch||marked<saved);}catch{return softResult(record,marked,available,0n,false,true);}
 }
 function paintRewardButtons(raw){
  const reward=wholeFlyz(raw),button=$('claim-rewards');
@@ -3932,12 +3946,12 @@ function paintRewardButtons(raw){
 }
 function paintSoftBalance(view){
  const amount=$('wallet-flyz'),button=$('soft-claim-rewards');if(!amount||!button)return;
- const validView=!!view&&view.who===account,delta=validView?view.available-view.balance:0n;
+ const validView=!!view&&view.who===account,delta=validView?view.available-view.marked:0n;
  amount.textContent=validView&&view.verified?(view.balance/FLYZ_UNIT).toLocaleString('en-US'):'—';
- amount.title=validView?(view.verified?'Soft-claimed rewards recorded on Fresh Frogs, not tokens in your Ethereum wallet.':'Previous soft balance could not be verified. Soft Claim can record the current available total.'):'Checking saved soft claim balance';
- $('soft-claim-count').textContent=validView?flyzText(delta):'—';
+ amount.title=validView?(view.verified?'Soft-claimed rewards minus successful morph costs. Not tokens in your Ethereum wallet.':'Previous soft balance could not be verified. Soft Claim can refresh the current total.'):'Checking saved soft claim balance';
+ $('soft-claim-count').textContent=validView?(delta<=0n&&view.refresh&&view.available>0n?'Refresh':flyzText(delta)):'—';
  button.title=validView&&view.verified?'Record '+flyzText(delta)+' of newly earned rewards with a gas-free signature':'Record the currently available reward total with a gas-free signature';
- button.disabled=!account||!validView||delta<=0n;
+ button.disabled=!account||!validView||view.available<=0n||(delta<=0n&&!view.refresh);
 }
 async function syncSoftBalance(who,raw,version){
  const check=++softViewVersion;
@@ -3956,7 +3970,7 @@ function renderWalletStats(owned,staked,rewardsWei){
  paintRewardButtons(rewardsWei);
  if($('soft-claim-rewards')){
   if(!account||rewardsWei==null){softViewVersion++;softView=null;paintSoftBalance(null);}
-  else{paintSoftBalance(softView?.who===account?{...softView,available:wholeRewardWei(rewardsWei),balance:softView.balance>wholeRewardWei(rewardsWei)?wholeRewardWei(rewardsWei):softView.balance}:null);void syncSoftBalance(account,rewardsWei,walletSeq);}
+  else{paintSoftBalance(softView?.who===account?{...softView,available:wholeRewardWei(rewardsWei),marked:softView.marked>wholeRewardWei(rewardsWei)?wholeRewardWei(rewardsWei):softView.marked,balance:softView.balance>wholeRewardWei(rewardsWei)?wholeRewardWei(rewardsWei):softView.balance}:null);void syncSoftBalance(account,rewardsWei,walletSeq);}
  }
 }
 async function loadWallet(version){
@@ -4134,13 +4148,13 @@ async function readAction(draft){
 async function readSoftAction(draft){
  await activeAccount(draft.who);
  const rewards=BigInt(await callWallet(PAD,SIG.rewards,draft.who));
- const view=await resolveSoftBalance(draft.who,rewards.toString()),delta=view.available-view.balance;
- if(delta<=0n)throw Error('No new whole $FLYZ available to soft claim.');
+ const view=await resolveSoftBalance(draft.who,rewards.toString()),delta=view.available-view.marked;
+ if(view.available<=0n||(delta<=0n&&!view.refresh))throw Error('No new whole $FLYZ available to soft claim.');
  return {...view,delta,rewards,who:draft.who};
 }
 function showSoftSnapshot(draft,view){
- draft.soft=view;$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=flyzText(view.available);
- $('action-note').textContent=view.verified?'Records earned rewards in your Pond. No gas fee. Tokens remain in the staking contract.':'Previous balance could not be verified. This records the current total, not an additional token balance. No gas fee.';
+ draft.soft=view;$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=view.verified?flyzText(view.available>view.spent?view.available-view.spent:0n):'—';
+ $('action-note').textContent=view.verified?'Records earned rewards in your Pond. Previous morph costs stay deducted. No gas fee.':'Previous balance could not be verified. This records the current total, not an additional token balance. No gas fee.';
 }
 async function runSoftClaim(draft){
  if(!actionCurrent(draft)||txBusy||draft.state!=='ready')return;
@@ -4148,7 +4162,7 @@ async function runSoftClaim(draft){
  try{
   const view=await readSoftAction(draft);if(!actionCurrent(draft))return;
   if(!draft.soft||view.available!==draft.soft.available||view.delta!==draft.soft.delta){showSoftSnapshot(draft,view);actionFeedback(draft,'ready','Rewards updated. Review the new amount.');return;}
-  const v={wallet:draft.who,amountWei:view.available.toString(),issuedAt:Date.now(),nonce:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
+  const v={wallet:draft.who,amountWei:view.available.toString(),claimTx:view.claimTx||undefined,issuedAt:Date.now(),nonce:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
   const hex='0x'+Array.from(new TextEncoder().encode(softClaimMessage(v)),n=>n.toString(16).padStart(2,'0')).join('');
   if(!actionCurrent(draft)||draft.state!=='submitting')return;
   v.signature=await walletRequest('personal_sign',[hex,draft.who]);await activeAccount(draft.who);
@@ -4158,10 +4172,11 @@ async function runSoftClaim(draft){
   const j=await r.json();if(!r.ok||!j.ok||!validSoftRecord(j.record,draft.who)){if(r.status===409)softRecordCache.delete(draft.who);throw Error(j.error||'Could not save soft claim.');}
   cacheSoftRecord(draft.who,j.record);
   if(account===draft.who){softViewVersion++;const actual=BigInt(j.availableWei),saved=BigInt(j.record.balanceWei),available=wholeRewardWei(actual);
-   softView={who:draft.who,record:j.record,balance:saved>available?available:saved,available,verified:true};paintSoftBalance(softView);paintRewardButtons(actual);
+   let spent=0n,verified=true;try{spent=await paidSoft(j.record);}catch{verified=false;}
+   softView={who:draft.who,...softResult(j.record,saved>available?available:saved,available,spent,verified)};paintSoftBalance(softView);paintRewardButtons(actual);
    if(walletData)walletData.rewardsWei=actual.toString();
   }
-  if(actionCurrent(draft)){$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=flyzText(j.record.balanceWei);actionFeedback(draft,'confirmed','Soft claim saved. No gas fee paid.');}
+  if(actionCurrent(draft)){$('action-amount').textContent=flyzText(view.delta);$('action-soft-balance').textContent=softView?.verified?flyzText(softView.balance):'—';actionFeedback(draft,'confirmed','Soft claim saved. No gas fee paid.');}
  }catch(e){actionFeedback(draft,'error',walletMessage(e,'Soft claim could not be saved.'));}
  finally{txBusy=false;}
 }
@@ -4213,7 +4228,7 @@ async function runAction(draft){
   if(!done){actionFeedback(draft,'pending','Still pending. Check Etherscan before trying again.');return;}
   actionFeedback(draft,'confirmed',action==='transfer'?'Frog transferred.':'$FLYZ claimed.');
   if(action==='transfer'){liveCache.delete(id);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');if(account===who)await go('pond',false);}
-  else if(account===who){const old=softRecordCache.get(who)?.record;if(old)softRedeemed.add(old.revision);softViewVersion++;softView=null;paintSoftBalance(null);await loadWallet(seq);}
+  else if(account===who){const old=softRecordCache.get(who)?.record;if(old){softRedeemed.add(old.revision);if(draft.hash)softClaimProofs.set(old.revision,draft.hash);}softViewVersion++;softView=null;paintSoftBalance(null);await loadWallet(seq);}
  }catch(e){actionFeedback(draft,draft.hash?'failed':'error',walletMessage(e,'Transaction could not be completed.'));}
  finally{txBusy=false;}
 }
