@@ -438,8 +438,8 @@ async function saveSoftClaim(request,env){
 }
 
 
- // One small shared ranking, refreshed no more than once every six hours.
-const TOP_KEY="holders:top:v1",TOP_TTL=21600000,TOP_RETRY=3600000;
+ // One small shared ranking, refreshed no more than once every 24 hours.
+const TOP_KEY="holders:top:v1",TOP_TTL=86400000,TOP_RETRY=21600000;
 const GIVEAWAY="0xceed98bf7f53f87e6ba701b8fd9d426a2d28b359";
 const SCOUT_API="https://eth.blockscout.com/api/v2";
 let topFlight=null;
@@ -527,7 +527,7 @@ async function publicTopHolders(request,env,ctx){
   if(snapshot?.checkedAt&&ctx?.waitUntil)ctx.waitUntil(refresh());else snapshot=await refresh();
  }
  const result=response({rows:snapshot?.rows||[],asOf:snapshot?.checkedAt||null},snapshot?.checkedAt?200:503);
- result.headers.set("Cache-Control","public, max-age="+(snapshot?.checkedAt?3600:900));
+ result.headers.set("Cache-Control","public, max-age="+(snapshot?.checkedAt?Math.max(60,Math.min(21600,Math.ceil((Number(snapshot.retryAt||0)-Date.now())/1000))):900));
  if(cache&&ctx?.waitUntil)ctx.waitUntil(cache.put(edgeKey,result.clone()).catch(()=>{}));
  return result;
 }
