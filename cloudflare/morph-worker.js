@@ -5,7 +5,9 @@ const SITE = "https://freshfrogs.github.io";
 const ZERO = "0x" + "0".repeat(40);
 const ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 const RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth-mainnet.g.alchemy.com/public"];
-const MAX_AGE = 300000, ALGO = "pond-blend-v1";
+const MAX_AGE = 300000, ALGO = "pond-blend-v1", MORPH_COST = 5n*10n**18n;
+const FLYZ_TOKEN = "0xd71d2f57819ae4be6924a36591ec6c164e087e63";
+const savingWallets=new Set(),savingFrogs=new Set();
 const isId = n => Number.isInteger(n) && n >= 1 && n <= 4040;
 const isAddress = s => typeof s === "string" && /^0x[0-9a-f]{40}$/.test(s);
 const word = n => typeof n === "string" && n.startsWith("0x") ? n.slice(2).padStart(64,"0") : BigInt(n).toString(16).padStart(64,"0");
@@ -17,7 +19,7 @@ function response(body,status=200,legacy=false){
 }
 function fail(message,status=400){const error=new Error(message);error.status=status;throw error;}
 function morphMessage(v){
- return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+ return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Staked frog: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Cost: 5 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
 }
 async function rpc(calls){
  for(const endpoint of RPCS){
@@ -26,7 +28,7 @@ async function rpc(calls){
    if(!res.ok)continue;
    const json=await res.json();if(!Array.isArray(json))continue;
    const values=calls.map((_,i)=>json.find(x=>x.id===i+1));
-   if(values.every(x=>x&&typeof x.result==="string"&&!x.error))return values.map(x=>x.result);
+   if(values.every(x=>x&&(typeof x.result==="string"||calls[x.id-1]?.[0]==="eth_getTransactionReceipt"&&x.result&&typeof x.result==="object")&&!x.error))return values.map(x=>x.result);
   }catch{}
  }
  fail("Ethereum verification is temporarily unavailable. Please retry.",503);
@@ -44,18 +46,21 @@ async function verifyIntent(v,signature){
  const r=signature.slice(2,66),s=signature.slice(66,130);
  let recovery=parseInt(signature.slice(130),16);if(recovery===0||recovery===1)recovery+=27;
  if((recovery!==27&&recovery!==28)||BigInt("0x"+r)===0n||BigInt("0x"+r)>=ORDER||BigInt("0x"+s)===0n||BigInt("0x"+s)>ORDER/2n)fail("Invalid wallet signature.",401);
- const [signer,baseOwner,baseStaker,donorOwner,donorStaker]=await rpc([
+ const [signer,baseOwner,baseStaker,donorOwner,donorStaker,reward,state]=await rpc([
   call("0x0000000000000000000000000000000000000001",hash+word(recovery)+r+s,block),
   call(COLLECTION,"0x6352211e"+word(v.baseId),block),
   call(STAKING,"0x94067045"+word(v.baseId),block),
   call(COLLECTION,"0x6352211e"+word(v.donorId),block),
-  call(STAKING,"0x94067045"+word(v.donorId),block)
+  call(STAKING,"0x94067045"+word(v.donorId),block),
+  call(STAKING,"0xf854a27f"+word(v.wallet),block),
+  call(STAKING,"0x9168ae72"+word(v.wallet),block)
  ]);
  if(signer==="0x"||addressResult(signer)!==v.wallet)fail("Wallet signature does not match.",401);
  if(addressResult(baseOwner)!==STAKING||addressResult(baseStaker)!==v.wallet)fail("You must have this frog staked in your wallet.",403);
  const donor=addressResult(donorOwner);
  if(donor!==v.wallet&&(donor!==STAKING||addressResult(donorStaker)!==v.wallet))fail("The partner frog must be owned or staked by your wallet.",403);
- return hash.toLowerCase();
+ if(!/^0x[0-9a-f]{64}$/i.test(reward))fail("Invalid rewards response.",503);
+ return {revision:hash.toLowerCase(),available:BigInt(reward),epoch:decodeSoftEpoch(state)};
 }
 function validateIntent(body){
  if(!body||typeof body!=="object"||Array.isArray(body))fail("Invalid morph request.");
@@ -88,18 +93,37 @@ async function saveMorph(request,env){
  const raw=await request.text();if(raw.length>8192)fail("Morph request is too large.",413);
  let body;try{body=JSON.parse(raw)}catch{fail("Invalid JSON.")}
  const v=validateIntent(body);
- // One save per main frog. Use the existing record, not another verification service.
- if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
- const revision=await verifyIntent(v,v.signature);
- const key=prefix(v.baseId)+String(9999999999999-v.issuedAt).padStart(13,"0")+":"+revision.slice(2);
- const record={version:2,algo:ALGO,baseId:v.baseId,donorId:v.donorId,wallet:v.wallet,issuedAt:v.issuedAt,revision};
- // Recheck after wallet verification to avoid ordinary overlapping saves.
- if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
- await env.MORPHS.put(key,JSON.stringify({...record,signature:v.signature,nonce:v.nonce}),{metadata:record});
- await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(record));
- // Invalidate the shared public snapshot only when a morph is saved.
- try{await env.MORPHS.delete(MORPH_INDEX_KEY)}catch{}
- return response({ok:true,morph:record});
+ // Serialize ordinary overlapping requests in this Worker instance.
+ if(savingWallets.has(v.wallet)||savingFrogs.has(v.baseId))fail("Another morph is being saved. Please wait.",429);
+ savingWallets.add(v.wallet);savingFrogs.add(v.baseId);
+ try{
+  if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
+  const soft=await readSoftRecord(env,v.wallet);
+  if(!soft||BigInt(soft.balanceWei)<MORPH_COST)fail("You need 5 soft-claimed $FLYZ to morph.",402);
+  const {revision,available,epoch}=await verifyIntent(v,v.signature);
+  if(epoch!==soft.epoch||available<BigInt(soft.balanceWei))fail("Staking rewards changed. Refresh your Soft Claim first.",422);
+  const creditCycle=soft.cycle||soft.revision;
+  // Count successful paid morph records, never preview requests or failed saves.
+  // One collection metadata scan on an actual signed morph; no additional debit write.
+  const paid=new Map();let cursor;
+  do{
+   const page=await env.MORPHS.list({prefix:"v2:morph:",limit:1000,cursor});
+   for(const {metadata:m} of page.keys)if(validRecord(m,m?.baseId)&&m.wallet===v.wallet&&m.creditCycle===creditCycle&&m.costWei===MORPH_COST.toString())paid.set(m.baseId,m);
+   cursor=page.list_complete?undefined:page.cursor;
+  }while(cursor);
+  const remaining=BigInt(soft.balanceWei)-BigInt(paid.size)*MORPH_COST;
+  if(remaining<MORPH_COST)fail("You need 5 soft-claimed $FLYZ to morph.",402);
+  if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
+  const currentSoft=await readSoftRecord(env,v.wallet);
+  if(currentSoft?.revision!==soft.revision)fail("Soft balance changed. Refresh and try again.",422);
+  const key=prefix(v.baseId)+String(9999999999999-v.issuedAt).padStart(13,"0")+":"+revision.slice(2);
+  const record={version:2,algo:ALGO,baseId:v.baseId,donorId:v.donorId,wallet:v.wallet,issuedAt:v.issuedAt,revision,costWei:MORPH_COST.toString(),creditCycle};
+  // The canonical successful morph IS the charge. Secondary caches are best effort.
+  await env.MORPHS.put(key,JSON.stringify({...record,signature:v.signature,nonce:v.nonce}),{metadata:record});
+  try{await env.MORPHS.put(currentKey(v.baseId),JSON.stringify(record))}catch{}
+  try{await env.MORPHS.delete(MORPH_INDEX_KEY)}catch{}
+  return response({ok:true,morph:record,balanceWei:(remaining-MORPH_COST).toString()});
+ }finally{savingWallets.delete(v.wallet);savingFrogs.delete(v.baseId);}
 }
 
 // One shared snapshot replaces separate public KV reads for every card.
@@ -344,6 +368,13 @@ function decodeSoftEpoch(raw){
  const epoch=Number(BigInt("0x"+raw.slice(66,130)));if(!Number.isSafeInteger(epoch)||epoch<0)fail("Invalid staking checkpoint.",503);
  return epoch;
 }
+// A claim transfer is only looked up on a changed checkpoint when a reset is ambiguous.
+async function confirmedRewardClaim(tx,wallet,prior,block){
+ if(typeof tx!=="string"||!/^0x[0-9a-f]{64}$/i.test(tx))return false;
+ const [receipt]=await rpc([["eth_getTransactionReceipt",[tx]]]);
+ return receipt.status==="0x1"&&BigInt(receipt.blockNumber)>BigInt(prior.block)&&BigInt(receipt.blockNumber)<=BigInt(block)&&Array.isArray(receipt.logs)&&receipt.logs.some(log=>
+  log.address?.toLowerCase()===FLYZ_TOKEN&&log.topics?.[0]?.toLowerCase()==="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"&&log.topics?.[1]?.toLowerCase()==="0x"+word(STAKING)&&log.topics?.[2]?.toLowerCase()==="0x"+word(wallet)&&BigInt(log.data)>0n);
+}
 async function saveSoftClaim(request,env){
  if(request.headers.get("Origin")&&request.headers.get("Origin")!==SITE)fail("Invalid website origin.",403);
  if(Number(request.headers.get("Content-Length")||0)>4096)fail("Soft claim request too large.",413);
@@ -374,7 +405,12 @@ async function saveSoftClaim(request,env){
  if(prior&&prior.issuedAt>=v.issuedAt)fail("A newer soft claim is already saved. Refresh and try again.",409);
  if(prior&&prior.epoch===epoch&&BigInt(prior.balanceWei)>=requested)return response({ok:true,record:prior,availableWei});
  // Store an absolute, bounded total rather than adding a delta: repeats cannot mint credits.
- const record={version:1,wallet:v.wallet,balanceWei:requested.toString(),epoch,block:block.toLowerCase(),issuedAt:v.issuedAt,revision};
+ let cycle=prior?.cycle||prior?.revision||revision;
+ if(prior&&prior.epoch!==epoch){
+  const unclaimed=BigInt("0x"+stakerState.slice(130,194));
+  if(unclaimed<BigInt(prior.balanceWei)||await confirmedRewardClaim(v.claimTx,v.wallet,prior,block))cycle=revision;
+ }
+ const record={version:1,wallet:v.wallet,balanceWei:requested.toString(),epoch,block:block.toLowerCase(),issuedAt:v.issuedAt,revision,cycle};
  await env.MORPHS.put(softKey(v.wallet),JSON.stringify(record));
  return response({ok:true,record,availableWei});
 }
@@ -397,7 +433,7 @@ export default {
     if(!/^\d+(,\d+)*$/.test(raw)||raw.length>100)fail("Supply a comma-separated list of token IDs.");
     const ids=[...new Set(raw.split(",").map(Number))];
     if(ids.length>16||ids.some(id=>!isId(id)))fail("Supply up to 16 valid frog IDs.");
-    const records=await Promise.all(ids.map(id=>latest(env,id)));
+    const records=await Promise.all(ids.map(async id=>await latest(env,id)||await newestRevision(env,id)));
     return response({morphs:records.filter(Boolean)});
    }
    if(request.method==="POST"&&path==="/v2/morph")return await saveMorph(request,env);
