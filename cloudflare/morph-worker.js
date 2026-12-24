@@ -439,7 +439,7 @@ async function saveSoftClaim(request,env){
 
 
  // One small shared ranking, refreshed no more than once every 24 hours.
-const TOP_KEY="holders:top:v1",TOP_TTL=86400000,TOP_RETRY=21600000;
+const TOP_KEY="holders:top:v2",TOP_TTL=86400000,TOP_RETRY=21600000;
 const GIVEAWAY="0xceed98bf7f53f87e6ba701b8fd9d426a2d28b359";
 const SCOUT_API="https://eth.blockscout.com/api/v2";
 let topFlight=null;
@@ -448,7 +448,7 @@ async function scoutPage(path,params={}){
  const url=new URL(SCOUT_API+path);
  for(const [key,value] of Object.entries(params))if(value!==null&&["string","number"].includes(typeof value))url.searchParams.set(key,String(value));
  const r=await fetch(url.href,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});
- if(!r.ok)throw Error("Public NFT index unavailable");
+ if(!r.ok)throw Error("Public NFT index HTTP "+r.status);
  const data=await r.json();if(!Array.isArray(data.items))throw Error("Invalid NFT index");
  return data;
 }
@@ -514,7 +514,7 @@ async function refreshTopHolders(env,old){
   if(!rows.length)throw Error("Empty holder rankings");
   const names=await Promise.all(rows.map(r=>publicProfile(env,r.address).catch(()=>null)));
   snapshot={rows:rows.map((r,i)=>({...r,name:names[i]})),checkedAt:Date.now(),retryAt:Date.now()+TOP_TTL};
- }catch{snapshot={rows:old?.rows||[],checkedAt:old?.checkedAt||null,retryAt:Date.now()+TOP_RETRY};}
+ }catch(error){const message=String(error?.message||"Ranking unavailable").slice(0,120);console.warn("Top holders:",message);snapshot={rows:old?.rows||[],checkedAt:old?.checkedAt||null,retryAt:Date.now()+TOP_RETRY,error:message};}
  try{await env.MORPHS.put(TOP_KEY,JSON.stringify(snapshot))}catch{}
  return snapshot;
 }
@@ -526,7 +526,7 @@ async function publicTopHolders(request,env,ctx){
   const refresh=()=>{if(!topFlight)topFlight=refreshTopHolders(env,snapshot).finally(()=>{topFlight=null;});return topFlight;};
   if(snapshot?.checkedAt&&ctx?.waitUntil)ctx.waitUntil(refresh());else snapshot=await refresh();
  }
- const result=response({rows:snapshot?.rows||[],asOf:snapshot?.checkedAt||null},snapshot?.checkedAt?200:503);
+ const result=response({rows:snapshot?.rows||[],asOf:snapshot?.checkedAt||null,...(!snapshot?.checkedAt&&snapshot?.error?{error:snapshot.error}:{})},snapshot?.checkedAt?200:503);
  result.headers.set("Cache-Control","public, max-age="+(snapshot?.checkedAt?Math.max(60,Math.min(21600,Math.ceil((Number(snapshot.retryAt||0)-Date.now())/1000))):900));
  if(cache&&ctx?.waitUntil)ctx.waitUntil(cache.put(edgeKey,result.clone()).catch(()=>{}));
  return result;
