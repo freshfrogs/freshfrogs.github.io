@@ -2508,6 +2508,14 @@ body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy {padding-top:45px;}
  body[data-layout-preview=gallery] #netStatus .front-intro .intro-copy h1 {margin:8px auto 9px;}
 }
+</style><style id="staked-trait-animations">
+#thePad .frog_imgContainer .frog-animated-stack {position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;}
+#thePad .frog_imgContainer .frog-animated-layer {position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;image-rendering:pixelated;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;}
+#frog-viewer #viewer-art.viewer-animated .viewer-layer-stack {visibility:visible;}
+@media(prefers-reduced-motion:reduce) {
+ #thePad .frog-animated-stack {display:none!important;}
+ #frog-viewer #viewer-art.viewer-animated:not(.traits-lifted) .viewer-layer-stack {visibility:hidden;}
+}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
@@ -2794,7 +2802,7 @@ function revealPreview(id,mode='frog'){
  viewerMode=mode;
  const dlg=frogViewer, artBox=$('viewer-art');
  dlg.dataset.imageOnly=mode==='frog'?'true':'false';
- artBox.classList.remove('viewer-layered','traits-lifted');artBox.removeAttribute('tabindex');artBox.removeAttribute('role');artBox.removeAttribute('aria-pressed');artBox.removeAttribute('aria-label');
+ artBox.classList.remove('viewer-layered','viewer-animated','traits-lifted');artBox.removeAttribute('tabindex');artBox.removeAttribute('role');artBox.removeAttribute('aria-pressed');artBox.removeAttribute('aria-label');
  dlg.style.backgroundImage=mode==='morph'?'url("'+art(id)+'")':'none';
  if(mode==='frog'||mode==='base'){
   const original=originalImage(id);original.className='viewer-original';original.loading='eager';original.draggable=false;artBox.replaceChildren(original);artBox.setAttribute('role','button');artBox.setAttribute('aria-label','Toggle floating traits for Frog #'+id);artBox.setAttribute('aria-pressed','false');artBox.tabIndex=0;
@@ -3009,7 +3017,7 @@ async function clientApi(path){
 }
 const api=async path=>clientApi(path);
 
-function originalImage(id){const im=element('img');im.src=art(id);im.alt='Frog #'+id;im.loading='lazy';im.decoding='async';im.onerror=()=>{im.onerror=null;im.src='https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/'+id+'.png'};return im}
+function originalImage(id){const im=element('img');im.crossOrigin='anonymous';im.src=art(id);im.alt='Frog #'+id;im.loading='lazy';im.decoding='async';im.onerror=()=>{im.onerror=null;im.src='https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/'+id+'.png'};return im}
 for(const [id,attrs] of Object.entries(EMBEDDED_META))metadata.set(Number(id),attrs);
 rarity=COLLECTION_COUNTS;const initialized=Promise.resolve();LIVE_API=true;
 async function traits(id){if(metadata.has(id))return metadata.get(id);try{const r=await fetch('https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/main/frog/json/'+id+'.json',{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();const j=await r.json();if(!Array.isArray(j.attributes))throw Error();metadata.set(id,j.attributes);return j.attributes}catch{return null}}
@@ -3151,7 +3159,7 @@ async function buildMorphAppearance(base,donor){
   const attrs=morphTraits(a,b);
   if(!attrs.some(t=>t.trait_type==='Frog'||t.trait_type==='SpecialFrog'))throw Error('Frog artwork unavailable.');
   const layers=await Promise.all(attrs.filter(t=>!(t.trait_type==='Trait'&&/(^|\/)natural$/i.test(t.value))).map(async t=>{
-   const img=await loadMorphImage(morphLayerPath(t));img.dataset.traitType=t.trait_type;return img;
+   const img=await loadMorphImage(morphLayerPath(t));img.dataset.traitType=t.trait_type;img.dataset.traitValue=t.value;return img;
   }));
   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d',{willReadFrequently:true});
   if(!ctx)throw Error('Canvas unavailable');
@@ -3180,22 +3188,26 @@ async function setMorphImage(im,id){
 }
 function image(id){const im=originalImage(id);void setMorphImage(im,id);return im;}
 async function drawEffectiveViewer(box,original,id){
- const m=await effectiveMorph(id);if(original.parentNode!==box)return;
- if(!m){void drawViewerSprite(box,original,id);return;}
+ const known=rows.get(id)?.data||liveCache.get(id)?.value;
+ const m=await effectiveMorph(id,known);if(original.parentNode!==box)return;
+ if(!m){void drawViewerSprite(box,original,id,confirmedStaked(known)&&animationAllowed()&&hasAnimatedTraits(metadata.get(id)));return;}
  original.src=m.image;const stack=element('div','viewer-layer-stack');stack.style.backgroundColor=m.background;stack.setAttribute('aria-hidden','true');
- for(const layer of m.layers){const im=layer.cloneNode(true);im.className='viewer-trait-layer';stack.append(im);}
- box.append(stack);box.classList.add('viewer-layered');box.tabIndex=0;
+ const rendered=await animatedLayerCopies(m.layers,m.attrs,'viewer-trait-layer');
+ if(original.parentNode!==box)return;
+ stack.append(...rendered.layers);box.append(stack);box.classList.add('viewer-layered');box.classList.toggle('viewer-animated',rendered.animated);box.tabIndex=0;
 }
 function applyCardMorph(card,meta,attrs){
  const version=(card.morphVersion||0)+1;card.morphVersion=version;const im=card.article.querySelector('.frogImg3');
+ if(!confirmedStaked(meta))im?.parentElement?.querySelector('.frog-animated-stack')?.remove();
  if((meta.stakingKnown&&(!meta.staker||meta.owner!==PAD))||(!meta.stakingKnown&&meta.owner&&!meta.staker&&!meta.vault)){if(im?.dataset.morphed){im.src=art(meta.id);delete im.dataset.morphed;}return;}
  void effectiveMorph(meta.id,meta).then(m=>{
   if(rows.get(meta.id)!==card||version!==card.morphVersion)return;
-  if(!m){if(im?.dataset.morphed){im.src=art(meta.id);delete im.dataset.morphed;}return;}
+  if(!m){if(im?.dataset.morphed){im.src=art(meta.id);delete im.dataset.morphed;}void renderStakedCardAnimation(card,meta,attrs,version);return;}
   if(im){im.src=m.image;im.dataset.morphed='true';}
   const record=morphRecords.get(meta.id)?.record||morphIndexRecords?.get(meta.id);
   renderProperties(card.properties,m.attrs,meta,card.rarity,record&&recalculatedMorphRank(record,m.attrs));
   renderMorphNote(card.progress,record);
+  void renderStakedCardAnimation(card,meta,m.attrs,version,m);
  });
 }
 function morphMessage(v){
@@ -4333,31 +4345,67 @@ async function buildInteractiveFrogLayers(id,className){
  return Promise.all(entries.map(type=>new Promise((resolve,reject)=>{
    const value=map[type],key=type+'/'+value;
    if(!/^[A-Za-z0-9()_ -]+$/.test(value)){reject(Error('Invalid trait'));return;}
-   const img=new Image();img.className=className;img.dataset.traitType=type;img.alt='';img.draggable=false;img.setAttribute('aria-hidden','true');
+   const img=new Image();img.crossOrigin='anonymous';img.className=className;img.dataset.traitType=type;img.dataset.traitValue=value;img.alt='';img.draggable=false;img.setAttribute('aria-hidden','true');
    img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Trait artwork unavailable'));
    img.src=EMBEDDED_LAYERS[key]||'https://raw.githubusercontent.com/freshfrogs/freshfrogs.github.io/1bde0bcf958faf3b39367267b09defbf8ec92f94/the-pond/'+type+'/'+encodeURIComponent(value)+'.png';
  })));
 }
-async function drawViewerSprite(artBox,original,id){
+// Original archived animations, selected by the exact trait type and value.
+const STAKED_GIF_TRAITS=new Set(["Accessory/goldDollarChain","Accessory/silverEthChain","Eyes/circleNightVision","Eyes/circleShadesPurple","Eyes/circleShadesRed","Eyes/shades","Eyes/shadesPurple","Eyes/shadesThreeD","Eyes/shadesWhite","Frog/blueDartFrog","Frog/blueTreeFrog","Frog/brownTreeFrog","Frog/goldenDartFrog","Frog/redEyedTreeFrog","Mouth/mask","Mouth/smoking","Mouth/smokingCigar","Mouth/smokingPipe","Mouth/tongue","Mouth/tongueFly","Mouth/tongueSpider","Mouth/tongueSpiderRed","SpecialFrog/closedEyes","SpecialFrog/croaking","SpecialFrog/inversedEyes","SpecialFrog/peace","SpecialFrog/thirdEye","Trait/blue","Trait/blue(2)","Trait/brown","Trait/cyan","Trait/yellow"]);
+function confirmedStaked(meta){return !!(meta?.stakingKnown&&meta.owner===PAD&&addr(meta.staker)&&meta.staker!==ZERO);}
+function animationAllowed(){return !matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function hasAnimatedTraits(attrs){return Array.isArray(attrs)&&attrs.some(t=>STAKED_GIF_TRAITS.has(t.trait_type+'/'+t.value));}
+async function animatedLayerCopies(layers,attrs,className){
+ let animated=false;
+ const result=await Promise.all(layers.map(async layer=>{
+  const copy=layer.cloneNode(true);copy.className=className;
+  const type=layer.dataset.traitType,value=layer.dataset.traitValue||attrs?.find(t=>t.trait_type===type)?.value;
+  if(!animationAllowed()||!STAKED_GIF_TRAITS.has(type+'/'+value))return copy;
+  const gif=copy.cloneNode(true);gif.crossOrigin='anonymous';
+  gif.src=MORPH_ASSETS+type+'/animations/'+encodeURIComponent(value)+'_animation.gif';
+  try{await gif.decode();animated=true;return gif;}catch{return copy;}
+ }));
+ return {layers:result,animated};
+}
+async function verifiedOriginalSprite(original,id,className){
+ const [layers]=await Promise.all([buildInteractiveFrogLayers(id,className),original.decode()]);
+ // Preserve the original composition and its exact background before replacing any trait.
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable');
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(original,0,0,64,64);
+ const p=ctx.getImageData(0,0,64,64).data;
+ if(p[3]!==255)throw Error('Unknown original background');
+ const background='rgb('+p[0]+','+p[1]+','+p[2]+')';
+ ctx.clearRect(0,0,64,64);ctx.fillStyle=background;ctx.fillRect(0,0,64,64);
+ for(const layer of layers)ctx.drawImage(layer,0,0,64,64);
+ const reconstructed=ctx.getImageData(0,0,64,64).data;
+ if(!p.every((v,i)=>v===reconstructed[i]))throw Error('Original art differs from its trait layers');
+ return {layers,background};
+}
+async function drawViewerSprite(artBox,original,id,animate=false){
  try{
-  const [layers]=await Promise.all([buildInteractiveFrogLayers(id,'viewer-trait-layer'),original.decode()]);
+  const sprite=await verifiedOriginalSprite(original,id,'viewer-trait-layer');
+  const rendered=animate?await animatedLayerCopies(sprite.layers,metadata.get(id),'viewer-trait-layer'):{layers:sprite.layers,animated:false};
   if(original.parentNode!==artBox)return;
-  // Verify the reconstruction at the native sprite resolution before using it.
-  // The exact original NFT color is sampled from its own image, never guessed.
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable');
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(original,0,0,64,64);
-  const pixels=ctx.getImageData(0,0,64,64),p=pixels.data;
-  if(p[3]!==255)throw Error('Unknown original background');
-  const color='rgb('+p[0]+','+p[1]+','+p[2]+')';
-  ctx.clearRect(0,0,64,64);ctx.fillStyle=color;ctx.fillRect(0,0,64,64);
-  for(const layer of layers)ctx.drawImage(layer,0,0,64,64);
-  const reconstructed=ctx.getImageData(0,0,64,64).data;
-  if(!p.every((v,i)=>v===reconstructed[i]))throw Error('Original art differs from its trait layers');
-  if(original.parentNode!==artBox)return;
-  const stack=element('div','viewer-layer-stack');stack.style.backgroundColor=color;stack.setAttribute('aria-hidden','true');
-  stack.append(...layers);artBox.append(stack);artBox.classList.add('viewer-layered');artBox.tabIndex=0;
- }catch{/* Display the untouched original NFT if its exact layers cannot be verified. */}
+  const stack=element('div','viewer-layer-stack');stack.style.backgroundColor=sprite.background;stack.setAttribute('aria-hidden','true');
+  stack.append(...rendered.layers);artBox.append(stack);artBox.classList.add('viewer-layered');artBox.classList.toggle('viewer-animated',rendered.animated);artBox.tabIndex=0;
+ }catch{/* Display the untouched original NFT if exact layers cannot be verified. */}
+}
+async function renderStakedCardAnimation(card,meta,attrs,version,morph=null){
+ const im=card.article.querySelector('.frogImg3'),box=im?.parentElement;
+ if(!box)return;
+ const old=box.querySelector('.frog-animated-stack');
+ if(!confirmedStaked(meta)||!animationAllowed()||!hasAnimatedTraits(attrs)){old?.remove();return;}
+ const key=JSON.stringify(attrs);
+ if(old?.dataset.traits===key)return;
+ old?.remove();
+ try{
+  const sprite=morph||await verifiedOriginalSprite(im,meta.id,'frog-animated-layer');
+  const rendered=await animatedLayerCopies(sprite.layers,attrs,'frog-animated-layer');
+  if(!rendered.animated||rows.get(meta.id)!==card||card.morphVersion!==version||!confirmedStaked(card.data)||im.parentElement!==box)return;
+  const stack=element('div','frog-animated-stack');stack.dataset.traits=key;stack.setAttribute('aria-hidden','true');stack.style.backgroundColor=sprite.background;
+  stack.append(...rendered.layers);box.querySelector('.frog-animated-stack')?.remove();box.append(stack);
+ }catch{/* Static original or morphed image remains visible if any asset cannot load. */}
 }
 async function drawMintSprite(figure,id){
  const stack=figure.querySelector('.mint-layer-stack');
