@@ -194,6 +194,17 @@ function traitSrc(trait, value) {
 
 // Build a frog card DOM element (not yet in DOM).
 // After appending to DOM, call loadFrogTraits(tokenId, canvasEl) to layer the images.
+let customRarityPromise;
+function loadCustomRarityRanks() {
+  if (!customRarityPromise) {
+    customRarityPromise = fetch('/frog/rarity-ranks.json?v=2')
+      .then(function(res) { if (!res.ok) throw new Error('Rarity data unavailable'); return res.json(); })
+      .then(function(data) { return data.ranks || {}; })
+      .catch(function() { customRarityPromise = null; return {}; });
+  }
+  return customRarityPromise;
+}
+
 function buildFrogCard({ tokenId, label, price, osLink }) {
   const osHref = osLink || ('https://opensea.io/assets/ethereum/' + CONTRACT_ADDRESS + '/' + tokenId);
   const esHref = 'https://etherscan.io/token/' + CONTRACT_ADDRESS + '?a=' + tokenId;
@@ -244,6 +255,16 @@ function buildFrogCard({ tokenId, label, price, osLink }) {
   }
 
   info.appendChild(top);
+
+  const rarityEl = document.createElement('div');
+  rarityEl.className = 'frog-card-label';
+  info.appendChild(rarityEl);
+  loadCustomRarityRanks().then(function(ranks) {
+    const rank = ranks[String(tokenId)];
+    if (Number.isInteger(rank) && rank > 0) {
+      rarityEl.textContent = 'Rarity Rank #' + rank.toLocaleString('en-US') + ' / 4,040';
+    }
+  });
 
   if (label) {
     const labelEl = document.createElement('div');
