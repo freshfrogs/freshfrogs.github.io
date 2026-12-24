@@ -3631,7 +3631,7 @@ function renderProperties(node,attrs,meta,rarityNode,morphRank=null){
  rarityNode.dataset.tier=tier;
  const title=rank?(morphRank?'Estimated morphed rarity rank #':'OpenSea rarity rank #')+rank.toLocaleString('en-US')+' · '+tier.charAt(0).toUpperCase()+tier.slice(1)+(morphRank?' (site-only, based on merged traits)':' (cached snapshot)'):'OpenSea rank not yet available';
  rarityNode.title=title;rarityNode.setAttribute('aria-label',title);
- if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const l=document.createDocumentFragment();l.append((t.trait_type==='Frog/subset'?'Subset':t.trait_type)+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=t.value;l.append(frog);}else l.append(t.value);node.append(l,document.createElement('br'))}
+ if(!attrs){node.append(element('div','','Traits unavailable'));}else for(const t of attrs){const value=String(t.value).split('/').filter(part=>part!=='SpecialFrog').join('/');const l=document.createDocumentFragment();l.append((t.trait_type==='Frog/subset'?'Subset':t.trait_type)+': ');if(['Frog','SpecialFrog'].includes(t.trait_type)){const frog=document.createElement('frog');frog.textContent=value;l.append(frog);}else l.append(value);node.append(l,document.createElement('br'))}
 }
 
 const profileNames=new Map(),profileQueue=new Map(),PROFILE_PREFIX='freshfrogs-profile-v1:';let profileTimer=null;
