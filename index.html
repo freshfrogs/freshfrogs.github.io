@@ -2457,6 +2457,8 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #action-receipt #action-soft-option {background:antiquewhite;}
 #action-receipt #action-soft-option:hover:not(:disabled) {background:#f4e3c9;}
 #action-receipt .receipt-buttons:has(#action-confirm[hidden]) #action-close,#approval-receipt .receipt-buttons:has(#approval-receipt-confirm[hidden]) #approval-receipt-cancel{grid-column:1/-1;}
+#stake-receipt .receipt-buttons:has(#stake-approve-all:not([hidden])){grid-template-columns:minmax(0,1fr);}
+#stake-receipt .receipt-buttons #stake-approve-all{grid-column:1/-1;grid-row:1;min-width:0;max-width:100%;width:100%;box-sizing:border-box;white-space:normal;}
 #stake-receipt .receipt-buttons:has(#stake-approve-all:not([hidden])) #stake-receipt-close{grid-column:1/-1;grid-row:2;}
 #morph-receipt .morph-result{margin:0 0 10px;}
 #morph-receipt #morph-partners img{border-radius:0;}
@@ -2721,7 +2723,7 @@ body[data-pond-view] #sold-notice,#mint-info,#mint-select,#mint-retry,#mint-grid
   <div><dt>Staking contract</dt><dd><a id="approval-contract-link" target="_blank" rel="noopener noreferrer">Etherscan</a></dd></div>
  </dl>
  <span id="approval-contract-address" hidden></span>
- <p id="approval-receipt-note">A one-time gas fee approves the staking contract for all your current and future Fresh Frogs. You can then stake any number of frogs without approving again unless you revoke access. Staking transactions still require gas.</p>
+ <p id="approval-receipt-note">A one-time gas fee is required to approve the staking contract.</p>
  <p id="approval-message" role="status" aria-live="polite" hidden></p>
  <a id="approval-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan</a>
  <div class="receipt-buttons">
@@ -4225,7 +4227,7 @@ function renderStakeReceipt(draft,state,message=''){
  $('stake-approval-row').hidden=withdraw;
  $('stake-receipt-approval').textContent=withdraw?'—':!context?'Checking…':context.all?'Approved for all frogs':'Not approved';
  $('stake-receipt-permission').hidden=withdraw||state==='confirmed'||!mayApprove;
- $('stake-receipt-permission').textContent='A one-time gas fee approves the staking contract for all your current and future Fresh Frogs. You can then stake any number of frogs without approving again unless you revoke access. Staking transactions still require gas.';
+ $('stake-receipt-permission').textContent='A one-time gas fee is required to approve the staking contract.';
  stakeReceiptMessage(draft,message,state);
 }
 async function checkStakeReceipt(draft,message=''){
