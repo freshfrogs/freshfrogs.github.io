@@ -1753,6 +1753,8 @@ footer {
 #thePad .frog_imgContainer {box-sizing:content-box;padding:0!important;margin:8px auto!important;width:128px!important;height:128px!important;}
 #thePad .frogImg3 {box-sizing:content-box;width:128px!important;height:128px!important;max-width:128px!important;max-height:128px!important;margin:0!important;padding:0!important;border:0!important;border-radius:100%!important;}
 #thePad .trait_list,#thePad .properties {font:inherit;text-align:left;box-sizing:content-box;overflow-wrap:normal;}
+#thePad .frog-morph-row {display:block;text-align:left;margin:0 0 3px;line-height:1.4;}
+#thePad [id^="staked_"]:not(:empty) + .trait_list {margin-top:8px;}
 #thePad .frog-morph-note {font:inherit;font-weight:400;color:inherit;text-align:left;margin:0;line-height:inherit;overflow-wrap:anywhere;}
 #thePad .frog-morph-link {display:inline!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;text-decoration:underline;text-underline-offset:2px;box-shadow:none!important;cursor:pointer;}
 #thePad .frog-rarity-value {float:right;font-weight:700;color:#222!important;white-space:nowrap;font-size:inherit;}
@@ -3663,7 +3665,8 @@ function getProgress(el,hours,stakedKnown){
 function renderMorphNote(progress,morph){
  const heading=progress.parentElement.querySelector('.frog-properties-heading');
  if(!heading)return;
- heading.replaceChildren(element('strong','','Properties'));
+ const previous=heading.parentElement.querySelector('.frog-morph-row');
+ if(previous)previous.remove();
  if(validMorph(morph)){const note=element('span','frog-morph-note'),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append('🍄 ',element('strong','','Morphed: '),link);
  if(morphFeed&&Number.isFinite(Number(morph.issuedAt))){
   const date=new Date(Number(morph.issuedAt));
@@ -3672,7 +3675,7 @@ function renderMorphNote(progress,morph){
    time.dateTime=date.toISOString();note.append(time);
   }
  }
- heading.replaceChildren(note);}
+ const row=element('div','frog-morph-row');row.append(note);heading.before(row);}
 }
 function renderProperties(node,attrs,meta,rarityNode,morphRank=null){
  node.replaceChildren();
