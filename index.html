@@ -1753,7 +1753,7 @@ footer {
 #thePad .frog_imgContainer {box-sizing:content-box;padding:0!important;margin:8px auto!important;width:128px!important;height:128px!important;}
 #thePad .frogImg3 {box-sizing:content-box;width:128px!important;height:128px!important;max-width:128px!important;max-height:128px!important;margin:0!important;padding:0!important;border:0!important;border-radius:100%!important;}
 #thePad .trait_list,#thePad .properties {font:inherit;text-align:left;box-sizing:content-box;overflow-wrap:normal;}
-#thePad .frog-morph-note {font-size:small;font-weight:700;color:#333;text-align:center;margin:2px 4px 3px;line-height:1.5;overflow-wrap:anywhere;}
+#thePad .frog-morph-note {font:inherit;font-weight:400;color:inherit;text-align:left;margin:0;line-height:inherit;overflow-wrap:anywhere;}
 #thePad .frog-morph-link {display:inline!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;text-decoration:underline;text-underline-offset:2px;box-shadow:none!important;cursor:pointer;}
 #thePad .frog-rarity-value {float:right;font-weight:700;color:#222!important;white-space:nowrap;font-size:inherit;}
 #thePad .frog-card-footer {display:flex;align-items:center;justify-content:space-between;gap:5px;margin:4px 8px 0;padding:8px 0 0;border-top:1px solid #b7aa96;min-height:30px;text-align:left;}
@@ -3252,7 +3252,7 @@ function applyCardMorph(card,meta,attrs){
   if(im){im.src=m.image;im.dataset.morphed='true';}
   const record=morphRecords.get(meta.id)?.record||morphIndexRecords?.get(meta.id);
   renderProperties(card.properties,m.attrs,meta,card.rarity,record&&recalculatedMorphRank(record,m.attrs));
-  renderMorphNote(card.progress,record);
+  renderMorphNote(card.properties,record);
   void renderStakedCardAnimation(card,meta,m.attrs,version,m);
  });
 }
@@ -3662,7 +3662,7 @@ function getProgress(el,hours,stakedKnown){
 }
 function renderMorphNote(progress,morph){
  progress.querySelector('.frog-morph-note')?.remove();
- if(validMorph(morph)){const note=element('div','frog-morph-note','🍄 Morphed with '),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append(link);
+ if(validMorph(morph)){const note=element('div','frog-morph-note','Morphed: '),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append(link);
  if(morphFeed&&Number.isFinite(Number(morph.issuedAt))){
   const date=new Date(Number(morph.issuedAt));
   if(Number.isFinite(date.getTime())){
@@ -3719,7 +3719,7 @@ function setCardOwner(card,owner){
 function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);setCardOwner(card,owner);card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'📌 Staked':'📌 Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';label.style.color='tomato';card.progress.append(label);}
  const saved=morphRecords.get(meta.id)?.record||morphIndexRecords?.get(meta.id)||null;
  const merged=saved&&EMBEDDED_META[saved.baseId]&&EMBEDDED_META[saved.donorId]?morphTraits(EMBEDDED_META[saved.baseId],EMBEDDED_META[saved.donorId]):null;
- renderProperties(card.properties,merged||attrs,meta,card.rarity,saved&&recalculatedMorphRank(saved,merged));renderMorphNote(card.progress,saved);applyCardMorph(card,meta,attrs);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
+ renderProperties(card.properties,merged||attrs,meta,card.rarity,saved&&recalculatedMorphRank(saved,merged));renderMorphNote(card.properties,saved);applyCardMorph(card,meta,attrs);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
  if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);void morphRecord(meta.id).then(record=>{if(!record&&morphRecords.get(meta.id)?.until>Date.now()&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me&&ownsMorphFrog(card.data,me)){if(owned&&card.actions.lastElementChild!==action)card.actions.insertBefore(morph,card.actions.lastElementChild);else card.actions.append(morph);}});if(owned){const transfer=element('button','frog_button','Transfer 🡥');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
  if(card.activityList&&card.article.classList.contains('is-flipped'))renderFrogActivity(card);
@@ -3902,10 +3902,10 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
         '<div class="frog_imgContainer" id="cont_'+frog_id+'" onclick="display_token('+frog_id+')">'+
           //'<img src="'+frog_external+'" class="frog_img"/>'+
         '</div>'+
-        '<div id="staked_'+frog_id+'"></div>'+
         '<div id="traits_'+frog_id+'" class="trait_list">'+
           '<strong>Properties</strong><strong class="frog-rarity-value" id="rarity_'+frog_id+'">—</strong><div id="prop_'+frog_id+'" class="properties"></div>'+
         '</div>'+
+        '<div id="staked_'+frog_id+'"></div>'+
         '<div class="frog-card-footer"><div class="frog-card-owner">Owned by: <a id="owner_'+frog_id+'" target="_blank" rel="noopener">—</a></div></div>'+
       '</div>';
  article.querySelector('#price_'+id).textContent=source.price||'';const picture=article.querySelector('#cont_'+id);
