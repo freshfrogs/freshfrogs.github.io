@@ -2477,7 +2477,7 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 
 /* Original collection ranks and compact recurring reward progress. */
 #thePad .frog-rarity-value{display:inline-block;flex:0 0 auto;box-sizing:border-box;padding:0 4px;border:1px solid currentColor;border-radius:4px;font:400 13px/1.4 'Open Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:transparent;color:#51483b!important;}
-#thePad .frog-rarity-value[data-tier=legendary]{color:#925000!important;}
+#thePad .frog-rarity-value[data-tier=legendary]{color:#b01865!important;}
 #thePad .frog-rarity-value[data-tier=epic]{color:#7526a6!important;}
 #thePad .frog-rarity-value[data-tier=rare]{color:#145aa0!important;}
 #thePad .frog-rarity-value[data-tier=common]{color:#51483b!important;}
@@ -3911,14 +3911,14 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
       '<div class="frogTokenCont">'+
         '<div class="frog-card-heading">'+
           '<div class="frog-card-heading-text"><strong id="frog_'+frog_id+'" class="frog_name">'+frog_name+'</strong></div>'+
-          '<strong id="price_'+frog_id+'" class="frog_price">'+recent_sale+'</strong>'+
+          '<span class="frog-rarity-value" id="rarity_'+frog_id+'">—</span>'+
         '</div>'+
         '<div class="frog_imgContainer" id="cont_'+frog_id+'" onclick="display_token('+frog_id+')">'+
           //'<img src="'+frog_external+'" class="frog_img"/>'+
         '</div>'+
         '<div id="staked_'+frog_id+'"></div>'+
         '<div id="traits_'+frog_id+'" class="trait_list">'+
-          '<div class="frog-properties-row"><span class="frog-properties-heading"><strong>Properties</strong></span><span class="frog-rarity-value" id="rarity_'+frog_id+'">—</span></div><div id="prop_'+frog_id+'" class="properties"></div>'+
+          '<div class="frog-properties-row"><span class="frog-properties-heading"><strong>Properties</strong></span><strong id="price_'+frog_id+'" class="frog_price">'+recent_sale+'</strong></div><div id="prop_'+frog_id+'" class="properties"></div>'+
         '</div>'+
         '<div class="frog-card-footer"><div class="frog-card-owner">Owned by: <a id="owner_'+frog_id+'" target="_blank" rel="noopener">—</a></div></div>'+
       '</div>';
