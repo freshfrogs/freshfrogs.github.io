@@ -3657,12 +3657,14 @@ function getProgress(el,hours,stakedKnown){
  const description='Next whole $FLYZ in '+next.trim()+' (1 $FLYZ every 1,000 hours per frog)';
  bar.title=description;bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progress toward next $FLYZ');
  bar.setAttribute('aria-valuenow',String(Math.round(percent*10)/10));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuetext',description);bar.append(fill);
- const label=element('div','frog_level','Staked: '+Math.floor(hours/FLYZ_HOURS).toLocaleString('en-US')+' FLYZ earned');
+ const label=element('div','frog_level','STAKED: '+Math.floor(hours/FLYZ_HOURS).toLocaleString('en-US')+' $FLYZ');
  el.append(bar,label);
 }
 function renderMorphNote(progress,morph){
- progress.querySelector('.frog-morph-note')?.remove();
- if(validMorph(morph)){const note=element('div','frog-morph-note'),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append('🍄 ',element('strong','','Morphed: '),link);
+ const heading=progress.parentElement.querySelector('.frog-properties-heading');
+ if(!heading)return;
+ heading.replaceChildren(element('strong','','Properties'));
+ if(validMorph(morph)){const note=element('span','frog-morph-note'),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append('🍄 ',element('strong','','Morphed: '),link);
  if(morphFeed&&Number.isFinite(Number(morph.issuedAt))){
   const date=new Date(Number(morph.issuedAt));
   if(Number.isFinite(date.getTime())){
@@ -3670,7 +3672,7 @@ function renderMorphNote(progress,morph){
    time.dateTime=date.toISOString();note.append(time);
   }
  }
- progress.append(note);}
+ heading.replaceChildren(note);}
 }
 function renderProperties(node,attrs,meta,rarityNode,morphRank=null){
  node.replaceChildren();
@@ -3904,7 +3906,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
         '</div>'+
         '<div id="staked_'+frog_id+'"></div>'+
         '<div id="traits_'+frog_id+'" class="trait_list">'+
-          '<strong>Properties</strong><strong class="frog-rarity-value" id="rarity_'+frog_id+'">—</strong><div id="prop_'+frog_id+'" class="properties"></div>'+
+          '<span class="frog-properties-heading"><strong>Properties</strong></span><strong class="frog-rarity-value" id="rarity_'+frog_id+'">—</strong><div id="prop_'+frog_id+'" class="properties"></div>'+
         '</div>'+
         '<div class="frog-card-footer"><div class="frog-card-owner">Owned by: <a id="owner_'+frog_id+'" target="_blank" rel="noopener">—</a></div></div>'+
       '</div>';
