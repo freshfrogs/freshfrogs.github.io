@@ -1761,7 +1761,7 @@ footer {
 #thePad .frog-card-owner a {display:block;color:inherit;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;padding:0!important;margin:0!important;line-height:inherit!important;}
 #thePad .frog-card-owner a[href]:hover {text-decoration:underline;}
 #thePad .myProgress {box-sizing:content-box;}
-#thePad .frog_level {text-align:center;line-height:1.5;font-weight:700;}
+#thePad .frog_level {text-align:left;line-height:1.5;font-weight:400;margin:0 8px 3px;color:inherit;}
 #thePad .frog_button {margin:0 7px;min-width:100px;}
 #thePad .frogTokenCont {width:auto;height:auto;display:block;}
 /* Two faces share the original tan card and its exact footprint. */
@@ -3657,8 +3657,8 @@ function getProgress(el,hours,stakedKnown){
  const description='Next whole $FLYZ in '+next.trim()+' (1 $FLYZ every 1,000 hours per frog)';
  bar.title=description;bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progress toward next $FLYZ');
  bar.setAttribute('aria-valuenow',String(Math.round(percent*10)/10));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuetext',description);bar.append(fill);
- const label=element('div','frog_level','📌 '+Math.floor(hours/FLYZ_HOURS).toLocaleString('en-US')+' $FLYZ earned');label.style.color='tomato';
- el.append(bar,label);
+ const label=element('div','frog_level','Staked: '+Math.floor(hours/FLYZ_HOURS).toLocaleString('en-US')+' FLYZ earned');
+ el.append(label,bar);
 }
 function renderMorphNote(progress,morph){
  progress.querySelector('.frog-morph-note')?.remove();
@@ -3716,7 +3716,7 @@ function setCardOwner(card,owner){
  });
 }
 
-function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);setCardOwner(card,owner);card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'📌 Staked':'📌 Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';label.style.color='tomato';card.progress.append(label);}
+function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);setCardOwner(card,owner);card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'Staked':'Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';card.progress.append(label);}
  const saved=morphRecords.get(meta.id)?.record||morphIndexRecords?.get(meta.id)||null;
  const merged=saved&&EMBEDDED_META[saved.baseId]&&EMBEDDED_META[saved.donorId]?morphTraits(EMBEDDED_META[saved.baseId],EMBEDDED_META[saved.donorId]):null;
  renderProperties(card.properties,merged||attrs,meta,card.rarity,saved&&recalculatedMorphRank(saved,merged));renderMorphNote(card.properties,saved);applyCardMorph(card,meta,attrs);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
