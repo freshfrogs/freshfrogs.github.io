@@ -2661,7 +2661,7 @@ body[data-pond-view] #sold-notice,#mint-info,#mint-select,#mint-retry,#mint-grid
                 <h2 id="pond-heading-title">The Pond</h2>
                 <p class="pond-description">Stake your Fresh Frogs to earn <strong>$FLYZ</strong> over time. Visit <a class="pond-stake-link" href="#pond" data-route="pond">My Pond</a> to stake, claim rewards, or return your frogs to your wallet.</p>
                 <div class="pond-counts" aria-label="Live staking totals"><div><strong id="stat-staked">—</strong><span>Frogs staked</span></div><div><strong id="stat-stakers">—</strong><span>Stakers</span></div></div>
-                <div class="pond-ranking-nav"><a id="pond-rarity-toggle" class="pond-stake-link" href="#home-staked-section" aria-controls="thePad">Rarity Rankings</a><span id="morph-back-nav" hidden> · <a class="pond-stake-link" href="#home" data-route="home">Staked Frogs</a></span></div>
+                <div class="pond-ranking-nav"><a id="pond-rarity-toggle" class="pond-stake-link" href="#home-staked-section" aria-controls="thePad">Show Staked Frogs</a><span id="morph-back-nav" hidden> · <a class="pond-stake-link" href="#home" data-route="home">Staked Frogs</a></span></div>
               </div>
               <span id="feed-title" hidden></span>
               <div id="feed-controls"></div>
@@ -3585,7 +3585,7 @@ function randomizedHomeFrogs(){
 }
 
 
-let showRarityRankings=legacyCollection;
+let showRarityRankings=true;
 function setNav(){
  const toggle=$('pond-rarity-toggle');
  if(toggle)toggle.textContent=showRarityRankings?'Show Staked Frogs':'Rarity Rankings';
