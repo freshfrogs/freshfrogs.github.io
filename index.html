@@ -1757,7 +1757,7 @@ footer {
 #thePad [id^="staked_"]:not(:empty) + .trait_list {margin-top:8px;}
 #thePad .frog-morph-note {font:inherit;font-weight:400;color:inherit;text-align:left;margin:0;line-height:inherit;overflow-wrap:anywhere;}
 #thePad .frog-morph-link {display:inline!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;text-decoration:underline;text-underline-offset:2px;box-shadow:none!important;cursor:pointer;}
-#thePad .frog-rarity-value {float:right;font-weight:400;color:#222!important;white-space:nowrap;font-size:inherit;}
+#thePad .frog-properties-row {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;min-height:22px;}
 #thePad .frog-card-footer {display:flex;align-items:center;justify-content:space-between;gap:5px;margin:4px 8px 0;padding:8px 0 0;border-top:1px solid #b7aa96;min-height:30px;text-align:left;}
 #thePad .frog-card-owner {flex:1;text-align:center;font-size:13px;line-height:1.3;color:#333;min-width:0;}
 #thePad .frog-card-owner a {display:block;color:inherit;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;padding:0!important;margin:0!important;line-height:inherit!important;}
@@ -2476,12 +2476,12 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #stake-receipt-contract,#stake-receipt-tx{font-weight:700;}
 
 /* Original collection ranks and compact recurring reward progress. */
-#thePad .frog-rarity-value{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:2px 8px;border:1px solid transparent;border-radius:5px;font:400 12px/1.4 'Open Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:#e5ded0;color:#454139!important;}
-#thePad .frog-rarity-value[data-tier=legendary]{background:#ffe1a0;border-color:#d5a344;color:#794000!important;}
-#thePad .frog-rarity-value[data-tier=epic]{background:#eadcff;border-color:#b99ae8;color:#6324a5!important;}
-#thePad .frog-rarity-value[data-tier=rare]{background:#dcecff;border-color:#96bce8;color:#15529a!important;}
-#thePad .frog-rarity-value[data-tier=common]{background:#e5ded0;border-color:#c8bdab;color:#454139!important;}
-#thePad .frog-rarity-value[data-tier=unknown]{background:transparent;border-color:transparent;color:#666057!important;}
+#thePad .frog-rarity-value{display:inline-block;flex:0 0 auto;box-sizing:border-box;padding:0 4px;border:1px solid currentColor;border-radius:4px;font:400 13px/1.4 'Open Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:transparent;color:#51483b!important;}
+#thePad .frog-rarity-value[data-tier=legendary]{color:#925000!important;}
+#thePad .frog-rarity-value[data-tier=epic]{color:#7526a6!important;}
+#thePad .frog-rarity-value[data-tier=rare]{color:#145aa0!important;}
+#thePad .frog-rarity-value[data-tier=common]{color:#51483b!important;}
+#thePad .frog-rarity-value[data-tier=unknown]{color:#666057!important;}
 #thePad .myProgress{box-sizing:border-box;width:130px;max-width:calc(100% - 16px);height:6px;margin:4px auto 1px;border:1px solid #333;border-radius:3px;background:transparent;overflow:hidden;}
 #thePad .myBar{height:100%;border-radius:0;background:tomato;transition:width .2s ease;}
 #thePad .frog-next-flyz{font:400 11px/1.35 'Open Sans',sans-serif;text-align:center;color:#555;margin:0 0 2px;}
@@ -3918,7 +3918,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
         '</div>'+
         '<div id="staked_'+frog_id+'"></div>'+
         '<div id="traits_'+frog_id+'" class="trait_list">'+
-          '<span class="frog-properties-heading"><strong>Properties</strong></span><span class="frog-rarity-value" id="rarity_'+frog_id+'">—</span><div id="prop_'+frog_id+'" class="properties"></div>'+
+          '<div class="frog-properties-row"><span class="frog-properties-heading"><strong>Properties</strong></span><span class="frog-rarity-value" id="rarity_'+frog_id+'">—</span></div><div id="prop_'+frog_id+'" class="properties"></div>'+
         '</div>'+
         '<div class="frog-card-footer"><div class="frog-card-owner">Owned by: <a id="owner_'+frog_id+'" target="_blank" rel="noopener">—</a></div></div>'+
       '</div>';
