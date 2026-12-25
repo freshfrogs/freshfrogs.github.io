@@ -2475,12 +2475,12 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #stake-receipt-contract,#stake-receipt-tx{font-weight:700;}
 
 /* Original collection ranks and compact recurring reward progress. */
-#thePad .frog-rarity-value{font:400 13px/1.5 'Open Sans',sans-serif;white-space:nowrap;color:#444!important;}
-#thePad .frog-rarity-value[data-tier=legendary]{color:#b34b00!important;}
-#thePad .frog-rarity-value[data-tier=epic]{color:#8125c7!important;}
-#thePad .frog-rarity-value[data-tier=rare]{color:#005fc9!important;}
-#thePad .frog-rarity-value[data-tier=common]{color:#303633!important;}
-#thePad .frog-rarity-value[data-tier=unknown]{color:#666d69!important;}
+#thePad .frog-rarity-value{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:2px 8px;border:1px solid transparent;border-radius:5px;font:400 12px/1.4 'Open Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:#e5ded0;color:#454139!important;}
+#thePad .frog-rarity-value[data-tier=legendary]{background:#ffe1a0;border-color:#d5a344;color:#794000!important;}
+#thePad .frog-rarity-value[data-tier=epic]{background:#eadcff;border-color:#b99ae8;color:#6324a5!important;}
+#thePad .frog-rarity-value[data-tier=rare]{background:#dcecff;border-color:#96bce8;color:#15529a!important;}
+#thePad .frog-rarity-value[data-tier=common]{background:#e5ded0;border-color:#c8bdab;color:#454139!important;}
+#thePad .frog-rarity-value[data-tier=unknown]{background:transparent;border-color:transparent;color:#666057!important;}
 #thePad .myProgress{box-sizing:border-box;width:130px;max-width:calc(100% - 16px);height:6px;margin:4px auto 1px;border:1px solid #333;border-radius:3px;background:transparent;overflow:hidden;}
 #thePad .myBar{height:100%;border-radius:0;background:tomato;transition:width .2s ease;}
 #thePad .frog-next-flyz{font:400 11px/1.35 'Open Sans',sans-serif;text-align:center;color:#555;margin:0 0 2px;}
