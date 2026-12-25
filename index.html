@@ -3673,7 +3673,7 @@ function renderMorphNote(progress,morph){
  if(!heading)return;
  const previous=heading.querySelector('.frog-morph-row');
  if(previous)previous.remove();
- if(validMorph(morph)){const note=element('span','frog-morph-note'),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append('🍄 ',element('strong','','Morphed: '),link);
+ if(validMorph(morph)){const note=element('span','frog-morph-note'),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append(element('strong','','Morphed: '),link,' 🍄');
  if(morphFeed&&Number.isFinite(Number(morph.issuedAt))){
   const date=new Date(Number(morph.issuedAt));
   if(Number.isFinite(date.getTime())){
