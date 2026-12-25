@@ -3431,37 +3431,14 @@ function displayCollectionStats(){
  put('stat-supply',(state.next===null?'—':Math.max(0,maxSupply-Math.max(0,Math.min(maxSupply,state.next-1))).toLocaleString())+' / '+maxSupply.toLocaleString(),'Unminted frogs / maximum collection supply');
  if(state.next!==null&&state.supply!==null&&state.next>state.supply)put('stat-mint-price','Sold out','All frogs minted');
  else if(state.invite!==null){const invite=state.invite;put('stat-mint-price',invite.limit<=0n?'Closed':invite.start>BigInt(Math.floor(Date.now()/1000))?'Not open':'Ξ'+exactEth(invite.priceWei),'Current public mint price per frog; gas not included');}
- if(state.holders!==null)put('stat-holders',state.holders.toLocaleString(),'Indexed unique NFT-owning addresses, including the staking contract');
+ if(state.holders!==null)put('stat-holders',state.holders.toLocaleString(),'OpenSea unique owners — last verified December 25, 2026');
  const pond=currentPondSummary(state.staked);
  if(pond){put('stat-staked',pond.active.toLocaleString(),'Verified active stakes, refreshed every 15 minutes');put('stat-stakers',pond.stakers.toLocaleString(),'Distinct wallets with active stakes; refreshed every 15 minutes');}
  else {if(state.staked!==null)put('stat-staked',state.staked.toLocaleString(),state.stakedSource==='index'?'Current indexed NFT holdings of the Fresh Frogs staking contract':'Live NFT balance of the Fresh Frogs staking contract');const n=$('stat-stakers');if(n)n.textContent='—';}
 }
 async function collectionHolderCount(){
- // Prefer indexed token counters, then Alchemy's current Owners By Contract API.
- try{
-  const data=await json(SCOUT+'/tokens/'+NFT,{},7000);
-  const n=data.holders_count??data.holders??data.token_holders_count;
-  if(validStatCount(n))return Number(n);
- }catch{}
- try{
-  const data=await json(SCOUT+'/tokens/'+NFT+'/counters',{},7000);
-  const n=data.token_holders_count??data.holders_count??data.holders;
-  if(validStatCount(n))return Number(n);
- }catch{}
- if(HAS_ALCHEMY){
-  const owners=new Set(),seen=new Set();let cursor=null;
-  for(let i=0;i<100;i++){
-   const url=new URL(ALCHEMY_NFT+encodeURIComponent(ALCHEMY_KEY)+'/getOwnersForContract');
-   url.searchParams.set('contractAddress',NFT);url.searchParams.set('withTokenBalances','false');
-   if(cursor)url.searchParams.set('pageKey',cursor);
-   const data=await json(url.href,{},11000);
-   if(!Array.isArray(data.owners))throw Error('Holder list unavailable');
-   for(const entry of data.owners){const a=typeof entry==='string'?entry:entry?.ownerAddress;if(addr(a)&&a.toLowerCase()!==ZERO)owners.add(a.toLowerCase());}
-   cursor=data.pageKey;if(!cursor){if(validStatCount(owners.size))return owners.size;break}
-   if(seen.has(cursor))break;seen.add(cursor);
-  }
- }
- throw Error('Holder count unavailable');
+ // Last verified OpenSea collection snapshot, 2026-12-25.
+ return 569;
 }
 async function collectionVaultCount(){
  // Read the contract balance directly; if the RPC is unavailable, count the same
