@@ -3341,7 +3341,7 @@ $('morph-receipt').addEventListener('close',()=>{morphDraft=null;});
 async function selectFrog(id,{reveal=false}={}){if(!valid(id))return;selected=id;if(reveal)revealPreview(id,'frog');}
 document.querySelectorAll('[data-frog]').forEach(b=>{b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',b.alt);b.onclick=()=>selectFrog(Number(b.dataset.frog),{reveal:true});b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}};});
 
-const heroLayerOrder=['Frog','SpecialFrog','Trait','Accessory','Eyes','Hat','Mouth'];
+const heroLayerOrder=['Frog','SpecialFrog','Trait','Accessory','Hat','Eyes','Mouth'];
 document.querySelectorAll('[data-hero-frog]').forEach(b=>{b.onclick=()=>selectFrog(Number(b.dataset.heroFrog),{reveal:true});});
 async function renderHeroFrog(button,id){
  const attrs=await traits(id);if(!Array.isArray(attrs))return;
