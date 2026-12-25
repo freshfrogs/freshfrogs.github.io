@@ -2362,7 +2362,7 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #stake-receipt .receipt-buttons button:disabled {background:#e7ddcd!important;color:#777;cursor:default;}
 #stake-receipt .receipt-buttons:has(#stake-approve-all:not([hidden])) #stake-receipt-close {grid-column:1/-1;}
 #stake-receipt [hidden] {display:none!important;}
-#stake-receipt .receipt-buttons:has(#stake-receipt-confirm[hidden]):has(#stake-approve-all[hidden]):has(#stake-approve-one[hidden]) #stake-receipt-close {grid-column:1/-1;}
+#stake-receipt .receipt-buttons:has(#stake-receipt-confirm[hidden]):has(#stake-approve-all[hidden]) #stake-receipt-close {grid-column:1/-1;}
 @media(min-width:700px){#stake-receipt{width:540px;}#stake-receipt .receipt-body{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:13px;align-items:start;}#stake-receipt-art{width:100%;max-width:220px;margin:0;}#stake-receipt .receipt-summary{min-width:0;}}
 
 #morph-receipt{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff7e9;color:#333;border:1px solid #333;border-radius:5px;padding:12px;font:400 12px/1.45 'Open Sans',sans-serif;text-align:left;}
@@ -2424,10 +2424,10 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
  background:white;color:#333;border:1px solid #000;border-radius:5px;box-shadow:2px 2px rgb(122 122 122 / 18%);
  font:700 12px/1.3 'Open Sans',sans-serif;text-align:center;text-decoration:none;cursor:pointer;
 }
-:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-confirm,#stake-receipt-confirm,#stake-approve-all,#stake-approve-one,#approval-receipt-confirm,#morph-save,#action-confirm,#result-close){
+:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-confirm,#stake-receipt-confirm,#stake-approve-all,#approval-receipt-confirm,#morph-save,#action-confirm,#result-close){
  background:#4d9856;color:#fff;border-color:#315735;
 }
-:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-confirm,#stake-receipt-confirm,#stake-approve-all,#stake-approve-one,#approval-receipt-confirm,#morph-save,#action-confirm,#result-close):hover:not(:disabled){background:#41864a;color:#fff;}
+:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-confirm,#stake-receipt-confirm,#stake-approve-all,#approval-receipt-confirm,#morph-save,#action-confirm,#result-close):hover:not(:disabled){background:#41864a;color:#fff;}
 #stake-receipt[data-action=withdraw] #stake-receipt-confirm{background:salmon;color:#333;border-color:#333;}
 :is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(.receipt-buttons,.result-buttons) button:disabled{
  background:#e7ddcd!important;border-color:#b7aa96!important;color:#777!important;box-shadow:none;cursor:default;
@@ -2470,7 +2470,7 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
  #action-receipt .receipt-summary{min-width:0;}
 }
 
-#mint-receipt .receipt-buttons #receipt-confirm:hover:not(:disabled),#stake-receipt .receipt-buttons #stake-receipt-confirm:hover:not(:disabled),#stake-receipt .receipt-buttons :is(#stake-approve-all,#stake-approve-one):hover:not(:disabled),#approval-receipt .receipt-buttons #approval-receipt-confirm:hover:not(:disabled),#mint-result[data-state=confirmed] #result-close,#morph-receipt #morph-save:hover:not(:disabled),#action-receipt #action-confirm:hover:not(:disabled){background:#41864a;color:#fff;border-color:#315735;}
+#mint-receipt .receipt-buttons #receipt-confirm:hover:not(:disabled),#stake-receipt .receipt-buttons #stake-receipt-confirm:hover:not(:disabled),#stake-receipt .receipt-buttons :is(#stake-approve-all):hover:not(:disabled),#approval-receipt .receipt-buttons #approval-receipt-confirm:hover:not(:disabled),#mint-result[data-state=confirmed] #result-close,#morph-receipt #morph-save:hover:not(:disabled),#action-receipt #action-confirm:hover:not(:disabled){background:#41864a;color:#fff;border-color:#315735;}
 #stake-receipt[data-action=withdraw] .receipt-buttons #stake-receipt-confirm:hover:not(:disabled){background:#f28b80;border-color:#333;color:#333;}
 #morph-form button{border-radius:5px;border:1px solid #000;background:white;box-shadow:2px 2px rgb(122 122 122 / 18%);font-weight:700;}
 #stake-receipt-contract,#stake-receipt-tx{font-weight:700;}
@@ -2721,8 +2721,7 @@ body[data-pond-view] #sold-notice,#mint-info,#mint-select,#mint-retry,#mint-grid
   <div><dt>Staking contract</dt><dd><a id="approval-contract-link" target="_blank" rel="noopener noreferrer">Etherscan</a></dd></div>
  </dl>
  <span id="approval-contract-address" hidden></span>
- <p id="approval-receipt-note">Allows the staking contract to transfer all current and future Fresh Frogs in your wallet until you revoke approval.</p>
- <p class="approval-note-small">To approve just one frog, use its Stake button. Approval does not stake any frogs.</p>
+ <p id="approval-receipt-note">A one-time gas fee approves the staking contract for all your current and future Fresh Frogs. You can then stake any number of frogs without approving again unless you revoke access. Staking transactions still require gas.</p>
  <p id="approval-message" role="status" aria-live="polite" hidden></p>
  <a id="approval-tx" target="_blank" rel="noopener noreferrer" hidden>View transaction on Etherscan</a>
  <div class="receipt-buttons">
@@ -2752,8 +2751,7 @@ body[data-pond-view] #sold-notice,#mint-info,#mint-select,#mint-retry,#mint-grid
  <div class="receipt-buttons">
   <button id="stake-receipt-close" type="button">Cancel</button>
   <button id="stake-receipt-confirm" type="button" disabled>Checking…</button>
-  <button id="stake-approve-one" type="button" hidden>Approve This Frog</button>
-  <button id="stake-approve-all" type="button" hidden>Approve All Frogs</button>
+  <button id="stake-approve-all" type="button" hidden>Approve Staking</button>
  </div>
 </dialog>
 <dialog id="mint-receipt" aria-labelledby="mint-receipt-title">
@@ -4204,11 +4202,10 @@ async function readStakeContext(draft){
  await activeAccount(draft.who);
  const {id,who,action}=draft;
  const [owner,staker]=await Promise.all([callWallet(NFT,SIG.owner,id).then(asAddress),callWallet(PAD,SIG.staker,id).then(asAddress)]);
- if(action==='withdraw'){if(owner!==PAD||staker!==who)throw Error('This frog is not staked by your connected wallet.');return {all:false,one:false,ready:true};}
+ if(action==='withdraw'){if(owner!==PAD||staker!==who)throw Error('This frog is not staked by your connected wallet.');return {all:false,ready:true};}
  if(owner!==who||staker!==ZERO)throw Error('This frog is not currently available to stake from this wallet.');
- const [operator,tokenApproval]=await Promise.all([callWallet(NFT,SIG.approved,who,PAD),callWallet(NFT,SIG.tokenApproved,id).then(asAddress)]);
- const all=decodeApproval(operator),one=tokenApproval===PAD;
- return {all,one,ready:all||one};
+ const all=decodeApproval(await callWallet(NFT,SIG.approved,who,PAD));
+ return {all,ready:all};
 }
 function stakeReceiptMessage(draft,message,state='ready'){
  if(!stakeReceiptCurrent(draft))return;
@@ -4217,18 +4214,18 @@ function stakeReceiptMessage(draft,message,state='ready'){
 function renderStakeReceipt(draft,state,message=''){
  if(!stakeReceiptCurrent(draft))return;
  draft.state=state;const {action,context}=draft,withdraw=action==='withdraw';
- const dlg=$('stake-receipt'),confirm=$('stake-receipt-confirm'),one=$('stake-approve-one'),all=$('stake-approve-all'),close=$('stake-receipt-close');
+ const dlg=$('stake-receipt'),confirm=$('stake-receipt-confirm'),all=$('stake-approve-all'),close=$('stake-receipt-close');
  const ready=state==='ready'&&!!context?.ready,mayApprove=state==='ready'&&!withdraw&&!context?.ready;
  confirm.hidden=state==='confirmed'||state==='pending'||state==='failed'||(state==='ready'&&!ready);
  confirm.disabled=state!=='ready'&&state!=='error';
  confirm.textContent=ready?(withdraw?'Confirm Unstake':'Confirm Stake'):state==='error'?'Retry':state==='checking'?'Checking…':'Confirm in wallet…';
- one.hidden=!mayApprove||!!context?.one;all.hidden=!mayApprove;
- one.disabled=all.disabled=state!=='ready';
+ all.hidden=!mayApprove;
+ all.disabled=state!=='ready';
  close.disabled=state==='submitting';close.textContent=['confirmed','pending','failed'].includes(state)?'Close':'Cancel';
  $('stake-approval-row').hidden=withdraw;
- $('stake-receipt-approval').textContent=withdraw?'—':!context?'Checking…':context.all?'Approved for all frogs':context.one?'Approved for this frog':'Not approved';
+ $('stake-receipt-approval').textContent=withdraw?'—':!context?'Checking…':context.all?'Approved for all frogs':'Not approved';
  $('stake-receipt-permission').hidden=withdraw||state==='confirmed'||!mayApprove;
- $('stake-receipt-permission').textContent='Approve one frog or allow the staking contract to transfer all current and future frogs in your wallet. All-frog approval lasts until revoked. Confirm staking separately after approval.';
+ $('stake-receipt-permission').textContent='A one-time gas fee approves the staking contract for all your current and future Fresh Frogs. You can then stake any number of frogs without approving again unless you revoke access. Staking transactions still require gas.';
  stakeReceiptMessage(draft,message,state);
 }
 async function checkStakeReceipt(draft,message=''){
@@ -4268,11 +4265,11 @@ async function runStakeReceipt(draft,step){
  };
  try{
   const current=await readStakeContext(draft);if(!stakeReceiptCurrent(draft))return;
-  if(step==='all'||step==='one'){
-   if((step==='all'&&current.all)||(step==='one'&&current.ready)){
+  if(step==='all'){
+   if(current.all){
     draft.context=current;renderStakeReceipt(draft,'ready','Staking permission is already available.');return;
    }
-   const all=step==='all',data=all?'0x'+SIG.approve+word(PAD)+word(1):'0x'+SIG.approveToken+word(PAD)+word(id);
+   const data='0x'+SIG.approve+word(PAD)+word(1);
    approvalVersion++;renderApprovalStatus('pending');
    const done=await send(NFT,data,who,()=>stakeReceiptCurrent(draft)&&draft.state==='submitting',onSubmitted);
    if(!done){if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'pending','Approval is pending. Check the transaction before trying again.');return;}
@@ -4296,7 +4293,6 @@ $('stake-receipt').addEventListener('cancel',e=>{if(stakeDraft?.state==='submitt
 $('stake-receipt').addEventListener('close',()=>{stakeDraft=null});
 $('stake-receipt-confirm').onclick=()=>{const draft=stakeDraft;if(draft?.state==='error')void checkStakeReceipt(draft);else void runStakeReceipt(draft,'confirm')};
 $('stake-approve-all').onclick=()=>void runStakeReceipt(stakeDraft,'all');
-$('stake-approve-one').onclick=()=>void runStakeReceipt(stakeDraft,'one');
 let actionDraft=null;
 const STAKING_TRANSFER_MESSAGE='Use Stake to send a frog to the staking contract. Direct transfers are not allowed.';
 function isStakingRecipient(value){return String(value||'').trim().toLowerCase()===PAD;}
