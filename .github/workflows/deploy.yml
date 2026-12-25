@@ -24,6 +24,9 @@ jobs:
         run: sed -i "s/__ALCHEMY_KEY__/${{ secrets.ALCHEMY_KEY }}/" index.html
 
 
+      - name: Calculate and validate rarity rankings
+        run: python3 script/calculate_rarity.py
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
