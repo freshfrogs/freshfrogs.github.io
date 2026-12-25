@@ -1776,7 +1776,12 @@ footer {
 #thePad .frog-card-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:8px 8px 4px;line-height:1.3;text-align:left;}
 #thePad .frog-card-heading-text {display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
 #thePad .frog-card-heading .frog_name,#thePad .frog-card-heading .frog_price {float:none;text-align:left;display:block;line-height:1.3;}
-#thePad .frog-card-heading .frog_price {font-weight:600;font-size:12px;color:#333!important;min-height:16px;}
+#thePad .frog-card-heading .frog_price {font-weight:600;font-size:12px;color:#333!important;text-align:right;white-space:nowrap;flex:none;}
+#thePad .frog-card-heading .frog_price:empty {display:none;}
+#thePad .frogTokenCont,#thePad .frog-card-back {cursor:pointer;}
+#thePad .frog-card-heading-text .frog-morph-row {margin:0;font-size:12px;}
+#thePad .frog-return-control {position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);}
+#thePad .frog-return-control:focus-visible {position:static!important;width:auto!important;height:auto!important;clip-path:none;font-size:12px;}
 #thePad .frog-flip-button {appearance:none;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;margin:-2px -3px 0 0;color:#71695e;background:transparent;border:0;border-radius:4px;cursor:pointer;box-shadow:none;font:400 20px/1 'Open Sans',sans-serif;touch-action:manipulation;}
 #thePad .frog-flip-button:hover {background:#e8d8bf;}
 #thePad .frog-flip-button:focus-visible {outline:2px solid #365b89;outline-offset:1px;}
@@ -3002,7 +3007,7 @@ function pumpPrices(){
  const job=priceQueue.shift();if(job.version!==seq||rows.get(job.id)!==job.card)continue;pricing++;
  getLivePrice(job.id,!!(job.card.source.vault||job.card.source.staker||job.card.data?.staker)).then(p=>{
  if(job.version!==seq||rows.get(job.id)!==job.card)return;
- const el=job.card.article.querySelector('.frog_price');if(!p){el.textContent='—';delete el.dataset.priceKind;el.title='No verified ETH sale available in the shared history';return}
+ const el=job.card.article.querySelector('.frog_price');if(!p){el.textContent='';delete el.dataset.priceKind;el.title='No verified ETH sale available in the shared history';return}
  el.textContent=p.price;el.title=(p.kind==='listing'?'Current OpenSea listing':'Last verified sale')+(p.currency?' ('+p.currency+')':'')+(p.date?' · '+new Date(p.date).toLocaleDateString():'')+(p.source?' · '+p.source:'');el.dataset.priceKind=p.kind;
  }).catch(()=>{}).finally(()=>{pricing--;pumpPrices()})
  }
@@ -3663,9 +3668,9 @@ function getProgress(el,hours,stakedKnown){
  el.append(bar,label);
 }
 function renderMorphNote(progress,morph){
- const heading=progress.parentElement.querySelector('.frog-properties-heading');
+ const heading=progress.closest('.frog_token')?.querySelector('.frog-card-heading-text');
  if(!heading)return;
- const previous=heading.parentElement.querySelector('.frog-morph-row');
+ const previous=heading.querySelector('.frog-morph-row');
  if(previous)previous.remove();
  if(validMorph(morph)){const note=element('span','frog-morph-note'),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append('🍄 ',element('strong','','Morphed: '),link);
  if(morphFeed&&Number.isFinite(Number(morph.issuedAt))){
@@ -3675,7 +3680,7 @@ function renderMorphNote(progress,morph){
    time.dateTime=date.toISOString();note.append(time);
   }
  }
- const row=element('div','frog-morph-row');row.append(note);heading.before(row);}
+ const row=element('div','frog-morph-row');row.append(note);heading.append(row);}
 }
 function renderProperties(node,attrs,meta,rarityNode,morphRank=null){
  node.replaceChildren();
@@ -3721,7 +3726,7 @@ function setCardOwner(card,owner){
  });
 }
 
-function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);setCardOwner(card,owner);card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'Staked':'Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';card.progress.append(label);}
+function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=/^[—–-]$/.test(meta.price.trim())?'':meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);setCardOwner(card,owner);card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level',meta.durationChecked?'Staked':'Staked: Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';card.progress.append(label);}
  const saved=morphRecords.get(meta.id)?.record||morphIndexRecords?.get(meta.id)||null;
  const merged=saved&&EMBEDDED_META[saved.baseId]&&EMBEDDED_META[saved.donorId]?morphTraits(EMBEDDED_META[saved.baseId],EMBEDDED_META[saved.donorId]):null;
  renderProperties(card.properties,merged||attrs,meta,card.rarity,saved&&recalculatedMorphRank(saved,merged));renderMorphNote(card.properties,saved);applyCardMorph(card,meta,attrs);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
@@ -3880,11 +3885,11 @@ function setFrogCardFlipped(card,flipped){
 function attachFrogActivity(card){
  const {article,data}=card,id=data.id;
  card.front=article.querySelector('.frogTokenCont');
- card.flipButton=article.querySelector('.frog-flip-button');
+ card.flipButton=card.front.querySelector('.frog_name');
  const back=element('div','frog-card-back');back.id='activity-'+id;back.inert=true;back.setAttribute('aria-hidden','true');
  const header=element('div','frog-card-heading'),titles=element('div','frog-card-heading-text');
  titles.append(element('strong','frog_name','Frog #'+id),element('div','frog-activity-title','Activity'));
- const backButton=element('button','frog-flip-button','↻');backButton.type='button';backButton.title='Show frog';backButton.setAttribute('aria-label','Return to Frog #'+id+' properties');
+ const backButton=element('button','frog-flip-button','Return');backButton.classList.add('frog-return-control');backButton.type='button';backButton.title='Show frog';backButton.setAttribute('aria-label','Return to Frog #'+id+' properties');
  header.append(titles,backButton);
  const list=element('div','frog-activity-list');list.setAttribute('aria-live','polite');list.tabIndex=0;
  const footer=element('div','frog-activity-footer'),link=element('a','','View on Etherscan');
@@ -3892,7 +3897,10 @@ function attachFrogActivity(card){
  back.append(header,list,footer);article.append(back);
  Object.assign(card,{back,backButton,activityList:list});
  card.flipButton.setAttribute('aria-controls',back.id);card.flipButton.setAttribute('aria-expanded','false');
- card.flipButton.onclick=()=>setFrogCardFlipped(card,true);backButton.onclick=()=>setFrogCardFlipped(card,false);
+ card.flipButton.tabIndex=0;card.flipButton.setAttribute('role','button');card.flipButton.setAttribute('aria-label','Show activity for Frog #'+id);
+ card.flipButton.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setFrogCardFlipped(card,true);}};
+ card.front.addEventListener('click',e=>{if(!e.target.closest('.frog_imgContainer,button,a,input,select,textarea')&&!window.getSelection()?.toString())setFrogCardFlipped(card,true);});
+ back.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,textarea')&&!window.getSelection()?.toString())setFrogCardFlipped(card,false);});backButton.onclick=()=>setFrogCardFlipped(card,false);
 }
 
 async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.has(id))return;
@@ -3901,8 +3909,8 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
     article.innerHTML =
       '<div class="frogTokenCont">'+
         '<div class="frog-card-heading">'+
-          '<div class="frog-card-heading-text"><strong id="frog_'+frog_id+'" class="frog_name">'+frog_name+'</strong><strong id="price_'+frog_id+'" class="frog_price">'+recent_sale+'</strong></div>'+
-          '<button type="button" class="frog-flip-button" title="Show activity" aria-label="Show activity for Frog #'+frog_id+'">↻</button>'+
+          '<div class="frog-card-heading-text"><strong id="frog_'+frog_id+'" class="frog_name">'+frog_name+'</strong></div>'+
+          '<strong id="price_'+frog_id+'" class="frog_price">'+recent_sale+'</strong>'+
         '</div>'+
         '<div class="frog_imgContainer" id="cont_'+frog_id+'" onclick="display_token('+frog_id+')">'+
           //'<img src="'+frog_external+'" class="frog_img"/>'+
@@ -3913,7 +3921,7 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
         '</div>'+
         '<div class="frog-card-footer"><div class="frog-card-owner">Owned by: <a id="owner_'+frog_id+'" target="_blank" rel="noopener">—</a></div></div>'+
       '</div>';
- article.querySelector('#price_'+id).textContent=source.price||'';const picture=article.querySelector('#cont_'+id);
+ article.querySelector('#price_'+id).textContent=(source.price==='—'||source.price==='-'?'':source.price||'');const picture=article.querySelector('#cont_'+id);
  picture.removeAttribute('onclick');picture.tabIndex=0;picture.setAttribute('role','button');picture.setAttribute('aria-label','Display Frog #'+id);
  picture.style.position='relative';
  const pic=originalImage(id);pic.className='frogImg3';pic.loading='eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
