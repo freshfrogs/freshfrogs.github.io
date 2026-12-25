@@ -4481,7 +4481,7 @@ async function buildInteractiveFrogLayers(id,className){
  const attrs=await traits(id);
  if(!Array.isArray(attrs))throw Error('Metadata unavailable');
  const map=Object.fromEntries(attrs.map(t=>[t.trait_type,t.value]));
- const entries=heroLayerOrder.filter(type=>map[type]&&!(type==='Trait'&&map[type]==='natural'));
+ const entries=['Frog','SpecialFrog','Trait','Accessory','Eyes','Hat','Mouth'].filter(type=>map[type]&&!(type==='Trait'&&map[type]==='natural'));
  if(!entries.includes('Frog')&&!entries.includes('SpecialFrog'))throw Error('Frog artwork unavailable');
  return Promise.all(entries.map(type=>new Promise((resolve,reject)=>{
    const value=map[type],key=type+'/'+value;
@@ -4532,6 +4532,8 @@ async function verifiedOriginalSprite(original,id,className){
  for(const layer of layers)ctx.drawImage(layer,0,0,64,64);
  const reconstructed=ctx.getImageData(0,0,64,64).data;
  if(!p.every((v,i)=>v===reconstructed[i]))throw Error('Original art differs from its trait layers');
+ // Verify original composition before changing display order.
+ layers.sort((a,b)=>heroLayerOrder.indexOf(a.dataset.traitType)-heroLayerOrder.indexOf(b.dataset.traitType));
  return {layers,background};
 }
 async function drawViewerSprite(artBox,original,id,animate=false){
