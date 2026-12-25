@@ -1761,7 +1761,7 @@ footer {
 #thePad .frog-card-owner a {display:block;color:inherit;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;padding:0!important;margin:0!important;line-height:inherit!important;}
 #thePad .frog-card-owner a[href]:hover {text-decoration:underline;}
 #thePad .myProgress {box-sizing:content-box;}
-#thePad .frog_level {text-align:left;line-height:1.5;font-weight:400;margin:0 8px 3px;color:inherit;}
+#thePad .frog_level {text-align:center;line-height:1.5;font-weight:400;margin:0 8px 3px;color:tomato;}
 #thePad .frog_button {margin:0 7px;min-width:100px;}
 #thePad .frogTokenCont {width:auto;height:auto;display:block;}
 /* Two faces share the original tan card and its exact footprint. */
@@ -2474,7 +2474,7 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #thePad .frog-rarity-value[data-tier=rare]{color:#176b70!important;}
 #thePad .frog-rarity-value[data-tier=common]{color:#303633!important;}
 #thePad .frog-rarity-value[data-tier=unknown]{color:#666d69!important;}
-#thePad .myProgress{box-sizing:border-box;width:128px;max-width:65%;height:6px;margin:4px auto 1px;border:1px solid #333;border-radius:3px;background:transparent;overflow:hidden;}
+#thePad .myProgress{box-sizing:border-box;width:213px;max-width:calc(100% - 16px);height:6px;margin:4px auto 1px;border:1px solid #333;border-radius:3px;background:transparent;overflow:hidden;}
 #thePad .myBar{height:100%;border-radius:0;background:tomato;transition:width .2s ease;}
 #thePad .frog-next-flyz{font:400 11px/1.35 'Open Sans',sans-serif;text-align:center;color:#555;margin:0 0 2px;}
 #thePad .frog-card-owner a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -3658,11 +3658,11 @@ function getProgress(el,hours,stakedKnown){
  bar.title=description;bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progress toward next $FLYZ');
  bar.setAttribute('aria-valuenow',String(Math.round(percent*10)/10));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuetext',description);bar.append(fill);
  const label=element('div','frog_level','Staked: '+Math.floor(hours/FLYZ_HOURS).toLocaleString('en-US')+' FLYZ earned');
- el.append(label,bar);
+ el.append(bar,label);
 }
 function renderMorphNote(progress,morph){
  progress.querySelector('.frog-morph-note')?.remove();
- if(validMorph(morph)){const note=element('div','frog-morph-note','Morphed: '),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append(link);
+ if(validMorph(morph)){const note=element('div','frog-morph-note'),link=element('button','frog-morph-link','Frog #'+morph.donorId);link.type='button';link.title='View Frog #'+morph.donorId;link.onclick=()=>selectFrog(morph.donorId,{reveal:true});note.append('🍄 ',element('strong','','Morphed: '),link);
  if(morphFeed&&Number.isFinite(Number(morph.issuedAt))){
   const date=new Date(Number(morph.issuedAt));
   if(Number.isFinite(date.getTime())){
@@ -3902,10 +3902,10 @@ async function drawCard(source,version){const id=source.id;if(!valid(id)||rows.h
         '<div class="frog_imgContainer" id="cont_'+frog_id+'" onclick="display_token('+frog_id+')">'+
           //'<img src="'+frog_external+'" class="frog_img"/>'+
         '</div>'+
+        '<div id="staked_'+frog_id+'"></div>'+
         '<div id="traits_'+frog_id+'" class="trait_list">'+
           '<strong>Properties</strong><strong class="frog-rarity-value" id="rarity_'+frog_id+'">—</strong><div id="prop_'+frog_id+'" class="properties"></div>'+
         '</div>'+
-        '<div id="staked_'+frog_id+'"></div>'+
         '<div class="frog-card-footer"><div class="frog-card-owner">Owned by: <a id="owner_'+frog_id+'" target="_blank" rel="noopener">—</a></div></div>'+
       '</div>';
  article.querySelector('#price_'+id).textContent=source.price||'';const picture=article.querySelector('#cont_'+id);
