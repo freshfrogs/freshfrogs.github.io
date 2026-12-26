@@ -2702,12 +2702,6 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
 #ff-wallet[data-linked=true] #ff-options button.primary:after{content:attr(data-copy);color:#315735;font-weight:700}
 #ff-wallet[data-linked=true] #ff-options button:last-child{background:#ffb5a8}
 #ff-wallet[data-linked=true] #ff-options a{background:#dceeff}
-dialog:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-note,#stake-receipt-note,#stake-receipt-permission,#approval-receipt-note,.approval-note-small,.morph-note,#action-note):not(:empty){
- font:400 13px/1.5 'Open Sans',sans-serif;color:#333;border-top:1px solid #ccb394;margin:10px 0 0;padding:8px 0 0}
-dialog:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-status,#stake-receipt-message,#approval-message,#morph-message,#action-message,#mint-result-message):not(:empty){
- background:#e3effb!important;color:#224c72!important;font:700 13px/1.5 'Open Sans',sans-serif!important;border:0!important;border-radius:4px!important;padding:8px 10px!important;margin:10px 0 6px!important}
-dialog:is(#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt)[data-state=confirmed] :is(#mint-result-message,#stake-receipt-message,#approval-message,#morph-message,#action-message):not(:empty){color:#24542c!important;background:#d8efce!important}
-dialog:is(#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt):is([data-state=failed],[data-state=error]) :is(#mint-result-message,#stake-receipt-message,#approval-message,#morph-message,#action-message):not(:empty),dialog#mint-receipt #receipt-status[data-kind=error]:not(:empty){color:#962e22!important;background:#ffded4!important}
 #ff-wallet #ff-note.busy:before{content:'';display:inline-block;width:11px;height:11px;border:2px solid #aac8af;border-top-color:#28523b;border-radius:50%;margin-right:8px;animation:ffturn 1s linear infinite}
 @keyframes ffturn{to{transform:rotate(360deg)}}
 </style>
@@ -3973,7 +3967,12 @@ window.addEventListener('eip6963:announceProvider',e=>{const d=e.detail;if(d?.in
 
 window.dispatchEvent(new Event('eip6963:requestProvider'));
 function provider(){return walletProvider||window.ethereum||announcedWallets.values().next().value||null}
-async function walletRequest(method,params=[]){const p=provider();if(!p?.request)throw Error('No Ethereum wallet detected. Open this site in a wallet-enabled browser.');return p.request({method,params})}
+async function walletRequest(method,params=[]){const p=provider();if(!p?.request)throw Error('No Ethereum wallet detected. Open this site in a wallet-enabled browser.');if(mmAndroid&&mmClient&&p===mmClient.getProvider()&&['eth_sendTransaction','personal_sign'].includes(method)){
+ const prompt={receipt:document.querySelector('dialog[open]'),opening:false};
+ mmPrompt=prompt;
+ try{return await p.request({method,params})}finally{if(mmPrompt===prompt)mmPrompt=null}
+ }
+ return p.request({method,params})}
 async function requireMainnet({switchNetwork=false}={}){
  let chain=await walletRequest('eth_chainId');
  if(BigInt(chain)!==1n&&switchNetwork){await walletRequest('wallet_switchEthereumChain',[{chainId:'0x1'}]);chain=await walletRequest('eth_chainId')}
@@ -4043,7 +4042,7 @@ $('approval-receipt-confirm').onclick=async()=>{
  if(approvalRun||state==='unknown'){approvalRun=null;$('approval-message').hidden=true;void refreshStakingApproval(who);return;}
  if(state!=='unapproved'||!$('approval-receipt').open)return;
  const run={who,state:'submitting',hash:null};approvalRun=run;lockReceipt(run);
- approvalVersion++;renderApprovalStatus('pending');approvalFeedback(run,'submitting','Confirm or reject approval in your wallet.');
+ approvalVersion++;renderApprovalStatus('pending');approvalFeedback(run,'submitting','Confirm approval in your wallet.');
  try{
   await activeAccount(who);
   if(!approvalCurrent(run))return;
@@ -4103,9 +4102,24 @@ function bindProvider(p){
 }
 const walletBox=$('ff-wallet'),walletNote=$('ff-note'),walletOptions=$('ff-options');
 let mmClient,mmLoading,attempt=0;
+// On Android, allow the relay request to leave Chrome before handing off to MetaMask.
+const mmAndroid=/Android/i.test(navigator.userAgent);
+let mmPrompt=null;
+function openMobileWallet(link){
+ const url=new URL(link);
+ if(url.protocol!=='metamask:'||url.hostname!=='connect')return;
+ if(!url.searchParams.has('id')||url.searchParams.has('p')){location.href=link;return}
+ const prompt=mmPrompt;
+ if(!prompt){location.href=link;return}
+ if(prompt.opening)return;
+ prompt.opening=true;
+ setTimeout(()=>{
+  if(mmPrompt===prompt&&prompt.receipt?.open!==false&&document.visibilityState==='visible')location.href=link;
+ },450);
+}
 function loadMM(){
  return mmLoading??=import('https://esm.sh/@metamask/connect-evm@2.1.1/es2022/connect-evm.bundle.mjs')
- .then(m=>m.createEVMClient({dapp:{name:'Fresh Frogs',url:location.origin},api:{supportedNetworks:{'0x1':'https://ethereum-rpc.publicnode.com'}}}))
+ .then(m=>m.createEVMClient({...(mmAndroid?{mobile:{preferredOpenLink:openMobileWallet}}:{}),dapp:{name:'Fresh Frogs',url:location.origin},api:{supportedNetworks:{'0x1':'https://ethereum-rpc.publicnode.com'}}}))
  .then(client=>mmClient=client).catch(e=>{mmLoading=null;throw e});
 }
 function walletPanel(message,style=''){
@@ -4384,7 +4398,7 @@ async function runStakeReceipt(draft,step){
  if(!stakeReceiptCurrent(draft)||txBusy||draft.state!=='ready')return;
  if(step==='confirm'&&!draft.context?.ready)return;
  if(step!=='confirm'&&(draft.action!=='stake'||draft.context?.all))return;
- lockReceipt(draft);$('stake-receipt-tx').hidden=true;$('stake-receipt-tx').removeAttribute('href');renderStakeReceipt(draft,'submitting','Confirm or reject in your wallet.');
+ lockReceipt(draft);$('stake-receipt-tx').hidden=true;$('stake-receipt-tx').removeAttribute('href');renderStakeReceipt(draft,'submitting','Confirm in your wallet.');
  const {id,who,action}=draft;
  let submitted=false;
  const onSubmitted=hash=>{
@@ -4521,7 +4535,7 @@ async function runAction(draft){
  if(!actionCurrent(draft)||txBusy||draft.state!=='ready')return;
  const {action,who,id}=draft;let to=null;
  if(action==='transfer'){try{to=transferRecipient($('action-recipient').value,who);}catch(e){actionFeedback(draft,'ready',e.message);return;}}
- lockReceipt(draft);actionFeedback(draft,'submitting','Confirm or reject in your wallet.');
+ lockReceipt(draft);actionFeedback(draft,'submitting','Confirm in your wallet.');
  try{
   const rewards=await readAction(draft);if(!actionCurrent(draft))return;
   if(rewards===0n){draft.rewards=0n;$('action-amount').textContent=claimDisplay(0n);actionFeedback(draft,'ready','No on-chain rewards to claim.');return;}
