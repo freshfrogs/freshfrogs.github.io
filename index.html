@@ -2394,32 +2394,32 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 @media(max-width:380px){#morph-partners{grid-template-columns:repeat(5,minmax(0,1fr));}#morph-receipt .morph-result{grid-template-columns:110px 1fr;}}
 
 /* Fresh Frogs receipts use the collection card's original colors and controls. */
-:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) {
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#ff-wallet) {
  box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
  overflow:auto;margin:auto;padding:12px;color:#333;background:antiquewhite;
  border:1px solid #000;border-radius:5px;box-shadow:3px 3px rgb(122 122 122 / 20%);
  font:400 13px/1.5 'Open Sans',sans-serif;text-align:left;
 }
 #action-receipt{width:370px;}
-:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt)::backdrop{background:rgba(0,0,0,.60);}
-:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-head,.result-head){
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#ff-wallet)::backdrop{background:rgba(0,0,0,.60);}
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#ff-wallet) :is(.receipt-head,.result-head){
  display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 0 6px;margin:0 0 10px;
  border-bottom:1px solid #333;
 }
-:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-head,.result-head)>strong{
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#ff-wallet) :is(.receipt-head,.result-head)>strong{
  color:#333;font:700 13px/1.5 'Open Sans',sans-serif;
 }
-:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-head,.result-head)>span{
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#ff-wallet) :is(.receipt-head,.result-head)>span{
  color:#555;font:400 12px/1.5 'Open Sans',sans-serif;text-align:right;overflow-wrap:anywhere;
 }
 :is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl{padding:0;margin:0;border:0;}
 :is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;margin:0;}
 :is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl :is(dt,dd){margin:0;font:inherit;color:#333;}
 :is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#action-receipt) dl dd{font-weight:700;text-align:right;overflow-wrap:anywhere;}
-:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-buttons,.result-buttons){
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#ff-wallet) :is(.receipt-buttons,.result-buttons){
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 0;
 }
-:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt) :is(.receipt-buttons,.result-buttons) :is(button,a){
+:is(#mint-receipt,#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#ff-wallet) :is(.receipt-buttons,.result-buttons) :is(button,a){
  box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;width:100%;min-height:34px;padding:5px 6px;margin:0;
  background:white;color:#333;border:1px solid #000;border-radius:5px;box-shadow:2px 2px rgb(122 122 122 / 18%);
  font:700 12px/1.3 'Open Sans',sans-serif;text-align:center;text-decoration:none;cursor:pointer;
@@ -2684,15 +2684,15 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
   </template>
 <div id="original-layout"></div>
 <style>
-#ff-wallet{box-sizing:border-box;width:min(368px,calc(100vw - 28px));margin:auto;padding:22px;border:1px solid #cad8cb;border-radius:12px;background:#fff;color:#243d30;font:14px/1.5 'Open Sans',sans-serif;text-align:left;box-shadow:0 14px 54px #102e2640}
-#ff-wallet::backdrop{background:#10271fc2}
-#ff-wallet h2{font:700 20px/32px 'Open Sans',sans-serif;margin:0 0 12px;color:#243d30}
-#ff-wallet button,#ff-wallet a{box-sizing:border-box;display:block;width:100%;padding:12px;margin:8px 0 0;border:1px solid #d6e2d9;border-radius:6px;background:#f5f9f5;color:#28523b;font:600 14px/1.5 'Open Sans',sans-serif;text-decoration:none;text-align:center;cursor:pointer}
-#ff-wallet #ff-close{float:right;width:32px;margin:0;padding:0;font-size:20px}
-#ff-wallet .primary{background:#377743;color:white;border-color:#377743}
-#ff-wallet :is(button,a):hover{filter:brightness(.93)}
-#ff-wallet #ff-note{overflow-wrap:anywhere;padding:11px 12px;border-radius:6px;background:#eef5ef;margin:0 0 14px}
-#ff-wallet #ff-note.warn{background:#fff0e9;color:#913d28;border-left:3px solid #de765a}
+#ff-wallet{width:360px}
+#ff-wallet #ff-heading{font:700 13px/1.5 'Open Sans',sans-serif;color:#333;margin:0;padding:1px 0 4px;border-bottom:1px solid #333}
+#ff-wallet #ff-close{float:right;background:none;color:#333;font:inherit;font-size:17px;line-height:20px;padding:0 5px;border:0;cursor:pointer}
+#ff-wallet #ff-note{font:inherit;margin:10px 0;padding-left:7px;border-left:1px solid #333;overflow-wrap:anywhere}
+#ff-wallet #ff-note.warn{color:#983e30;border-color:currentColor}
+#ff-options{display:grid;gap:7px}
+#ff-options :is(button,a){display:block;box-sizing:border-box;text-align:center;text-decoration:none;min-height:33px;width:100%;padding:5px 4px;margin:0;font:inherit;color:#333;background:#fff;border:1px solid #333;border-radius:4px;box-shadow:none;cursor:pointer}
+#ff-options button.primary{background:#c5e7ba}
+#ff-options :is(button,a):hover{filter:brightness(.95)}
 #ff-wallet #ff-note.busy:before{content:'';display:inline-block;width:11px;height:11px;border:2px solid #aac8af;border-top-color:#28523b;border-radius:50%;margin-right:8px;animation:ffturn 1s linear infinite}
 @keyframes ffturn{to{transform:rotate(360deg)}}
 </style>
