@@ -2683,6 +2683,20 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
     </div>
   </template>
 <div id="original-layout"></div>
+<style>
+#ff-wallet{box-sizing:border-box;width:min(368px,calc(100vw - 28px));margin:auto;padding:22px;border:1px solid #cad8cb;border-radius:12px;background:#fff;color:#243d30;font:14px/1.5 'Open Sans',sans-serif;text-align:left;box-shadow:0 14px 54px #102e2640}
+#ff-wallet::backdrop{background:#10271fc2}
+#ff-wallet h2{font:700 20px/32px 'Open Sans',sans-serif;margin:0 0 12px;color:#243d30}
+#ff-wallet button,#ff-wallet a{box-sizing:border-box;display:block;width:100%;padding:12px;margin:8px 0 0;border:1px solid #d6e2d9;border-radius:6px;background:#f5f9f5;color:#28523b;font:600 14px/1.5 'Open Sans',sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+#ff-wallet #ff-close{float:right;width:32px;margin:0;padding:0;font-size:20px}
+#ff-wallet .primary{background:#377743;color:white;border-color:#377743}
+#ff-wallet :is(button,a):hover{filter:brightness(.93)}
+#ff-wallet #ff-note{overflow-wrap:anywhere;padding:11px 12px;border-radius:6px;background:#eef5ef;margin:0 0 14px}
+#ff-wallet #ff-note.warn{background:#fff0e9;color:#913d28;border-left:3px solid #de765a}
+#ff-wallet #ff-note.busy:before{content:'';display:inline-block;width:11px;height:11px;border:2px solid #aac8af;border-top-color:#28523b;border-radius:50%;margin-right:8px;animation:ffturn 1s linear infinite}
+@keyframes ffturn{to{transform:rotate(360deg)}}
+</style>
+<dialog id="ff-wallet" aria-labelledby="ff-heading"><button type="button" id="ff-close" aria-label="Close">×</button><h2 id="ff-heading">Connect Wallet</h2><div id="ff-note" role="status"></div><div id="ff-options"></div></dialog>
 <dialog id="frog-viewer" aria-labelledby="viewer-id">
  <ul id="viewer-links"><li><strong id="viewer-id">Frog</strong><span id="viewer-type"></span></li><li id="viewer-market-cell"><a id="viewer-market" href="#" target="_blank" rel="noopener"><strong>Opensea</strong>View On</a></li><li id="viewer-image-cell"><a id="viewer-image" href="#" target="_blank" rel="noopener"><strong>Image</strong>View</a></li></ul>
  <div id="viewer-art" class="imgWrapperMint"></div>
@@ -3585,7 +3599,7 @@ $('pond-rarity-toggle')?.addEventListener('click',e=>{
  void go('home',false,false);
 });
 function switchLayout(name){
- try{sessionStorage.removeItem('freshfrogs-route-wallet');if(account)sessionStorage.setItem('freshfrogs-route-wallet',JSON.stringify({account,target:name,at:Date.now()}))}catch{}
+ try{sessionStorage.removeItem('freshfrogs-route-wallet');if(account)sessionStorage.setItem('freshfrogs-route-wallet',JSON.stringify({account,remote:!!mmClient&&walletProvider===mmClient.getProvider(),target:name,at:Date.now()}))}catch{}
  location.hash=name;location.reload()
 }
 function routeFromLocation(){const q=location.hash.slice(1);return ['home','pond','vault'].includes(q)?q:directPond?'pond':'home'}
@@ -3927,8 +3941,8 @@ document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.p
 window.addEventListener('popstate',()=>{const target=routeFromLocation();if(morphFeed||location.hash==='#morphs'||(target==='home')!==isHome)location.reload();else go(target,false)});
 
 let walletProvider=null,connecting=false,manualDisconnect=false,providerHandlers=null;
-const announcedWallets=new Map();
-window.addEventListener('eip6963:announceProvider',e=>{const d=e.detail;if(d?.info?.uuid&&typeof d.provider?.request==='function')announcedWallets.set(d.info.uuid,d.provider)});
+const announcedWallets=new Map(),walletNames=new Map();
+window.addEventListener('eip6963:announceProvider',e=>{const d=e.detail;if(d?.info?.uuid&&typeof d.provider?.request==='function'){announcedWallets.set(d.info.uuid,d.provider);walletNames.set(d.info.uuid,String(d.info.name||"Browser wallet").slice(0,48))}});
 
 window.dispatchEvent(new Event('eip6963:requestProvider'));
 function provider(){return walletProvider||window.ethereum||announcedWallets.values().next().value||null}
@@ -4024,6 +4038,7 @@ async function refreshStakingApproval(who=account){
  catch{if(version===approvalVersion&&account===who)renderApprovalStatus('unknown');}
 }
 function setAccount(a){
+ if(a!==account&&walletBox.open)walletBox.close();
  if($('action-receipt').open&&a!==account)$('action-receipt').close();
  if($('mint-receipt').open&&a!==account&&!mintReceiptSession?.sending)closeMintReceipt();
  if($('morph-receipt').open&&a!==account)$('morph-receipt').close();
@@ -4034,9 +4049,9 @@ function setAccount(a){
  const connectButton=$('connect-wallet');
  connectButton.hidden=false;connectButton.disabled=connecting;
  connectButton.replaceChildren(element('strong','',a?sh(a):'Connect Wallet'));
- if(a)connectButton.append(element('span','wallet-disconnect-label','Disconnect'));
- connectButton.title=a?'Disconnect '+a:'Connect Ethereum wallet';
- connectButton.setAttribute('aria-label',a?'Disconnect wallet '+a:'Connect Wallet');
+ if(a)connectButton.append(element('span','wallet-disconnect-label','My Wallet'));
+ connectButton.title=a?'My Wallet '+a:'Connect Ethereum wallet';
+ connectButton.setAttribute('aria-label',a?'My Wallet '+a:'Connect Wallet');
  $('mint-controls').hidden=!isHome||!a;$('wallet-detail').hidden=isHome||!a;
  $('account-text').textContent=a?sh(a):'';if(isHome)$('disconnect-wallet').title=a?'Wallet: '+a:'';
  if(!isHome){for(const field of document.querySelectorAll('.pond-wallet-stat'))field.hidden=!a;renderWalletStats(null,null,null);}
@@ -4055,22 +4070,83 @@ function bindProvider(p){
  if(providerHandlers?.p===p)return;
  if(providerHandlers){const prev=providerHandlers;prev.p.removeListener?.('accountsChanged',prev.accounts);prev.p.removeListener?.('chainChanged',prev.chain);prev.p.removeListener?.('disconnect',prev.disconnect)}
  const accounts=async list=>{if(connecting||isDisconnected())return;try{await requireMainnet();setAccount(addr(list?.[0])?list[0].toLowerCase():null)}catch{setAccount(null)}refreshConnected()};
- const chain=async ()=>{if(connecting||isDisconnected())return;try{await requireMainnet();const a=await walletRequest('eth_accounts');setAccount(addr(a?.[0])?a[0].toLowerCase():null)}catch{setAccount(null);say('Switch your wallet to Ethereum Mainnet to reconnect.')}refreshConnected()};
- const disconnect=()=>{setDisconnected(true);setAccount(null);refreshConnected();say('')};
+ const chain=async ()=>{if(connecting||isDisconnected())return;try{await requireMainnet();const a=await walletRequest('eth_accounts');setAccount(addr(a?.[0])?a[0].toLowerCase():null)}catch{setAccount(null);showWallet('Switch to Ethereum Mainnet to reconnect.')}refreshConnected()};
+ const disconnect=()=>{if(connecting||walletProvider!==p)return;setDisconnected(true);setAccount(null);refreshConnected();say('')};
  p.on?.('accountsChanged',accounts);p.on?.('chainChanged',chain);p.on?.('disconnect',disconnect);providerHandlers={p,accounts,chain,disconnect}
 }
-async function connect(){
- if(connecting||account)return;connecting=true;$('connect-wallet').disabled=true;
- try{say('Connecting please wait…');const p=provider();if(!p)throw Error('No Ethereum wallet detected. Open this site in MetaMask or another wallet-enabled browser.');walletProvider=p;bindProvider(p);
- const accounts=await walletRequest('eth_requestAccounts');if(!addr(accounts?.[0]))throw Error('No wallet account selected.');await requireMainnet({switchNetwork:true});
- const current=await walletRequest('eth_accounts');if(!addr(current?.[0]))throw Error('Wallet connection was not authorized.');setDisconnected(false);setAccount(current[0].toLowerCase());say('');refreshConnected()
- }catch(e){say(walletMessage(e,'Wallet connection failed.'))}finally{connecting=false;$('connect-wallet').disabled=false;}
+const walletBox=$('ff-wallet'),walletNote=$('ff-note'),walletOptions=$('ff-options');
+let mmClient,mmLoading,attempt=0;
+function loadMM(){
+ return mmLoading??=import('https://esm.sh/@metamask/connect-evm@2.1.1/es2022/connect-evm.bundle.mjs')
+ .then(m=>m.createEVMClient({dapp:{name:'Fresh Frogs',url:location.origin},api:{supportedNetworks:{'0x1':'https://ethereum-rpc.publicnode.com'}}}))
+ .then(client=>mmClient=client).catch(e=>{mmLoading=null;throw e});
+}
+function walletPanel(message,style=''){
+ $('ff-heading').textContent=account?'My Wallet':'Connect Wallet';
+ walletNote.className=style;walletNote.textContent=message;walletOptions.replaceChildren();
+ if(!walletBox.open)walletBox.showModal();
+}
+function walletOption(label,action,primary=false){
+ const b=document.createElement(typeof action==='string'?'a':'button');
+ b.textContent=label;if(primary)b.className='primary';
+ if(typeof action==='string'){b.href=action;b.target='_blank';b.rel='noopener noreferrer'}
+ else{b.type='button';b.onclick=action}
+ walletOptions.append(b)
+}
+function showWallet(error=''){
+ if(account){
+ const who=account;walletPanel(who);
+ walletOption('Copy address',async()=>{try{await navigator.clipboard.writeText(who);walletNote.textContent='Address copied'}catch{walletNote.textContent=who}},true);
+ walletOption('View on Etherscan ↗','https://etherscan.io/address/'+who);
+ walletOption('View on OpenSea ↗','https://opensea.io/'+who);
+ walletOption('Disconnect Wallet',disconnectWallet);return
+ }
+ window.dispatchEvent(new Event('eip6963:requestProvider'));
+ const all=new Map(announcedWallets);
+ if(!all.size&&window.ethereum?.request)all.set('browser',window.ethereum);
+ const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+ walletPanel(error||(all.size?'Choose a wallet to connect on Ethereum.':mobile?'Approve in MetaMask, then return to this tab.':'No browser wallet detected. Scan a QR code with MetaMask on your phone or install the extension.'),error?'warn':'');
+ for(const [id,p] of all)walletOption(walletNames.get(id)||(p.isMetaMask?'MetaMask':'Browser wallet'),()=>connect(p),true);
+ if(!all.size||mobile)walletOption(mobile?'Open MetaMask':'MetaMask QR code',()=>connect(null),!all.size);
+ walletOption('Get MetaMask ↗','https://metamask.io/download/');
+}
+function cancelWallet(){
+ if(!connecting)return;
+ attempt++;connecting=false;$('connect-wallet').disabled=false;
+}
+$('ff-close').onclick=()=>{cancelWallet();walletBox.close()};
+walletBox.oncancel=cancelWallet;
+async function connect(p){
+ if(connecting||account)return;
+ const run=++attempt;connecting=true;$('connect-wallet').disabled=true;
+ const remote=!p;
+ walletPanel(remote?'Opening MetaMask…':'Approve the connection in your wallet.','busy');
+ const timer=setTimeout(()=>{if(run===attempt&&connecting){cancelWallet();showWallet('Connection timed out. Check your wallet for a pending request, then try again.')}},120000);
+ let stage='load';
+ try{
+ say('');
+ if(remote){
+ const client=await loadMM();if(run!==attempt)return;
+ p=client.getProvider();walletBox.close();
+ stage='approve';await client.connect({chainIds:['0x1']});
+ }else{stage='approve';await p.request({method:'eth_requestAccounts'})}
+ if(run!==attempt)return;
+ walletProvider=p;stage='network';await requireMainnet({switchNetwork:true});
+ if(run!==attempt)return;
+ stage='accounts';const current=await walletRequest('eth_accounts');if(run!==attempt)return;
+ if(!addr(current?.[0]))throw Error('No account');
+ bindProvider(p);setDisconnected(false);walletBox.close();
+ setAccount(current[0].toLowerCase());say('');refreshConnected();
+ }catch(e){
+ if(run!==attempt)return;
+ showWallet(stage==='load'?'Could not load MetaMask. Check your connection and try again.':stage==='network'?'Switch to Ethereum Mainnet in your wallet, then try again.':e?.code===-32002?'A request is already open. Check your wallet.':e?.code===4001||/reject|cancel/i.test(e?.message)?'Connection cancelled. Choose a wallet to try again.':'Could not connect. Unlock your wallet and try again.');
+ }finally{clearTimeout(timer);if(run===attempt){connecting=false;$('connect-wallet').disabled=false}}
 }
 async function continueExplicitNavigation(){
  let handoff=null;try{handoff=JSON.parse(sessionStorage.getItem('freshfrogs-route-wallet')||'null');sessionStorage.removeItem('freshfrogs-route-wallet')}catch{}
  if(!handoff||handoff.target!==routeFromLocation()||Date.now()-handoff.at>15000||!addr(handoff.account))return;
- const p=provider();if(!p)return;walletProvider=p;
- try{await requireMainnet();const accounts=await walletRequest('eth_accounts');if(accounts?.[0]?.toLowerCase()!==handoff.account)return;setDisconnected(false);bindProvider(p);setAccount(handoff.account);refreshConnected()}catch{}
+ let p=provider();if(handoff.remote){try{p=(await loadMM()).getProvider()}catch{return}}if(!p||connecting||account||manualDisconnect)return;walletProvider=p;
+ try{await requireMainnet();const accounts=await walletRequest('eth_accounts');if(connecting||account||manualDisconnect||accounts?.[0]?.toLowerCase()!==handoff.account)return;setDisconnected(false);bindProvider(p);setAccount(handoff.account);refreshConnected()}catch{}
 }
 async function reconnectPond(){
  if(routeFromLocation()!=='pond'||account||connecting||manualDisconnect)return;
@@ -4078,9 +4154,10 @@ async function reconnectPond(){
  try{await requireMainnet();const accounts=await walletRequest('eth_accounts');if(connecting||manualDisconnect||account||routeFromLocation()!=='pond'||!addr(accounts?.[0]))return;bindProvider(p);setAccount(accounts[0].toLowerCase());refreshConnected();}catch{}
 }
 function disconnectWallet(){
+ walletBox.close();if(mmClient&&walletProvider===mmClient.getProvider())mmClient.disconnect().catch(()=>{});walletProvider=null;
  setDisconnected(true);setAccount(null);refreshConnected();say('');
 }
-$('connect-wallet').onclick=e=>{e.preventDefault();if(account)disconnectWallet();else connect()};
+$('connect-wallet').onclick=e=>{e.preventDefault();showWallet()};
 $('disconnect-wallet').onclick=e=>{e.preventDefault();disconnectWallet()};
 
 // Display whole tokens without converting raw wei to an imprecise Number.
