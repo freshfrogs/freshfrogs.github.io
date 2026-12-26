@@ -2687,8 +2687,10 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
 #ff-wallet{width:360px}
 #ff-wallet #ff-heading{font:700 13px/1.5 'Open Sans',sans-serif;color:#333;margin:0;padding:1px 0 4px;border-bottom:1px solid #333}
 #ff-wallet #ff-close{float:right;background:none;color:#333;font:inherit;font-size:17px;line-height:20px;padding:0 5px;border:0;cursor:pointer}
-#ff-wallet #ff-note{font:inherit;margin:10px 0;padding-left:7px;border-left:1px solid #333;overflow-wrap:anywhere}
-#ff-wallet #ff-note.warn{color:#983e30;border-color:currentColor}
+#ff-wallet #ff-note{font:inherit;margin:10px 0 0;padding:0;border:0;overflow-wrap:anywhere}
+#ff-wallet #ff-note:empty{display:none}
+#ff-options:not(:empty){margin-top:10px}
+#ff-wallet #ff-note.warn{color:#983e30}
 #ff-options{display:grid;gap:7px}
 #ff-options :is(button,a){display:block;box-sizing:border-box;text-align:center;text-decoration:none;min-height:33px;width:100%;padding:5px 4px;margin:0;font:inherit;color:#333;background:#fff;border:1px solid #333;border-radius:4px;box-shadow:none;cursor:pointer}
 #ff-options button.primary{background:#c5e7ba}
@@ -4105,7 +4107,7 @@ function showWallet(error=''){
  const all=new Map(announcedWallets);
  if(!all.size&&window.ethereum?.request)all.set('browser',window.ethereum);
  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
- walletPanel(error||(all.size?'Choose a wallet to connect on Ethereum.':mobile?'Approve in MetaMask, then return to this tab.':'No browser wallet detected. Scan a QR code with MetaMask on your phone or install the extension.'),error?'warn':'');
+ walletPanel(error,error?'warn':'');
  for(const [id,p] of all)walletOption(walletNames.get(id)||(p.isMetaMask?'MetaMask':'Browser wallet'),()=>connect(p),true);
  if(!all.size||mobile)walletOption(mobile?'Open MetaMask':'MetaMask QR code',()=>connect(null),!all.size);
  walletOption('Get MetaMask ↗','https://metamask.io/download/');
