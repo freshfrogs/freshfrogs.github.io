@@ -2703,7 +2703,7 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
 #ff-wallet[data-linked=true] #ff-options button:last-child{background:#ffb5a8}
 #ff-wallet[data-linked=true] #ff-options a{background:#dceeff}
 dialog:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-note,#stake-receipt-note,#stake-receipt-permission,#approval-receipt-note,.approval-note-small,.morph-note,#action-note):not(:empty){
- font:700 13px/1.5 'Open Sans',sans-serif!important;color:#804018!important;border-top:1px solid #ccb394;margin:10px 0 0;padding:8px 0 0}
+ font:400 13px/1.5 'Open Sans',sans-serif;color:#333;border-top:1px solid #ccb394;margin:10px 0 0;padding:8px 0 0}
 dialog:is(#mint-receipt,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt,#mint-result) :is(#receipt-status,#stake-receipt-message,#approval-message,#morph-message,#action-message,#mint-result-message):not(:empty){
  background:#e3effb!important;color:#224c72!important;font:700 13px/1.5 'Open Sans',sans-serif!important;border:0!important;border-radius:4px!important;padding:8px 10px!important;margin:10px 0 6px!important}
 dialog:is(#mint-result,#stake-receipt,#approval-receipt,#morph-receipt,#action-receipt)[data-state=confirmed] :is(#mint-result-message,#stake-receipt-message,#approval-message,#morph-message,#action-message):not(:empty){color:#24542c!important;background:#d8efce!important}
@@ -4136,7 +4136,12 @@ function showWallet(error=''){
  const all=new Map(announcedWallets);
  if(!all.size&&window.ethereum?.request)all.set('browser',window.ethereum);
  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
- walletPanel(error,error?'warn':'');
+ if(!error){
+  const wallets=[...all.values()];
+  const mm=wallets.find(p=>p.isMetaMask&&!p.isCoinbaseWallet)||window.ethereum?.providers?.find(p=>p.isMetaMask);
+  return connect(mm||wallets[0]||null);
+ }
+ walletPanel(error,'warn');
  for(const [id,p] of all)walletOption(walletNames.get(id)||(p.isMetaMask?'MetaMask':'Browser wallet'),()=>connect(p),true);
  if(!all.size||(mobile&&![...all.values()].some(p=>p.isMetaMask)))walletOption(mobile?'Open MetaMask':'MetaMask QR code',()=>connect(null),!all.size);
  if(!all.size)walletOption('Get MetaMask','https://metamask.io/download/');
@@ -4144,6 +4149,7 @@ function showWallet(error=''){
 function cancelWallet(){
  if(!connecting)return;
  attempt++;connecting=false;$('connect-wallet').disabled=false;
+ if(!account)$('connect-wallet').replaceChildren(element('strong','','Connect Wallet'));
 }
 $('ff-close').onclick=()=>{cancelWallet();walletBox.close()};
 walletBox.oncancel=cancelWallet;
@@ -4151,7 +4157,9 @@ async function connect(p){
  if(connecting||account)return;
  const run=++attempt;connecting=true;$('connect-wallet').disabled=true;
  const remote=!p;
- walletPanel(remote?'Opening MetaMask…':'Approve the connection in your wallet.','busy');
+ if(walletBox.open)walletBox.close();
+ const label=$('connect-wallet').querySelector('strong');
+ if(label)label.textContent='Connecting…';
  const timer=setTimeout(()=>{if(run===attempt&&connecting){cancelWallet();showWallet('Connection timed out. Check your wallet for a pending request, then try again.')}},120000);
  let stage='load';
  try{
@@ -4170,8 +4178,9 @@ async function connect(p){
  setAccount(current[0].toLowerCase());say('');refreshConnected();
  }catch(e){
  if(run!==attempt)return;
- showWallet(stage==='load'?'Could not load MetaMask. Check your connection and try again.':stage==='network'?'Switch to Ethereum Mainnet in your wallet, then try again.':e?.code===-32002?'A request is already open. Check your wallet.':e?.code===4001||/reject|cancel/i.test(e?.message)?'Connection cancelled. Choose a wallet to try again.':'Could not connect. Unlock your wallet and try again.');
- }finally{clearTimeout(timer);if(run===attempt){connecting=false;$('connect-wallet').disabled=false}}
+ if(e?.code===4001||/reject|cancel|user closed/i.test(e?.message))return;
+ showWallet(stage==='load'?'Could not load MetaMask. Check your connection and try again.':stage==='network'?'Switch to Ethereum Mainnet in your wallet, then try again.':e?.code===-32002?'A request is already open. Check your wallet.':'Could not connect. Unlock your wallet and try again.');
+ }finally{clearTimeout(timer);if(run===attempt){connecting=false;$('connect-wallet').disabled=false;if(!account&&label)label.textContent='Connect Wallet'}}
 }
 async function continueExplicitNavigation(){
  let handoff=null;try{handoff=JSON.parse(sessionStorage.getItem('freshfrogs-route-wallet')||'null');sessionStorage.removeItem('freshfrogs-route-wallet')}catch{}
