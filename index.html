@@ -2721,6 +2721,12 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
 </style>
 <style>
 #ff-market{box-sizing:border-box;margin:auto;padding:16px;width:432px;max-width:calc(100vw - 24px);max-height:90dvh;overflow:auto;color:#333;background:antiquewhite;border:1px solid #222;border-radius:6px;text-align:left;font:13px/1.5 'Open Sans',sans-serif;overscroll-behavior:contain}
+#ff-market.free-receipt{width:346px}
+#ff-market.free-receipt #fm-body,#ff-market.free-receipt #fm-status{text-align:center}
+#ff-market.free-receipt img{border:1px solid #333}
+#ff-market .claim-result{font-size:16px;line-height:1.4}
+#ff-market .claim-detail{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #c3b29c;padding-top:10px}
+#ff-market .claim-detail a{font:13px monospace}
 #ff-market::backdrop{background:#0009}
 #ff-market [hidden]{display:none!important}
 #ff-market .fm-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;font:700 17px/1.4 'Open Sans',sans-serif}
@@ -5106,6 +5112,7 @@ const error=e=>walletMessage(e,'Cannot verify the shop. Try again.');
 let managing=new URLSearchParams(location.search).has('manage'),inventoryReady=false;
 const nav=$('fm-nav');
 function reset(title='Frog Shop'){
+ box.classList.remove('free-receipt');
  version++;body.replaceChildren();note.replaceChildren();$('fm-title').textContent=title;box.scrollTop=0;
  nav.hidden=title!=='Frog Shop';
  $('fm-browse').setAttribute('aria-pressed',String(!managing));
@@ -5217,11 +5224,21 @@ async function openOffer(l){
 }
 frontShop={open,openOffer,shopPreview};
 
-window.addEventListener('ff-account',()=>{inventoryReady=false;void shopPreview();if(box.open)open()});
+let shopAccount=account;
+window.addEventListener('ff-account',()=>{
+ const changed=shopAccount!==account;shopAccount=account;
+ inventoryReady=false;void shopPreview();
+ if(!box.open)return;
+ if(box.classList.contains('free-receipt')){if(changed)box.close();return}
+ open();
+});
 async function load(selectionToReview=null){
  inventoryReady=false;
  const v=reset(),who=account;
  if(managing&&who!==seller)return sellerAccess();
+ if(selectionToReview?.price===0n&&who&&who!==seller){
+  box.classList.add('free-receipt');nav.hidden=true;$('fm-title').textContent='Claim Frog #'+selectionToReview.id;
+ }
  if(!who)btn('Connect Wallet',shopConnect,'green');
  note.textContent=managing?'Loading your frogs…':'Checking listings…';
  try{
@@ -5275,7 +5292,9 @@ async function verify(l,who,giveaway){
 }
 async function review(l){
  const who=account,giveaway=round,v=reset((l.price?'Buy':'Claim')+' Frog #'+l.id);
- btn('Back',render);body.append(originalImage(l.id));
+ if(l.price)btn('Back',render);
+ else box.classList.add('free-receipt');
+ body.append(originalImage(l.id));
  if(l.who===STAKERS)add('strong','Stakers only');
  if(l.price>0n&&!l.eth)add('p','Payment comes from your on-chain $FLYZ balance.','fm-help');
  add('p','Price · '+price(l)+' + Ethereum gas');link('FreshFrogsMarket ↗','https://etherscan.io/address/'+market);
@@ -5289,9 +5308,26 @@ async function review(l){
  btn(needs?'Approve '+price(l):l.price?'Buy for '+price(l):'Confirm Free Claim',()=>transact(v,who,async()=>{
   await verify(l,who,giveaway);
   return needs?{to:FLYZ_TOKEN,data:'0x095ea7b3'+word(market)+word(l.price)}:{to:market,data:'0xd6febde8'+word(l.id)+word(l.price),value:'0x'+(l.eth?l.price:0n).toString(16)};
- },needs?'Approval confirmed. Review the purchase.':'Frog #'+l.id+' transferred to your wallet.',needs?()=>review(l):load),'green');
+ },needs?'Approval confirmed. Review the purchase.':'Frog #'+l.id+' transferred to your wallet.',needs?()=>review(l):load,l.price===0n?l:null),'green');
 }
-async function transact(v,who,prepare,success,next){
+function freeClaimReceipt(frog,who,hash,state,message){
+ box.classList.add('free-receipt');nav.hidden=true;
+ $('fm-title').textContent='Free Claim Receipt';
+ body.replaceChildren(originalImage(frog.id));note.replaceChildren();
+ const confirmed=state==='confirmed';
+ add('strong',confirmed?'Frog #'+frog.id+' claimed!':'Frog #'+frog.id,'claim-result');
+ const status=add('p',confirmed?'Your frog is now in your wallet.':message);
+ status.setAttribute('role','status');
+ const recipient=add('div',undefined,'claim-detail');
+ add('span','Wallet','',recipient);
+ link(who.slice(0,6)+'…'+who.slice(-4),'https://etherscan.io/address/'+who,recipient).title=who;
+ const priceRow=add('div',undefined,'claim-detail');
+ add('span','Claim price','',priceRow);add('strong','Free','',priceRow);
+ link('View transaction on Etherscan ↗','https://etherscan.io/tx/'+hash);
+ btn(confirmed?'Done':'Close',()=>box.close(),'green');
+ box.scrollTop=0;
+}
+async function transact(v,who,prepare,success,next,freeFrog=null){
  if(!current(v)||who!==account)return;if(waiting||txBusy)throw Error('Another transaction is pending.');
  const run={};operation=run;lockReceipt(run);waiting=true;
  const ok=()=>current(v)&&account===who;
@@ -5307,11 +5343,16 @@ async function transact(v,who,prepare,success,next){
   if(!/^0x[0-9a-f]{64}$/i.test(h))throw Error('Invalid transaction response.');
   hash=h;run.hash=h;
   say('Transaction submitted.','https://etherscan.io/tx/'+h);
-  if(ok()){note.textContent='Waiting for confirmation… ';txLink(h)}
+  if(ok()&&freeFrog)freeClaimReceipt(freeFrog,who,h,'pending','Waiting for confirmation…');
+  else if(ok()){note.textContent='Waiting for confirmation… ';txLink(h)}
   const done=await receipt(h,who);
   if(done){liveCache.clear();invalidatePondCache();void shopPreview();say('Transaction confirmed.','https://etherscan.io/tx/'+h)}
-  if(ok()){body.replaceChildren();note.textContent=(done?success:'Still pending. Check Etherscan before retrying.')+' ';txLink(h);btn(done?'Continue':'Refresh',done?next:load)}
- }catch(e){if(ok()){note.textContent=error(e)+' ';if(hash){txLink(hash);body.replaceChildren();btn('Refresh',load)}}}
+  if(ok()&&freeFrog)freeClaimReceipt(freeFrog,who,h,done?'confirmed':'pending','Still pending. Check Etherscan before retrying.');
+  else if(ok()){body.replaceChildren();note.textContent=(done?success:'Still pending. Check Etherscan before retrying.')+' ';txLink(h);btn(done?'Continue':'Refresh',done?next:load)}
+ }catch(e){
+  if(ok()&&freeFrog&&hash)freeClaimReceipt(freeFrog,who,hash,'error',error(e));
+  else if(ok()){note.textContent=error(e)+' ';if(hash){txLink(hash);body.replaceChildren();btn('Refresh',load)}}
+ }
  finally{if(operation===run){operation=null;waiting=false}finishReceipt(run);if(ok()&&!hash)buttons.forEach(b=>b.disabled=false)}
 }
 function manage(){
