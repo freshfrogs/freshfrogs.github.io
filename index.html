@@ -2668,7 +2668,7 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
                 <h2 id="pond-heading-title">The Pond</h2>
                 <p class="pond-description">Stake your Fresh Frogs to earn <strong>$FLYZ</strong> over time. Visit <a class="pond-stake-link" href="#pond" data-route="pond">My Pond</a> to stake, claim rewards, or return your frogs to your wallet.</p>
                 <div class="pond-counts" aria-label="Live staking totals"><div><strong id="stat-staked">—</strong><span>Frogs staked</span></div><div><strong id="stat-stakers">—</strong><span>Stakers</span></div></div>
-                <div class="pond-ranking-nav"><a id="pond-rarity-toggle" class="pond-stake-link" href="#home-staked-section" aria-controls="thePad">Show Staked Frogs</a><span id="morph-back-nav" hidden> · <a class="pond-stake-link" href="#home" data-route="home">Staked Frogs</a></span></div>
+                <div class="pond-ranking-nav"><a id="fm-open" class="pond-stake-link" href="/?shop">Frog Shop</a> · <a id="pond-rarity-toggle" class="pond-stake-link" href="#home-staked-section" aria-controls="thePad">Show Staked Frogs</a><span id="morph-back-nav" hidden> · <a class="pond-stake-link" href="#home" data-route="home">Staked Frogs</a></span></div>
               </div>
               <span id="feed-title" hidden></span>
               <div id="feed-controls"></div>
@@ -2705,6 +2705,28 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
 #ff-wallet #ff-note.busy:before{content:'';display:inline-block;width:11px;height:11px;border:2px solid #aac8af;border-top-color:#28523b;border-radius:50%;margin-right:8px;animation:ffturn 1s linear infinite}
 @keyframes ffturn{to{transform:rotate(360deg)}}
 </style>
+<style>
+#ff-market{box-sizing:border-box;margin:auto;padding:14px;width:420px;max-width:calc(100vw - 24px);max-height:90dvh;color:#333;background:antiquewhite;border:1px solid #222;border-radius:5px;text-align:left;font:13px/1.5 'Open Sans',sans-serif}
+#ff-market::backdrop{background:#0009}
+#ff-market header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;margin:0 0 10px;padding:0 0 6px;font:700 15px/1.5 'Open Sans',sans-serif}
+#ff-market :is(button,select,input,textarea){box-sizing:border-box;font:inherit;color:inherit;background:white;min-height:36px;border:1px solid #333;border-radius:5px;padding:6px 9px;margin:0;cursor:pointer}
+#ff-market input,#ff-market textarea{width:100%;cursor:text}
+#ff-market #fm-close{font-size:21px;line-height:20px;border:none;padding:0 5px;background:none;min-height:26px}
+#ff-market button.green{background:#c5e7ba;font-weight:700}
+#ff-market button:disabled{opacity:.6;cursor:default}
+#fm-body{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+#fm-body p,#fm-status{font:inherit;color:#333;margin:0}
+#fm-status:not(:empty){margin-top:10px;overflow-wrap:anywhere}
+#fm-body a,#fm-status a{color:#315735;text-decoration:underline}
+#fm-body .fm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:42dvh;overflow:auto}
+#fm-body .fm-grid button{font-size:12px;overflow-wrap:anywhere;padding:4px}
+#fm-body img{display:block;width:128px;max-width:100%;image-rendering:pixelated;border-radius:4px;margin:auto}
+#fm-body .fm-grid img{width:100%;margin-bottom:4px}
+#fm-body .fm-row{display:flex;gap:7px;flex-wrap:wrap}
+#fm-body .fm-row button{flex:auto}
+#fm-body .fm-row button[aria-pressed=true]{background:#dceeff}
+</style>
+<dialog id="ff-market" aria-labelledby="fm-title"><header><strong id="fm-title">Frog Shop</strong><button id="fm-close" aria-label="Close">×</button></header><div id="fm-body"></div><div id="fm-status" role="status"></div></dialog>
 <dialog id="ff-wallet" aria-labelledby="ff-heading"><button type="button" id="ff-close" aria-label="Close">×</button><h2 id="ff-heading">Connect Wallet</h2><div id="ff-note" role="status"></div><div id="ff-options"></div></dialog>
 <dialog id="frog-viewer" aria-labelledby="viewer-id">
  <ul id="viewer-links"><li><strong id="viewer-id">Frog</strong><span id="viewer-type"></span></li><li id="viewer-market-cell"><a id="viewer-market" href="#" target="_blank" rel="noopener"><strong>Opensea</strong>View On</a></li><li id="viewer-image-cell"><a id="viewer-image" href="#" target="_blank" rel="noopener"><strong>Image</strong>View</a></li></ul>
@@ -3263,12 +3285,15 @@ function morphLive(id){
 }
 async function effectiveMorph(id,known){
  try{const record=await morphRecord(id);if(!record)return null;
+  const state=known?.stakingKnown?known:await morphLive(id);
+  if(!confirmedStaked(state))return null;
   return await buildMorphAppearance(record.baseId,record.donorId);
  }catch{return null;}
 }
 async function setMorphImage(im,id){
  im.dataset.morphToken=String(id);const result=await effectiveMorph(id);
- if(result&&im.dataset.morphToken===String(id)){im.src=result.image;im.dataset.morphed='true';}
+ if(im.dataset.morphToken!==String(id))return;
+ if(result){im.src=result.image;im.dataset.morphed='true';}else if(im.dataset.morphed){im.src=art(id);delete im.dataset.morphed;}
 }
 function image(id){const im=originalImage(id);void setMorphImage(im,id);return im;}
 async function drawEffectiveViewer(box,original,id){
@@ -3301,9 +3326,9 @@ function morphFunds(){
  return {ready,message:ready?'':!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':'You need 1 soft $FLYZ to morph.'};
 }
 function morphStatus(msg,state=''){const d=$('morph-receipt');d.dataset.state=state;$('morph-message').textContent=msg;$('morph-message').hidden=!msg;}
-function ownsMorphFrog(meta,who){return !!(who&&meta?.stakingKnown&&(meta.owner===who||(meta.owner===PAD&&meta.staker===who)));}
+function canReceiveMorph(meta,who){return !!who&&confirmedStaked(meta)&&meta.staker===who;}
 async function startMorph(id){
- const card=rows.get(id),who=account;if(!who||txBusy||!ownsMorphFrog(card?.data,who))return;
+ const card=rows.get(id),who=account;if(!who||txBusy||!canReceiveMorph(card?.data,who))return;
  const record=await morphRecord(id);if(record){updateCard(card,card.data,card.attrs);return;}if(!morphRecords.has(id)||morphRecords.get(id).until<=Date.now()||account!==who||rows.get(id)!==card||txBusy)return;
  const d=$('morph-receipt');morphDraft={base:id,who:account,donor:null,appearance:null,version:0,busy:false};
  $('morph-account').textContent=sh(account);$('morph-title').textContent='Morph Frog #'+id;
@@ -3320,7 +3345,7 @@ async function verifyMorphPair(draft,donor){
  if(!draft||account!==draft.who||!valid(donor)||donor===draft.base)throw Error('Choose two different frogs from your wallet.');
  const [base,partner]=await Promise.all([liveFrog(draft.base),liveFrog(donor)]);
  if(account!==draft.who||morphDraft!==draft)throw Error('Wallet changed. Reopen the morph receipt.');
- if(!ownsMorphFrog(base,draft.who))throw Error('The frog must be owned or staked by your connected wallet.');
+ if(!canReceiveMorph(base,draft.who))throw Error('Stake the frog you want to morph first.');
  const owned=partner.owner===draft.who||(partner.stakingKnown&&partner.owner===PAD&&partner.staker===draft.who);
  if(!owned)throw Error('You can only morph with another frog you own.');
 }
@@ -3363,6 +3388,8 @@ async function saveMorph(){
   if(morphDraft!==draft||!$('morph-receipt').open||!draft.busy)throw Error('Review and confirm the morph receipt first.');
   morphStatus('Sign in your wallet to save.');
   v.signature=await walletRequest('personal_sign',[hex,draft.who]);await activeAccount(draft.who);
+  if(morphDraft!==draft||!$('morph-receipt').open)return;
+  await verifyMorphPair(draft,draft.donor);
   if(morphDraft!==draft||!$('morph-receipt').open)return;
   draft.saving=true;$('morph-cancel').textContent='Close';morphStatus('Saving your frog…');
   const r=await fetch(MORPH_URL+'/v2/morph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v),signal:AbortSignal.timeout(30000)});
@@ -3425,7 +3452,7 @@ async function pondRpc(method,params){
   try{const r=await json(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:rpcCounter++,method,params})},12000);if(r.result!==undefined)return r.result;}catch{}
  }throw Error('Public Ethereum data unavailable');
 }
-async function pondMulticall(calls,block){
+async function pondMulticall(calls,block,size=32){
  // Multicall3 aggregate3: one batched read for up to 75 frogs, at one block.
  const tuples=calls.map(([to,data])=>word(to)+word(1)+word(96)+word(data.length/2)+data.padEnd(Math.ceil(data.length/64)*64,'0'));
  let offset=tuples.length*32;const offsets=tuples.map(t=>{const w=word(offset);offset+=t.length/2;return w});
@@ -3434,7 +3461,7 @@ async function pondMulticall(calls,block){
  const bytes=raw.slice(2),read=at=>{if(!Number.isSafeInteger(at)||at<0||at*2+64>bytes.length)throw Error('Incomplete multicall response');return BigInt('0x'+bytes.slice(at*2,at*2+64))};
  const start=Number(read(0)),n=Number(read(start)),head=start+32;
  if(n!==calls.length)throw Error('Incomplete multicall');
- return calls.map((_,i)=>{const off=head+Number(read(head+i*32)),p=off+Number(read(off+32));if(read(off)!==1n||read(p)!==32n||p*2+128>bytes.length)throw Error('Incomplete contract read');return '0x'+bytes.slice((p+32)*2,(p+64)*2);});
+ return calls.map((_,i)=>{const off=head+Number(read(head+i*32)),p=off+Number(read(off+32));if(read(off)!==1n||read(p)!==BigInt(size)||(p+32+size)*2>bytes.length)throw Error('Incomplete contract read');return '0x'+bytes.slice((p+32)*2,(p+32+size)*2);});
 }
 async function verifyPondSummary(){
  const ids=new Set(),seen=new Set();let cursor=null,completed=false;
@@ -3746,11 +3773,11 @@ function setCardOwner(card,owner){
 }
 
 function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source,...data};card.data=meta;if(typeof meta.price==='string'&&meta.price){card.article.querySelector('.frog_price').textContent=/^[—–-]$/.test(meta.price.trim())?'':meta.price;}const owner=meta.staker||(meta.vault?null:meta.owner);setCardOwner(card,owner);card.progress.replaceChildren();if(meta.staker&&Number.isFinite(meta.hours))getProgress(card.progress,meta.hours,true);else if(meta.staker||meta.vault){const label=element('div','frog_level');label.append(element('strong','',meta.durationChecked?'Staked':'Staked:'));if(!meta.durationChecked)label.append(' Checking…');label.title=meta.durationChecked?'Staking duration unavailable':'Checking staking duration';card.progress.append(label);}
- const saved=morphRecords.get(meta.id)?.record||morphIndexRecords?.get(meta.id)||null;
+ const saved=confirmedStaked(meta)?(morphRecords.get(meta.id)?.record||morphIndexRecords?.get(meta.id)||null):null;
  const merged=saved&&EMBEDDED_META[saved.baseId]&&EMBEDDED_META[saved.donorId]?morphTraits(EMBEDDED_META[saved.baseId],EMBEDDED_META[saved.donorId]):null;
  renderProperties(card.properties,merged||attrs,meta,card.rarity,saved&&recalculatedMorphRank(saved,merged));renderMorphNote(card.properties,saved);applyCardMorph(card,meta,attrs);card.article.querySelector('.frog-card-footer').after(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
- if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);void morphRecord(meta.id).then(record=>{if(!record&&morphRecords.get(meta.id)?.until>Date.now()&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me&&ownsMorphFrog(card.data,me)){if(owned&&card.actions.lastElementChild!==action)card.actions.insertBefore(morph,card.actions.lastElementChild);else card.actions.append(morph);}});if(owned){const transfer=element('button','frog_button','Transfer 🡥');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
+ if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);if(staked)void morphRecord(meta.id).then(record=>{if(!record&&morphRecords.get(meta.id)?.until>Date.now()&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me&&canReceiveMorph(card.data,me)){card.actions.append(morph);}});if(owned){const transfer=element('button','frog_button','Transfer 🡥');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
  if(card.activityList&&card.article.classList.contains('is-flipped'))renderFrogActivity(card);
 }
 const cardDetailJobs=[];let cardDetailsActive=0;
@@ -4084,7 +4111,7 @@ function setAccount(a){
  else $('wallet-counts').textContent=a?'Loading wallet data…':'';
  $('claim-rewards').disabled=true;$('mint').disabled=!a;
  if(isHome){mintMessage=a?'Checking mint availability…':'';updateMint();}
- liveCache.clear()
+ liveCache.clear();window.dispatchEvent(new Event('ff-account'))
 }
 function isDisconnected(){return manualDisconnect||!account}
 function setDisconnected(value){manualDisconnect=value;if(value)try{sessionStorage.removeItem('freshfrogs-route-wallet')}catch{}}
@@ -4425,7 +4452,8 @@ async function runStakeReceipt(draft,step){
   const done=await send(PAD,'0x'+(withdraw?SIG.withdraw:SIG.stake)+word(id),who,()=>stakeReceiptCurrent(draft)&&draft.state==='submitting',onSubmitted);
   if(!done){if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'pending','Transaction pending. Check the transaction before trying again.');return;}
   if(stakeReceiptCurrent(draft))renderStakeReceipt(draft,'confirmed',withdraw?'Frog unstaked successfully.':'Frog staked successfully.');
-  liveCache.delete(id);allStakeTransfers=null;invalidatePondCache();clearStakeDate(id,who);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');
+  liveCache.delete(id);morphLiveRequests.delete(id);allStakeTransfers=null;invalidatePondCache();clearStakeDate(id,who);transferLists.delete(id);priceCache.delete(id+':other');priceCache.delete(id+':staked');
+  if(withdraw){for(const im of document.querySelectorAll('img[data-frog="'+id+'"]')){delete im.dataset.morphToken;if(im.dataset.morphed){im.src=art(id);delete im.dataset.morphed;}}}
   if(account===who)await go(isHome?'home':'pond',false);
  }catch(e){
   if(stakeReceiptCurrent(draft)){renderStakeReceipt(draft,submitted?'failed':'error',walletMessage(e,'Could not complete the transaction.'));}
@@ -4986,6 +5014,187 @@ $('mint').onclick=()=>{
  receiptButtons(session,false,false);
  void checkMintReceipt(session);
 };
+// Fixed-seller FreshFrogsMarket. The signer always reviews one transaction at a time.
+(()=>{
+const seller='0xceed98bf7f53f87e6ba701b8fd9d426a2d28b359',market='0xb5e7819133d65b9c3af24706d522c05873420bb9';
+const box=$('ff-market'),body=$('fm-body'),note=$('fm-status');
+let version=0,offers=[],held=[],approved=false,limit=0n,tab='Free',round=0n,claimed=false,selection='',period='30',currency='Free',amount='',waiting=false,operation=null;
+const current=v=>box.open&&v===version;
+const read=(to,data)=>rpc('eth_call',[{to,data:'0x'+data},'latest']);
+const get=(sig,...args)=>read(market,sig+args.map(word).join(''));
+const price=l=>!l.price?'Free':exactEth(l.price)+(l.eth?' ETH':' $FLYZ');
+function listing(id,data){
+ if(!/^0x[0-9a-f]{320}$/i.test(data))throw Error('Cannot verify listing.');
+ const [owner,group,end,eth,value]=data.slice(2).match(/.{64}/g).map(x=>'0x'+x);
+ return {id,seller:asAddress(owner),who:Number(BigInt(group)),expires:Number(BigInt(end)),eth:BigInt(eth)===1n,price:BigInt(value)};
+}
+const active=l=>l.seller===seller&&l.who===0&&l.expires>Date.now()/1000;
+const checkApproval=async()=>BigInt(await read(NFT,SIG.approved+word(seller)+word(market)))===1n;
+const getLimit=async()=>BigInt(await get('f0ec2acf',seller,0));
+const getRound=async()=>BigInt(await get('dfd233dd',seller));
+const used=async(w,r)=>BigInt(await get('c2770d3a',seller,r,0,w))>0n;
+const error=e=>walletMessage(e,'Cannot verify the shop. Try again.');
+function reset(title='Frog Shop'){version++;body.replaceChildren();note.replaceChildren();$('fm-title').textContent=title;return version}
+function add(tag,text,cls='',parent=body){const n=element(tag,cls,text);parent.append(n);return n}
+function btn(label,fn,cls='',parent=body){
+ const b=add('button',label,cls,parent);b.type='button';b.onclick=()=>{const v=version;Promise.resolve().then(fn).catch(e=>{if(current(v))note.textContent=error(e)})};return b
+}
+function link(text,url,parent=body){const a=add('a',text,'',parent);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function txLink(h){link('View transaction on Etherscan','https://etherscan.io/tx/'+h,note)}
+function open(){if(!box.open)box.showModal();void load()}
+$('fm-close').onclick=()=>box.close();
+box.addEventListener('close',()=>{version++;if(operation&&!operation.hash){finishReceipt(operation);operation=null;waiting=false}});
+$('fm-open')?.addEventListener('click',e=>{e.preventDefault();open()});
+window.addEventListener('ff-account',()=>{if(box.open)void load()});
+async function load(){
+ const v=reset(),who=account;
+ if(!who)btn('Connect Wallet',async()=>{box.close();await showWallet();if(account)open()},'green');
+ note.textContent='Checking listings…';
+ try{
+ const [a,b,ok,n,r,ids]=await Promise.all([get('f84b513d'),get('1e2578ee'),checkApproval(),getLimit(),getRound(),holdings(seller).then(first=>collectCardIds(first,c=>holdings(seller,c),()=>current(v)))]);
+ if(asAddress(a)!==NFT||asAddress(b)!==FLYZ_TOKEN)throw Error('Collection or payment token mismatch.');
+ const found=[];
+ for(let i=0;i<ids.length;i+=60){
+  if(!current(v))return;
+  const part=ids.slice(i,i+60);
+  const raw=await pondMulticall(part.map(id=>[market,'de74e57b'+word(id)]),'latest',160);
+  raw.forEach((x,j)=>{const l=listing(part[j],x);if(active(l))found.push(l)});
+ }
+ const taken=who&&who!==seller&&n===1n?await used(who,r):false;
+ if(!current(v))return;
+ held=ids;offers=found;approved=ok;limit=n;round=r;claimed=taken;render()
+ }catch(e){if(current(v)){note.textContent=error(e);btn('Retry',load)}}
+}
+function render(){
+ reset();
+ if(!account)btn('Connect Wallet',async()=>{box.close();await showWallet();if(account)open()},'green');
+ if(account===seller)btn('Manage listings',manage,'green');
+ const row=add('div',undefined,'fm-row');
+ const groups=['Free','$FLYZ','ETH'];
+ const by=g=>offers.filter(l=>approved&&active(l)&&(l.price===0n?limit===1n&&g==='Free':g===(l.eth?'ETH':'$FLYZ')));
+ for(const g of groups)btn(g+' ('+by(g).length+')',()=>{tab=g;render()},'',row).setAttribute('aria-pressed',String(tab===g));
+ const list=by(tab);
+ if(!list.length)add('p',tab==='Free'?'No free frogs available right now.':'No frogs listed for '+tab+'.');
+ else if(tab==='Free'){
+  add('p',claimed?'You already claimed a frog in this giveaway.':'One random frog per wallet. You pay Ethereum gas.');
+  if(account&&account!==seller&&!claimed)btn('Claim a Free Frog',()=>review(list[Math.floor(Math.random()*list.length)]),'green');
+ }else{
+  const grid=add('div',undefined,'fm-grid');
+  for(const l of list){const b=btn('#'+l.id+' · '+price(l),()=>review(l),'',grid);b.prepend(originalImage(l.id));b.disabled=!account||account===seller}
+ }
+ btn('Refresh',load);
+}
+async function verify(l,who,giveaway){
+ await activeAccount(who);
+ if(!who||who===seller)throw Error('Connect a different wallet.');
+ const now=listing(l.id,await get('de74e57b',l.id));
+ if(!active(now)||now.price!==l.price||now.eth!==l.eth||now.expires!==l.expires||asAddress(await read(NFT,SIG.owner+word(l.id)))!==seller||!await checkApproval())throw Error('Listing changed. Refresh the shop.');
+ if(l.price===0n&&(await getLimit()!==1n||await getRound()!==giveaway||await used(who,giveaway)))throw Error('Giveaway changed or already claimed.');
+}
+async function review(l){
+ const who=account,giveaway=round,v=reset((l.price?'Buy':'Claim')+' Frog #'+l.id);
+ btn('Back',render);body.append(originalImage(l.id));
+ add('p','Price · '+price(l)+' + Ethereum gas');link('FreshFrogsMarket ↗','https://etherscan.io/address/'+market);
+ note.textContent='Checking availability…';
+ await verify(l,who,giveaway);
+ const needs=l.price>0n&&!l.eth&&BigInt(await read(FLYZ_TOKEN,'dd62ed3e'+word(who)+word(market)))<l.price;
+ if(!current(v))return;
+ note.textContent='';
+ if(needs)add('p','Approve '+price(l)+' for this purchase. Confirm the purchase separately.');
+ btn(needs?'Approve '+price(l):l.price?'Buy for '+price(l):'Confirm Free Claim',()=>transact(v,who,async()=>{
+  await verify(l,who,giveaway);
+  return needs?{to:FLYZ_TOKEN,data:'0x095ea7b3'+word(market)+word(l.price)}:{to:market,data:'0xd6febde8'+word(l.id)+word(l.price),value:'0x'+(l.eth?l.price:0n).toString(16)};
+ },needs?'Approval confirmed. Review the purchase.':'Frog #'+l.id+' transferred to your wallet.',needs?()=>review(l):load),'green');
+}
+async function transact(v,who,prepare,success,next){
+ if(!current(v)||who!==account)return;if(waiting||txBusy)throw Error('Another transaction is pending.');
+ const run={};operation=run;lockReceipt(run);waiting=true;
+ const ok=()=>current(v)&&account===who;
+ const buttons=[...body.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+ let hash;
+ try{
+  note.textContent='Checking transaction…';await activeAccount(who);
+  const tx={from:who,...await prepare()};
+  if(!ok())return;
+  const estimate=await walletRequest('eth_estimateGas',[tx]);if(!ok())return;if(BigInt(estimate)<=0n)throw Error('Gas estimate unavailable.');
+  note.textContent='Confirm in your wallet.';
+  const h=await submitReceiptTransaction(tx,ok);
+  if(!/^0x[0-9a-f]{64}$/i.test(h))throw Error('Invalid transaction response.');
+  hash=h;run.hash=h;
+  say('Transaction submitted.','https://etherscan.io/tx/'+h);
+  if(ok()){note.textContent='Waiting for confirmation… ';txLink(h)}
+  const done=await receipt(h,who);
+  if(done){liveCache.clear();invalidatePondCache();say('Transaction confirmed.','https://etherscan.io/tx/'+h)}
+  if(ok()){body.replaceChildren();note.textContent=(done?success:'Still pending. Check Etherscan before retrying.')+' ';txLink(h);btn(done?'Continue':'Refresh',done?next:load)}
+ }catch(e){if(ok()){note.textContent=error(e)+' ';if(hash){txLink(hash);body.replaceChildren();btn('Refresh',load)}}}
+ finally{if(operation===run){operation=null;waiting=false}finishReceipt(run);if(ok()&&!hash)buttons.forEach(b=>b.disabled=false)}
+}
+function manage(){
+ if(account!==seller)return;
+ reset('Manage listings');
+ btn('Back',render);
+ add('p',held.length+' unstaked frogs · '+offers.length+' active listings');
+ if(!approved){
+ add('p','The market needs permission to transfer any of your Fresh Frogs. Review existing listings before approving.');
+ btn('Review market approval',()=>sellerReview('Approve market for all Fresh Frogs',[],()=>({to:NFT,data:'0xa22cb465'+word(market)+word(1)})));
+ }
+ if(limit!==1n)btn('Set free limit to one per wallet',()=>sellerReview('Limit all public free listings to one per wallet',[],()=>({to:market,data:'0xe04f9c61'+word(0)+word(1)})));
+ const label=add('label','Frog IDs · up to 100 per listing');
+ const field=add('textarea',undefined,'',label);field.rows=3;field.placeholder='Separate IDs with commas';field.value=selection;field.oninput=()=>selection=field.value;
+ const ids=()=>{
+  const a=[...new Set(field.value.trim().split(/[,\s]+/).map(Number))];
+  if(!a.length||a.length>100||a.some(id=>!valid(id)||!held.includes(id)))throw Error('Choose 1–100 unstaked frogs held by this wallet.');
+  return a
+ };
+ const available=held.filter(id=>!offers.some(l=>l.id===id));
+ btn('Pick '+Math.min(100,available.length)+' unlisted frogs at random',()=>{
+  const pool=available.slice();
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  selection=field.value=pool.slice(0,100).join(', ');
+ }).disabled=!available.length;
+ const unit=add('select');unit.setAttribute('aria-label','Payment');
+ for(const x of ['Free','$FLYZ','ETH'])unit.add(new Option(x,x));
+ unit.value=currency;
+ const pay=add('label','Price per frog'),cost=add('input',undefined,'',pay);cost.inputMode='decimal';cost.value=amount;cost.oninput=()=>amount=cost.value;
+ unit.onchange=()=>{currency=unit.value;pay.hidden=currency==='Free'};unit.onchange();
+ const expires=add('label','Days listed (1–365)'),days=add('input',undefined,'',expires);days.type='number';days.min=1;days.max=365;days.value=period;days.oninput=()=>period=days.value;
+ btn('Review listing',()=>{
+  const chosen=ids(),duration=Number(period),eth=currency==='ETH';
+  if(!approved)throw Error('Approve the market first.');
+  if(chosen.some(id=>offers.some(l=>l.id===id)))throw Error('Cancel existing listings before relisting.');
+  if(!Number.isInteger(duration)||duration<1||duration>365)throw Error('Enter 1–365 days.');
+  let value=0n;
+  if(currency!=='Free'){
+   if(!/^\d{1,30}(\.\d{1,18})?$/.test(amount))throw Error('Enter a price with up to 18 decimal places.');
+   const [a,b='']=amount.split('.');value=BigInt(a)*10n**18n+BigInt(b.padEnd(18,'0'));
+   if(!value)throw Error('Enter a positive price.');
+  }else if(limit!==1n)throw Error('Set the free limit to one first.');
+  sellerReview('List '+chosen.length+' for '+price({eth,price:value})+' each · '+duration+' days · '+(value?'Anyone':'One per wallet'),chosen,async()=>{
+   if(!value&&await getLimit()!==1n)throw Error('Free claim limit changed.');
+   if(!await checkApproval())throw Error('Market approval required.');
+   const listings=await pondMulticall(chosen.map(id=>[market,'de74e57b'+word(id)]),'latest',160);
+   if(listings.some((x,i)=>listing(chosen[i],x).expires>Date.now()/1000))throw Error('An ID is already listed. Refresh and review.');
+   return {to:market,data:'0x76c49e3a'+[160,value,eth?1:0,0,duration,chosen.length,...chosen].map(word).join('')}
+  });
+ },'green');
+ if(offers.length){
+  btn('Select active listings',()=>{selection=field.value=offers.slice(0,100).map(l=>l.id).join(', ')});
+  btn('Review cancellation',()=>{
+   const chosen=ids();if(chosen.some(id=>!offers.some(l=>l.id===id)))throw Error('Select listed frogs only.');
+   sellerReview('Cancel '+chosen.length+' listings',chosen,()=>({to:market,data:'0x2e340823'+[32,chosen.length,...chosen].map(word).join('')}));
+  });
+  const grid=add('div',undefined,'fm-grid');
+  for(const l of offers){const b=btn('#'+l.id+' · '+price(l),()=>{selection=field.value=String(l.id)},'',grid);b.prepend(originalImage(l.id))}
+ }
+}
+function sellerReview(title,ids,prepare){
+ if(account!==seller)return;
+ const v=reset('Review transaction');add('strong',title);link('FreshFrogsMarket ↗','https://etherscan.io/address/'+market);
+ if(ids.length){const grid=add('div',undefined,'fm-grid');for(const id of ids){const fig=add('div','#'+id,'',grid);fig.prepend(originalImage(id))}}
+ btn('Back',manage);btn('Confirm in wallet',()=>transact(v,seller,prepare,'Confirmed.',()=>{selection='';return load()}),'green');
+}
+if(new URLSearchParams(location.search).has('shop'))open();
+})();
  setInterval(()=>{if(document.visibilityState==='visible'){refreshCollectionStats();if(!isHome&&account&&!txBusy)void refreshStakingApproval();}},300000);
  initialized.then(()=>{go(routeFromLocation(),false);if(!isHome)refreshCollectionStats();updateMint();continueExplicitNavigation().then(reconnectPond);restoreMintTracking();});
 
