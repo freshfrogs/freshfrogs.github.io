@@ -2712,27 +2712,42 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
 @keyframes ffturn{to{transform:rotate(360deg)}}
 </style>
 <style>
-#ff-market{box-sizing:border-box;margin:auto;padding:14px;width:420px;max-width:calc(100vw - 24px);max-height:90dvh;color:#333;background:antiquewhite;border:1px solid #222;border-radius:5px;text-align:left;font:13px/1.5 'Open Sans',sans-serif}
+#ff-market{box-sizing:border-box;margin:auto;padding:16px;width:432px;max-width:calc(100vw - 24px);max-height:90dvh;overflow:auto;color:#333;background:antiquewhite;border:1px solid #222;border-radius:6px;text-align:left;font:13px/1.5 'Open Sans',sans-serif;overscroll-behavior:contain}
 #ff-market::backdrop{background:#0009}
-#ff-market header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;margin:0 0 10px;padding:0 0 6px;font:700 15px/1.5 'Open Sans',sans-serif}
-#ff-market :is(button,select,input,textarea){box-sizing:border-box;font:inherit;color:inherit;background:white;min-height:36px;border:1px solid #333;border-radius:5px;padding:6px 9px;margin:0;cursor:pointer}
-#ff-market input,#ff-market textarea{width:100%;cursor:text}
-#ff-market #fm-close{font-size:21px;line-height:20px;border:none;padding:0 5px;background:none;min-height:26px}
+#ff-market [hidden]{display:none!important}
+#ff-market .fm-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;font:700 17px/1.4 'Open Sans',sans-serif}
+#ff-market :is(button,select,input,textarea){box-sizing:border-box;min-width:0;width:auto;height:auto;max-width:100%;font:inherit;color:inherit;background:#fff;min-height:39px;border:1px solid #605549;border-radius:5px;padding:7px 9px;margin:0;cursor:pointer;box-shadow:none;float:none;white-space:normal}
+#ff-market :is(input,textarea,select){width:100%;cursor:text;margin-top:5px;font-size:16px;font-weight:400}
+#ff-market textarea{resize:vertical}
+#ff-market label{font-weight:700}
+#ff-market #fm-close{font:400 23px/28px 'Open Sans',sans-serif;border:0;padding:0 6px;background:none;min-height:28px}
 #ff-market button.green{background:#c5e7ba;font-weight:700}
 #ff-market button:disabled{opacity:.6;cursor:default}
-#fm-body{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
-#fm-body p,#fm-status{font:inherit;color:#333;margin:0}
-#fm-status:not(:empty){margin-top:10px;overflow-wrap:anywhere}
-#fm-body a,#fm-status a{color:#315735;text-decoration:underline}
+#fm-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+#ff-market :is(p,#fm-status){font:inherit;color:#333;margin:0}
+#ff-market #fm-status:not(:empty){margin-top:12px;overflow-wrap:anywhere}
+#ff-market a{color:#315735;text-decoration:underline}
 #fm-body .fm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:42dvh;overflow:auto}
 #fm-body .fm-grid button{font-size:12px;overflow-wrap:anywhere;padding:4px}
 #fm-body img{display:block;width:128px;max-width:100%;image-rendering:pixelated;border-radius:4px;margin:auto}
 #fm-body .fm-grid img{width:100%;margin-bottom:4px}
-#fm-body .fm-row{display:flex;gap:7px;flex-wrap:wrap}
-#fm-body .fm-row button{flex:auto}
-#fm-body .fm-row button[aria-pressed=true]{background:#dceeff}
+#ff-market .fm-row,#fm-nav{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#ff-market .fm-row button{padding:6px 2px}
+#ff-market .fm-row button[aria-pressed=true]{background:#dceeff}
+#ff-market #fm-nav{grid-template-columns:1fr 1.35fr;border-bottom:1px solid #c3b29c;padding-bottom:13px;margin-bottom:13px}
+#ff-market #fm-nav button{font-weight:700;padding:6px 2px}
+#ff-market #fm-nav button[aria-pressed=true]{background:#c5e7ba;border-color:#315735}
+#ff-market button.fm-link{border:0;background:none;color:#315735;text-decoration:underline;min-height:28px;padding:2px 0}
+#ff-market .fm-info{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#ff-market .fm-info strong{font-size:13px}
+#ff-market .fm-empty{text-align:center;padding:12px 0}
+#ff-market .fm-section{border-top:1px solid #c3b29c;padding:10px 0 0;margin:2px 0 0}
+#ff-market .fm-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ff-market .fm-fields label{min-width:0}
+#ff-market .fm-fields label:nth-child(2):not([hidden])+label{grid-column:1/-1}
+#ff-market #fm-body .fm-help{color:#584f44;font-size:12px}
 </style>
-<dialog id="ff-market" aria-labelledby="fm-title"><header><strong id="fm-title">Frog Shop</strong><button id="fm-close" aria-label="Close">×</button></header><div id="fm-body"></div><div id="fm-status" role="status"></div></dialog>
+<dialog id="ff-market" aria-labelledby="fm-title"><div class="fm-head"><strong id="fm-title">Frog Shop</strong><button id="fm-close" aria-label="Close">×</button></div><div id="fm-nav"><button type="button" id="fm-browse">Browse frogs</button><button type="button" id="fm-manage">Manage listings</button></div><div id="fm-body"></div><div id="fm-status" role="status"></div></dialog>
 <dialog id="ff-wallet" aria-labelledby="ff-heading"><button type="button" id="ff-close" aria-label="Close">×</button><h2 id="ff-heading">Connect Wallet</h2><div id="ff-note" role="status"></div><div id="ff-options"></div></dialog>
 <dialog id="frog-viewer" aria-labelledby="viewer-id">
  <ul id="viewer-links"><li><strong id="viewer-id">Frog</strong><span id="viewer-type"></span></li><li id="viewer-market-cell"><a id="viewer-market" href="#" target="_blank" rel="noopener"><strong>Opensea</strong>View On</a></li><li id="viewer-image-cell"><a id="viewer-image" href="#" target="_blank" rel="noopener"><strong>Image</strong>View</a></li></ul>
@@ -5078,14 +5093,53 @@ const getLimit=async()=>BigInt(await get('f0ec2acf',seller,0));
 const getRound=async()=>BigInt(await get('dfd233dd',seller));
 const used=async(w,r)=>BigInt(await get('c2770d3a',seller,r,0,w))>0n;
 const error=e=>walletMessage(e,'Cannot verify the shop. Try again.');
-function reset(title='Frog Shop'){version++;body.replaceChildren();note.replaceChildren();$('fm-title').textContent=title;return version}
+let managing=new URLSearchParams(location.search).has('manage'),inventoryReady=false;
+const nav=$('fm-nav');
+function reset(title='Frog Shop'){
+ version++;body.replaceChildren();note.replaceChildren();$('fm-title').textContent=title;box.scrollTop=0;
+ nav.hidden=title!=='Frog Shop';
+ $('fm-browse').setAttribute('aria-pressed',String(!managing));
+ $('fm-manage').setAttribute('aria-pressed',String(managing));
+ return version
+}
+function changeView(next){
+ if(waiting)return;
+ managing=next;
+ if(managing&&account!==seller)return sellerAccess();
+ if(!inventoryReady)return load();
+ managing?manage():render()
+}
+$('fm-browse').onclick=()=>changeView(false);
+$('fm-manage').onclick=()=>changeView(true);
+async function shopConnect(){
+ box.close();
+ await showWallet();
+ if(!walletBox.open&&!box.open)open()
+}
+function sellerAccess(){
+ reset();
+ if(!account){
+  add('strong','Seller wallet · 0xCeed98…b359');
+  btn('Connect Wallet',shopConnect,'green');
+ }else{
+  add('strong','Connected · '+account.slice(0,8)+'…'+account.slice(-4));
+  add('p','Switch to 0xCeed98…b359 in your wallet to manage listings.');
+  btn('Disconnect Wallet',disconnectWallet);
+ }
+}
+function walletRow(){
+ const row=add('div',undefined,'fm-info');
+ if(account)add('strong',account.slice(0,8)+'…'+account.slice(-4),'',row);
+ else btn('Connect Wallet',shopConnect,'green',row);
+ btn('Refresh',()=>{void shopPreview();return load()},'fm-link',row)
+}
 function add(tag,text,cls='',parent=body){const n=element(tag,cls,text);parent.append(n);return n}
 function btn(label,fn,cls='',parent=body){
  const b=add('button',label,cls,parent);b.type='button';b.onclick=()=>{const v=version;Promise.resolve().then(fn).catch(e=>{if(current(v))note.textContent=error(e)})};return b
 }
 function link(text,url,parent=body){const a=add('a',text,'',parent);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function txLink(h){link('View transaction on Etherscan','https://etherscan.io/tx/'+h,note)}
-function open(){if(!box.open)box.showModal();void load()}
+function open(){if(!box.open)box.showModal();if(managing&&account!==seller)return sellerAccess();void load()}
 $('fm-close').onclick=()=>box.close();
 box.addEventListener('close',()=>{version++;if(operation&&!operation.hash){finishReceipt(operation);operation=null;waiting=false}});
 let previewRun=0;
@@ -5127,16 +5181,18 @@ async function openOffer(l){
  tab=l.price===0n?'Free':l.eth?'ETH':'$FLYZ';
  if(!account)await showWallet();
  if(!account||box.open)return;
- box.showModal();
+ managing=account===seller;box.showModal();
  await load(l);
 }
 frontShop={open,openOffer,shopPreview};
 
-window.addEventListener('ff-account',()=>{if(box.open)void load()});
+window.addEventListener('ff-account',()=>{inventoryReady=false;if(box.open)open()});
 async function load(selectionToReview=null){
+ inventoryReady=false;
  const v=reset(),who=account;
- if(!who)btn('Connect Wallet',async()=>{box.close();await showWallet();if(account)open()},'green');
- note.textContent='Checking listings…';
+ if(managing&&who!==seller)return sellerAccess();
+ if(!who)btn('Connect Wallet',shopConnect,'green');
+ note.textContent=managing?'Loading your frogs…':'Checking listings…';
  try{
  const [a,b,ok,n,r,ids]=await Promise.all([get('f84b513d'),get('1e2578ee'),checkApproval(),getLimit(),getRound(),holdings(seller).then(first=>collectCardIds(first,c=>holdings(seller,c),()=>current(v)))]);
  if(asAddress(a)!==NFT||asAddress(b)!==FLYZ_TOKEN)throw Error('Collection or payment token mismatch.');
@@ -5149,7 +5205,8 @@ async function load(selectionToReview=null){
  }
  const taken=who&&who!==seller&&n===1n?await used(who,r):false;
  if(!current(v))return;
- held=ids;offers=found;approved=ok;limit=n;round=r;claimed=taken;
+ held=ids;offers=found;approved=ok;limit=n;round=r;claimed=taken;inventoryReady=true;
+ if(managing&&who===seller)return manage();
  if(selectionToReview&&who&&who!==seller){
   const l=selectionToReview,match=found.find(x=>x.id===l.id);
   if(!match||!ok||match.price!==l.price||match.eth!==l.eth||match.expires!==l.expires||(!l.price&&n!==1n)){
@@ -5161,15 +5218,13 @@ async function load(selectionToReview=null){
  }catch(e){if(current(v)){note.textContent=error(e);btn('Retry',load)}}
 }
 function render(){
- reset();
- if(!account)btn('Connect Wallet',async()=>{box.close();await showWallet();if(account)open()},'green');
- if(account===seller)btn('Manage listings',manage,'green');
+ managing=false;reset();walletRow();
  const row=add('div',undefined,'fm-row');
  const groups=['Free','$FLYZ','ETH'];
  const by=g=>offers.filter(l=>approved&&active(l)&&(l.price===0n?limit===1n&&g==='Free':g===(l.eth?'ETH':'$FLYZ')));
  for(const g of groups)btn(g+' ('+by(g).length+')',()=>{tab=g;render()},'',row).setAttribute('aria-pressed',String(tab===g));
  const list=by(tab);
- if(!list.length)add('p',tab==='Free'?'No free frogs available right now.':'No frogs listed for '+tab+'.');
+ if(!list.length)add('p',tab==='Free'?'No free frogs available right now.':'No frogs listed for '+tab+'.','fm-empty');
  else if(tab==='Free'){
   add('p',claimed?'You already claimed a frog in this giveaway.':'One random frog per wallet. You pay Ethereum gas.');
   if(account&&account!==seller&&!claimed)btn('Claim a Free Frog',()=>review(list[Math.floor(Math.random()*list.length)]),'green');
@@ -5177,7 +5232,7 @@ function render(){
   const grid=add('div',undefined,'fm-grid');
   for(const l of list){const b=btn('#'+l.id+' · '+price(l),()=>review(l),'',grid);b.prepend(originalImage(l.id));b.disabled=!account||account===seller}
  }
- btn('Refresh',()=>{void shopPreview();return load()});
+
 }
 async function verify(l,who,giveaway){
  await activeAccount(who);
@@ -5225,16 +5280,16 @@ async function transact(v,who,prepare,success,next){
  finally{if(operation===run){operation=null;waiting=false}finishReceipt(run);if(ok()&&!hash)buttons.forEach(b=>b.disabled=false)}
 }
 function manage(){
- if(account!==seller)return;
- reset('Manage listings');
- btn('Back',render);
- add('p',held.length+' unstaked frogs · '+offers.length+' active listings');
+ if(account!==seller)return sellerAccess();
+ managing=true;reset();walletRow();
+ add('strong',held.length+' unstaked frogs · '+offers.length+' active listings');
  if(!approved){
- add('p','The market needs permission to transfer any of your Fresh Frogs. Review existing listings before approving.');
+ add('p','Approval lets the market transfer any Fresh Frog in this wallet. Review existing listings first.','fm-help');
  btn('Review market approval',()=>sellerReview('Approve market for all Fresh Frogs',[],()=>({to:NFT,data:'0xa22cb465'+word(market)+word(1)})));
  }
  if(limit!==1n)btn('Set free limit to one per wallet',()=>sellerReview('Limit all public free listings to one per wallet',[],()=>({to:market,data:'0xe04f9c61'+word(0)+word(1)})));
- const label=add('label','Frog IDs · up to 100 per listing');
+ add('strong','New listing','fm-section');
+ const label=add('label','Frog IDs · up to 100');
  const field=add('textarea',undefined,'',label);field.rows=3;field.placeholder='Separate IDs with commas';field.value=selection;field.oninput=()=>selection=field.value;
  const ids=()=>{
   const a=[...new Set(field.value.trim().split(/[,\s]+/).map(Number))];
@@ -5247,12 +5302,12 @@ function manage(){
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   selection=field.value=pool.slice(0,100).join(', ');
  }).disabled=!available.length;
- const unit=add('select');unit.setAttribute('aria-label','Payment');
+ const fields=add('div',undefined,'fm-fields'),unit=add('select',undefined,'',add('label','Payment','',fields));unit.setAttribute('aria-label','Payment');
  for(const x of ['Free','$FLYZ','ETH'])unit.add(new Option(x,x));
  unit.value=currency;
- const pay=add('label','Price per frog'),cost=add('input',undefined,'',pay);cost.inputMode='decimal';cost.value=amount;cost.oninput=()=>amount=cost.value;
+ const pay=add('label','Price per frog','',fields),cost=add('input',undefined,'',pay);cost.inputMode='decimal';cost.value=amount;cost.oninput=()=>amount=cost.value;
  unit.onchange=()=>{currency=unit.value;pay.hidden=currency==='Free'};unit.onchange();
- const expires=add('label','Days listed (1–365)'),days=add('input',undefined,'',expires);days.type='number';days.min=1;days.max=365;days.value=period;days.oninput=()=>period=days.value;
+ const expires=add('label','Days listed','',fields),days=add('input',undefined,'',expires);days.type='number';days.min=1;days.max=365;days.value=period;days.oninput=()=>period=days.value;
  btn('Review listing',()=>{
   const chosen=ids(),duration=Number(period),eth=currency==='ETH';
   if(!approved)throw Error('Approve the market first.');
@@ -5273,6 +5328,7 @@ function manage(){
   });
  },'green');
  if(offers.length){
+  add('strong','Active listings','fm-section');
   btn('Select active listings',()=>{selection=field.value=offers.slice(0,100).map(l=>l.id).join(', ')});
   btn('Review cancellation',()=>{
    const chosen=ids();if(chosen.some(id=>!offers.some(l=>l.id===id)))throw Error('Select listed frogs only.');
@@ -5288,7 +5344,7 @@ function sellerReview(title,ids,prepare){
  if(ids.length){const grid=add('div',undefined,'fm-grid');for(const id of ids){const fig=add('div','#'+id,'',grid);fig.prepend(originalImage(id))}}
  btn('Back',manage);btn('Confirm in wallet',()=>transact(v,seller,prepare,'Confirmed.',()=>{selection='';return load()}),'green');
 }
-if(new URLSearchParams(location.search).has('shop'))open();
+if(managing||new URLSearchParams(location.search).has('shop'))open();
 })();
  setInterval(()=>{if(document.visibilityState==='visible'){refreshCollectionStats();if(!isHome&&account&&!txBusy)void refreshStakingApproval();}},300000);
  initialized.then(()=>{go(routeFromLocation(),false);if(!isHome)refreshCollectionStats();updateMint();continueExplicitNavigation().then(reconnectPond);restoreMintTracking();});
