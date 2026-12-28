@@ -2744,7 +2744,7 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
 #ff-market .fm-section{border-top:1px solid #c3b29c;padding:10px 0 0;margin:2px 0 0}
 #ff-market .fm-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #ff-market .fm-fields label{min-width:0}
-#ff-market .fm-fields label:nth-child(2):not([hidden])+label{grid-column:1/-1}
+#ff-market .fm-fields select{cursor:pointer}
 #ff-market #fm-body .fm-help{color:#584f44;font-size:12px}
 </style>
 <dialog id="ff-market" aria-labelledby="fm-title"><div class="fm-head"><strong id="fm-title">Frog Shop</strong><button id="fm-close" aria-label="Close">×</button></div><div id="fm-nav"><button type="button" id="fm-browse">Browse frogs</button><button type="button" id="fm-manage">Manage listings</button></div><div id="fm-body"></div><div id="fm-status" role="status"></div></dialog>
@@ -3828,7 +3828,7 @@ function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source
  if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);if(staked)void morphRecord(meta.id).then(record=>{if(!record&&morphRecords.get(meta.id)?.until>Date.now()&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me&&canReceiveMorph(card.data,me)){card.actions.append(morph);}});if(owned){const transfer=element('button','frog_button','Transfer 🡥');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
  if(card.source.offer){
   const l=card.source.offer;
-  const button=element('button','frog_button',account===l.seller?'Manage listings':l.price?'Buy Frog':'Claim a Free Frog');
+  const button=element('button','frog_button',account===l.seller?'Manage listings':l.who===2?'Buy · Stakers only':l.price?'Buy Frog':'Claim a Free Frog');
   button.type='button';button.onclick=()=>frontShop.openOffer(l);card.actions.hidden=false;card.actions.append(button);
  }
  if(card.activityList&&card.article.classList.contains('is-flipped'))renderFrogActivity(card);
@@ -5077,7 +5077,7 @@ $('mint').onclick=()=>{
 (()=>{
 const seller='0xceed98bf7f53f87e6ba701b8fd9d426a2d28b359',market='0xb5e7819133d65b9c3af24706d522c05873420bb9';
 const box=$('ff-market'),body=$('fm-body'),note=$('fm-status');
-let version=0,offers=[],held=[],approved=false,limit=0n,tab='Free',round=0n,claimed=false,selection='',period='30',currency='Free',amount='',waiting=false,operation=null;
+let version=0,offers=[],held=[],approved=false,limit=0n,tab='Free',round=0n,claimed=false,selection='',period='30',currency='Free',amount='',stakersOnly=true,waiting=false,operation=null;
 const current=v=>box.open&&v===version;
 const read=(to,data)=>rpc('eth_call',[{to,data:'0x'+data},'latest']);
 const get=(sig,...args)=>read(market,sig+args.map(word).join(''));
@@ -5087,7 +5087,9 @@ function listing(id,data){
  const [owner,group,end,eth,value]=data.slice(2).match(/.{64}/g).map(x=>'0x'+x);
  return {id,seller:asAddress(owner),who:Number(BigInt(group)),expires:Number(BigInt(end)),eth:BigInt(eth)===1n,price:BigInt(value)};
 }
-const active=l=>l.seller===seller&&l.who===0&&l.expires>Date.now()/1000;
+const STAKERS=2;
+const active=l=>l.seller===seller&&(l.who===0||(l.who===STAKERS&&l.price>0n&&!l.eth))&&l.expires>Date.now()/1000;
+const offerLabel=l=>price(l)+(l.who===STAKERS?' · Stakers only':'');
 const checkApproval=async()=>BigInt(await read(NFT,SIG.approved+word(seller)+word(market)))===1n;
 const getLimit=async()=>BigInt(await get('f0ec2acf',seller,0));
 const getRound=async()=>BigInt(await get('dfd233dd',seller));
@@ -5209,7 +5211,7 @@ async function load(selectionToReview=null){
  if(managing&&who===seller)return manage();
  if(selectionToReview&&who&&who!==seller){
   const l=selectionToReview,match=found.find(x=>x.id===l.id);
-  if(!match||!ok||match.price!==l.price||match.eth!==l.eth||match.expires!==l.expires||(!l.price&&n!==1n)){
+  if(!match||!ok||match.price!==l.price||match.eth!==l.eth||match.who!==l.who||match.expires!==l.expires||(!l.price&&n!==1n)){
    render();note.textContent='This listing changed. Please choose another frog.';void shopPreview();return
   }
   if(l.price||!taken){const reviewTask=review(l),token=version;try{await reviewTask}catch(e){if(current(token))note.textContent=error(e)}return}
@@ -5230,7 +5232,7 @@ function render(){
   if(account&&account!==seller&&!claimed)btn('Claim a Free Frog',()=>review(list[Math.floor(Math.random()*list.length)]),'green');
  }else{
   const grid=add('div',undefined,'fm-grid');
-  for(const l of list){const b=btn('#'+l.id+' · '+price(l),()=>review(l),'',grid);b.prepend(originalImage(l.id));b.disabled=!account||account===seller}
+  for(const l of list){const b=btn('#'+l.id+' · '+offerLabel(l),()=>review(l),'',grid);b.prepend(originalImage(l.id));b.disabled=!account||account===seller}
  }
 
 }
@@ -5238,15 +5240,19 @@ async function verify(l,who,giveaway){
  await activeAccount(who);
  if(!who||who===seller)throw Error('Connect a different wallet.');
  const now=listing(l.id,await get('de74e57b',l.id));
- if(!active(now)||now.price!==l.price||now.eth!==l.eth||now.expires!==l.expires||asAddress(await read(NFT,SIG.owner+word(l.id)))!==seller||!await checkApproval())throw Error('Listing changed. Refresh the shop.');
+ if(!active(now)||now.price!==l.price||now.eth!==l.eth||now.who!==l.who||now.expires!==l.expires||asAddress(await read(NFT,SIG.owner+word(l.id)))!==seller||!await checkApproval())throw Error('Listing changed. Refresh the shop.');
+ if(l.who===STAKERS&&BigInt(await get('a8783334',who,STAKERS))!==1n)throw Error('Stakers only. Stake at least one Fresh Frog with this wallet to buy.');
  if(l.price===0n&&(await getLimit()!==1n||await getRound()!==giveaway||await used(who,giveaway)))throw Error('Giveaway changed or already claimed.');
 }
 async function review(l){
  const who=account,giveaway=round,v=reset((l.price?'Buy':'Claim')+' Frog #'+l.id);
  btn('Back',render);body.append(originalImage(l.id));
+ if(l.who===STAKERS)add('strong','Stakers only');
+ if(l.price>0n&&!l.eth)add('p','Payment comes from your on-chain $FLYZ balance.','fm-help');
  add('p','Price · '+price(l)+' + Ethereum gas');link('FreshFrogsMarket ↗','https://etherscan.io/address/'+market);
  note.textContent='Checking availability…';
- await verify(l,who,giveaway);
+ try{await verify(l,who,giveaway)}catch(e){if(current(v))note.textContent=error(e);return}
+ if(!current(v))return;
  const needs=l.price>0n&&!l.eth&&BigInt(await read(FLYZ_TOKEN,'dd62ed3e'+word(who)+word(market)))<l.price;
  if(!current(v))return;
  note.textContent='';
@@ -5306,10 +5312,15 @@ function manage(){
  for(const x of ['Free','$FLYZ','ETH'])unit.add(new Option(x,x));
  unit.value=currency;
  const pay=add('label','Price per frog','',fields),cost=add('input',undefined,'',pay);cost.inputMode='decimal';cost.value=amount;cost.oninput=()=>amount=cost.value;
- unit.onchange=()=>{currency=unit.value;pay.hidden=currency==='Free'};unit.onchange();
+ const access=add('label','Who can buy','',fields),audience=add('select',undefined,'',access);
+ audience.setAttribute('aria-label','Who can buy');
+ audience.add(new Option('Stakers only','2'));audience.add(new Option('Anyone','0'));
+ audience.value=stakersOnly?'2':'0';audience.onchange=()=>{stakersOnly=audience.value==='2'};
+ const help=add('p','Buyers pay with on-chain $FLYZ from their wallet. Soft credits cannot be used.','fm-help');
+ unit.onchange=()=>{currency=unit.value;pay.hidden=currency==='Free';access.hidden=help.hidden=currency!=='$FLYZ'};unit.onchange();
  const expires=add('label','Days listed','',fields),days=add('input',undefined,'',expires);days.type='number';days.min=1;days.max=365;days.value=period;days.oninput=()=>period=days.value;
  btn('Review listing',()=>{
-  const chosen=ids(),duration=Number(period),eth=currency==='ETH';
+  const chosen=ids(),duration=Number(period),eth=currency==='ETH',group=currency==='$FLYZ'&&stakersOnly?STAKERS:0;
   if(!approved)throw Error('Approve the market first.');
   if(chosen.some(id=>offers.some(l=>l.id===id)))throw Error('Cancel existing listings before relisting.');
   if(!Number.isInteger(duration)||duration<1||duration>365)throw Error('Enter 1–365 days.');
@@ -5319,12 +5330,12 @@ function manage(){
    const [a,b='']=amount.split('.');value=BigInt(a)*10n**18n+BigInt(b.padEnd(18,'0'));
    if(!value)throw Error('Enter a positive price.');
   }else if(limit!==1n)throw Error('Set the free limit to one first.');
-  sellerReview('List '+chosen.length+' for '+price({eth,price:value})+' each · '+duration+' days · '+(value?'Anyone':'One per wallet'),chosen,async()=>{
+  sellerReview('List '+chosen.length+' for '+price({eth,price:value})+' each · '+duration+' days · '+(group===STAKERS?'Stakers only':value?'Anyone':'One per wallet'),chosen,async()=>{
    if(!value&&await getLimit()!==1n)throw Error('Free claim limit changed.');
    if(!await checkApproval())throw Error('Market approval required.');
    const listings=await pondMulticall(chosen.map(id=>[market,'de74e57b'+word(id)]),'latest',160);
    if(listings.some((x,i)=>listing(chosen[i],x).expires>Date.now()/1000))throw Error('An ID is already listed. Refresh and review.');
-   return {to:market,data:'0x76c49e3a'+[160,value,eth?1:0,0,duration,chosen.length,...chosen].map(word).join('')}
+   return {to:market,data:'0x76c49e3a'+[160,value,eth?1:0,group,duration,chosen.length,...chosen].map(word).join('')}
   });
  },'green');
  if(offers.length){
@@ -5335,7 +5346,7 @@ function manage(){
    sellerReview('Cancel '+chosen.length+' listings',chosen,()=>({to:market,data:'0x2e340823'+[32,chosen.length,...chosen].map(word).join('')}));
   });
   const grid=add('div',undefined,'fm-grid');
-  for(const l of offers){const b=btn('#'+l.id+' · '+price(l),()=>{selection=field.value=String(l.id)},'',grid);b.prepend(originalImage(l.id))}
+  for(const l of offers){const b=btn('#'+l.id+' · '+offerLabel(l),()=>{selection=field.value=String(l.id)},'',grid);b.prepend(originalImage(l.id))}
  }
 }
 function sellerReview(title,ids,prepare){
