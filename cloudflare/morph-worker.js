@@ -5,7 +5,7 @@ const SITE = "https://freshfrogs.github.io";
 const ZERO = "0x" + "0".repeat(40);
 const ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 const RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth-mainnet.g.alchemy.com/public"];
-const MAX_AGE = 300000, ALGO = "pond-blend-v1", MORPH_COST = 10n*10n**18n, WELCOME_FLYZ = 10n*10n**18n;
+const MAX_AGE = 300000, ALGO = "pond-blend-v1", MORPH_COST = 10n**18n, WELCOME_FLYZ = 10n*10n**18n;
 const FLYZ_TOKEN = "0xd71d2f57819ae4be6924a36591ec6c164e087e63";
 const savingWallets=new Set(),savingFrogs=new Set();
 const isId = n => Number.isInteger(n) && n >= 1 && n <= 4040;
@@ -19,7 +19,7 @@ function response(body,status=200,legacy=false){
 }
 function fail(message,status=400){const error=new Error(message);error.status=status;throw error;}
 function morphMessage(v){
- return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Frog to morph: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Cost: 10 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
+ return ["Fresh Frogs: save site morph","Website: "+SITE,"Network: Ethereum mainnet (1)","Wallet: "+v.wallet,"Frog to morph: #"+v.baseId,"Partner frog: #"+v.donorId,"Morph rule: "+ALGO,"Cost: 1 soft-claimed $FLYZ (website credit)","Issued at (ms): "+v.issuedAt,"Request: "+v.nonce,"This changes the appearance on the Fresh Frogs website only. No NFT transfer, approval, or blockchain transaction."].join("\n");
 }
 async function rpc(calls){
  for(const endpoint of RPCS){
@@ -57,7 +57,7 @@ async function verifyIntent(v,signature){
  ]);
  if(signer==="0x"||addressResult(signer)!==v.wallet)fail("Wallet signature does not match.",401);
  const base=addressResult(baseOwner);
- if(base!==v.wallet&&(base!==STAKING||addressResult(baseStaker)!==v.wallet))fail("The frog must be owned or staked by your wallet.",403);
+ if(base!==STAKING||addressResult(baseStaker)!==v.wallet)fail("Stake the frog you want to morph first.",403);
  const donor=addressResult(donorOwner);
  if(donor!==v.wallet&&(donor!==STAKING||addressResult(donorStaker)!==v.wallet))fail("The partner frog must be owned or staked by your wallet.",403);
  if(!/^0x[0-9a-f]{64}$/i.test(reward)||!/^0x[0-9a-f]{64}$/i.test(walletBalance))fail("Invalid FLYZ balance response.",503);
@@ -88,7 +88,7 @@ function newer(a,b){
  return a.issuedAt>b.issuedAt||(a.issuedAt===b.issuedAt&&a.revision<b.revision)?a:b;
 }
 function morphFeeParts(m){
- const cost=m.costWei==="5000000000000000000"?5n*10n**18n:m.costWei==="10000000000000000000"?10n*10n**18n:0n;
+ const cost=m.costWei==="1000000000000000000"?10n**18n:m.costWei==="5000000000000000000"?5n*10n**18n:m.costWei==="10000000000000000000"?10n*10n**18n:0n;
  const welcome=typeof m.welcomeCostWei==="string"&&/^\d{1,78}$/.test(m.welcomeCostWei)?BigInt(m.welcomeCostWei):0n;
  return {cost,welcome:welcome<=cost?welcome:0n};
 }
@@ -135,7 +135,7 @@ async function saveMorph(request,env){
   const remaining=welcomeRemaining+earnedRemaining;
   if(remaining<MORPH_COST){
    if(soft&&softAllowance(soft,available,walletBalance).available>marked)fail("Refresh your Soft Claim first.",422);
-   fail("You need 10 soft $FLYZ to morph.",402);
+   fail("You need 1 soft $FLYZ to morph.",402);
   }
   const welcomeCost=welcomeRemaining>=MORPH_COST?MORPH_COST:welcomeRemaining;
   if(await latest(env,v.baseId)||await newestRevision(env,v.baseId))fail("This frog has already morphed.",409);
