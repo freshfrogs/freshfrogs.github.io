@@ -2631,7 +2631,7 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
           </ul>
             <div id="sold-notice" hidden><b>SOLD OUT</b><br>All 4,040 Fresh Frogs have found a home.<br>Thank you for being part of the pond!</div>
           <div id="free-claim" hidden>
-            <div role="status">You’re eligible to claim one free frog!<br>Ethereum gas applies.</div>
+            <div role="status">You’re eligible to claim one free frog!</div>
             <div id="claim-card"></div>
           </div>
           <div class="mintingTray" id="mintingTray">
@@ -5200,7 +5200,7 @@ async function shopPreview(){
     }
    }
   }
-  hint.textContent=free.length?free.length+' free '+(free.length===1?'frog':'frogs')+' left. One per wallet. Ethereum gas applies.':list.length?'Pick a frog to buy with $FLYZ or ETH.':'No frogs are listed right now.';
+  hint.textContent=free.length?free.length+' free '+(free.length===1?'frog':'frogs')+' left. One per wallet.':list.length?'Pick a frog to buy with $FLYZ or ETH.':'No frogs are listed right now.';
   for(const l of list.slice(0,8)){
    if(!fresh())return;
    await drawCard({id:l.id,owner:seller,stakingKnown:true,offer:l,price:price(l)},feed,frontOffers,host);
