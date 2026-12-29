@@ -2390,7 +2390,7 @@ body[data-pond-view] #wallet-detail [hidden],body[data-pond-view] #vault-summary
 #morph-receipt #morph-save{background:#c5e7ba;}
 #morph-receipt button:disabled{background:#e7ddcd!important;color:#777;cursor:default;}
 #morph-receipt [hidden]{display:none!important;}
-#morph-receipt .receipt-buttons:has(#morph-save[hidden]) #morph-cancel{grid-column:1/-1;}
+#morph-receipt .receipt-buttons:has(#morph-save[hidden]):has(#morph-download[hidden]) #morph-cancel{grid-column:1/-1;}
 @media(max-width:380px){#morph-partners{grid-template-columns:repeat(5,minmax(0,1fr));}#morph-receipt .morph-result{grid-template-columns:110px 1fr;}}
 
 /* Fresh Frogs receipts use the collection card's original colors and controls. */
@@ -2562,7 +2562,31 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > #top-holders:no
 #home-staked-section #thePad .home-card-grid{display:flex;flex-flow:row wrap;justify-content:center;align-items:flex-start;width:100%;flex:0 0 100%;padding:0}
 #home-staked-section #thePad .home-card-grid:empty{display:none}
 #home-staked-section #thePad .pond-heading{flex:0 0 calc(100% - 32px)}
-#home-staked-section #thePad .home-divider{margin-top:32px}
+#morph-receipt .receipt-buttons #morph-download{background:#4d9856;color:white;border-color:#315735}
+#home-staked-section.front-sections .section-heading{
+ box-sizing:border-box;flex:0 0 calc(100% - 32px);width:calc(100% - 32px);
+ max-width:564px;margin:25px auto 3px;padding:18px 0 0;border-top:1px solid #38587580;
+ text-align:left;font:14px/1.5 'Open Sans',sans-serif;color:#193852;
+}
+#home-staked-section.front-sections > .section-heading{margin-top:0}
+#home-staked-section.front-sections .section-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#home-staked-section.front-sections .section-line h2{font:700 23px/1.3 'Open Sans',sans-serif;margin:0;color:#152f47;letter-spacing:-.4px}
+#home-staked-section.front-sections .section-heading .pond-stake-link{color:#163550!important;font-size:14px!important}
+#home-staked-section.front-sections .section-heading .pond-description,
+#home-staked-section.front-sections #stake-preview-status{max-width:none;color:#193852;text-align:left;margin:6px 0 0;font-size:14px}
+#home-staked-section.front-sections .section-heading .pond-description strong{color:inherit!important}
+#home-staked-section.front-sections .pond-counts{display:flex;align-items:center;gap:12px;justify-content:start;width:auto;margin:8px 0 0;color:#193852}
+#home-staked-section.front-sections .pond-counts>div{flex:none;flex-direction:row;gap:5px;padding:0}
+#home-staked-section.front-sections .pond-counts>div+div{padding-left:12px;border-color:#38587580}
+#home-staked-section.front-sections .pond-counts :is(strong,span){color:inherit;font-size:14px}
+#home-staked-section.front-sections .section-heading :empty:is(p){display:none}
+#home-staked-section.front-sections #more{margin:16px auto;padding:8px 18px;background:antiquewhite;border:1px solid #222;border-radius:5px;font:700 13px 'Open Sans',sans-serif;color:#333;cursor:pointer}
+@media(max-width:560px){
+ #home-staked-section.front-sections .section-line h2{font-size:20px}
+ #home-staked-section.front-sections .section-heading .pond-stake-link{font-size:13px!important}
+ #home-staked-section.front-sections .section-heading{padding-top:14px;margin-bottom:10px}
+}
+
 #home-staked-section #thePad #listed-cards .frog_price{color:#315735;white-space:normal;overflow-wrap:anywhere}
 #home-staked-section #thePad #listed-cards .frog_button{background:#c5e7ba}
 #home-staked-section .pond-ranking-nav{margin:10px auto 0;text-align:center;font-size:13px;line-height:1.5;}
@@ -2797,7 +2821,7 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
  <div id="morph-picker"><form id="morph-form"><label for="morph-donor">Partner frog</label><div><input id="morph-donor" type="number" min="1" max="4040" required placeholder="Frog ID"><button type="submit">Preview</button></div></form><div id="morph-partners"></div></div>
  <dl id="morph-cost-details"><div><dt>Morph cost</dt><dd>1 soft $FLYZ</dd></div></dl>
  <p id="morph-message" role="status" hidden></p>
- <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
+ <div class="receipt-buttons"><button id="morph-cancel" type="button">Cancel</button><button id="morph-download" type="button" hidden>Download GIF</button><button id="morph-save" type="button" disabled>Save Morph</button></div>
 </dialog>
 <dialog id="approval-receipt" aria-labelledby="approval-receipt-title">
  <div class="receipt-head"><strong id="approval-receipt-title">Staking Approval</strong><span id="approval-receipt-account"></span></div>
@@ -3366,6 +3390,52 @@ function morphFunds(){
  const v=softView?.who===account?softView:null,ready=!!v?.verified&&v.balance>=MORPH_COST;
  return {ready,message:ready?'':!v||!v.verified?'Soft balance unavailable. Try refreshing your Pond.':v.refresh?'Refresh your Soft Claim before morphing.':'You need 1 soft $FLYZ to morph.'};
 }
+async function postLayers(appearance){
+ const {attrs,layers}=appearance;
+ const special=attrs.find(t=>t.trait_type==='SpecialFrog');
+ const key=special&&specialMorphKey(special.value);
+ const result=[];
+ for(const image of layers){
+  const {traitType:type,traitValue:value}=image.dataset;
+  if(type==='Trait'&&key&&!key.paired)continue;
+  let gif=traitAnimationSource(type,value);
+  if(!gif&&type==='SpecialFrog'&&key)gif=await specialMorphGif(key,attrs);
+  result.push({image,gif});
+ }
+ return result;
+}
+function attachGifDownload(button,record){
+ if(!validMorph(record))return;
+ const {baseId:base,donorId:donor}=record;
+ button.hidden=false;button.disabled=false;button.textContent='Download GIF';
+ button.setAttribute('aria-label','Download GIF of Frog #'+base+' morphed with #'+donor);
+ const active=()=>button.isConnected&&button.onclick===download&&!button.hidden;
+ async function download(){
+  if(button.disabled)return;
+  button.disabled=true;button.textContent='Making GIF…';
+  const originalFor=id=>loadMorphImage(art(id)).catch(()=>loadMorphImage(MORPH_ASSETS.split('build_files/')[0]+id+'.png'));
+  try{
+   const [renderer,original,partner,sources]=await Promise.all([
+    import('/share/export.js'),originalFor(base),originalFor(donor),
+    buildMorphAppearance(base,donor).then(postLayers)
+   ]);
+   if(!active())return;
+   const blob=await renderer.render({base,donor,original,partner,sources,progress:p=>{
+    if(!active())throw Error('Closed');
+    button.textContent='Making GIF '+p+'%';
+   }});
+   if(!active())return;
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(blob);link.download='Fresh-Frog-'+base+'.gif';
+   document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+   button.textContent='Download again';
+  }catch(e){
+   if(active()){button.textContent='Retry GIF download';console.warn('Could not create morph GIF',e)}
+  }finally{if(active())button.disabled=false}
+ }
+ button.onclick=download;
+}
 function morphStatus(msg,state=''){const d=$('morph-receipt');d.dataset.state=state;$('morph-message').textContent=msg;$('morph-message').hidden=!msg;}
 function canReceiveMorph(meta,who){return !!who&&confirmedStaked(meta)&&meta.staker===who;}
 async function startMorph(id){
@@ -3375,6 +3445,7 @@ async function startMorph(id){
  $('morph-account').textContent=sh(account);$('morph-title').textContent='Morph Frog #'+id;
  $('morph-art').src=card.article.querySelector('.frogImg3')?.src||art(id);
  $('morph-caption').textContent='Frog #'+id;$('morph-donor').value='';$('morph-traits').replaceChildren();
+ $('morph-download').hidden=true;$('morph-download').onclick=null;
  $('morph-save').hidden=false;$('morph-save').disabled=true;$('morph-cancel').textContent='Cancel';$('morph-cancel').disabled=false;$('morph-picker').hidden=false;
  const donors=[...new Set([...(walletData?.staked||[]),...(walletData?.owned||[]),...items.filter(x=>x.owner===account||x.staker===account).map(x=>x.id)])].filter(x=>valid(x)&&x!==id);
  const gallery=$('morph-partners');gallery.replaceChildren();
@@ -3435,13 +3506,14 @@ async function saveMorph(){
   draft.saving=true;$('morph-cancel').textContent='Close';morphStatus('Saving your frog…');
   const r=await fetch(MORPH_URL+'/v2/morph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v),signal:AbortSignal.timeout(30000)});
   const j=await r.json();
-  if(r.status===409){const saved=await fetch(MORPH_URL+'/v2/morphs?tokens='+draft.base).then(x=>x.json()).catch(()=>null);const record=saved?.morphs?.find(validMorph);if(record){cacheMorph(draft.base,record);const card=rows.get(draft.base);if(card)updateCard(card,card.data,card.attrs);reorderMorphCards();}morphStatus('This frog has already morphed.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';return;}
+  if(r.status===409){const saved=await fetch(MORPH_URL+'/v2/morphs?tokens='+draft.base).then(x=>x.json()).catch(()=>null);const record=saved?.morphs?.find(validMorph);if(morphDraft!==draft||!$('morph-receipt').open)return;if(record&&record.baseId===draft.base){attachGifDownload($('morph-download'),record);cacheMorph(draft.base,record);const card=rows.get(draft.base);if(card)updateCard(card,card.data,card.attrs);reorderMorphCards();}morphStatus('This frog has already morphed.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';return;}
   if(!r.ok||!j.ok||!validMorph(j.morph)||j.morph.baseId!==draft.base){if(r.status===402||r.status===422){morphIndexUntil=0;softRecordCache.delete(draft.who);if(walletData?.rewardsWei!=null)await syncSoftBalance(draft.who,walletData.rewardsWei,walletSeq);}throw Error(j.error||'Could not save this morph.');}
   cacheMorph(draft.base,j.morph);reorderMorphCards();
   if(softView?.who===draft.who&&/^\d+$/.test(j.balanceWei||'')){softViewVersion++;const welcome=/^\d+$/.test(j.welcomeBalanceWei||'')?BigInt(j.welcomeBalanceWei):softView.welcome||0n,earned=/^\d+$/.test(j.earnedBalanceWei||'')?BigInt(j.earnedBalanceWei):BigInt(j.balanceWei)-welcome;softView={...softView,balance:BigInt(j.balanceWei),welcome,earnedBalance:earned,spent:/^\d+$/.test(j.spentWei||'')?BigInt(j.spentWei):softView.spent};paintSoftBalance(softView);}
   const card=rows.get(draft.base);if(card){const data=await morphLive(draft.base).catch(()=>card.data);if(rows.get(draft.base)===card)updateCard(card,{...data,hours:card.data.hours},card.attrs);}
   for(const im of document.querySelectorAll('img[data-frog="'+draft.base+'"]'))void setMorphImage(im,draft.base);
-  if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(m)$('morph-art').src=m.image;
+  if(morphDraft===draft&&$('morph-receipt').open){const m=await buildMorphAppearance(j.morph.baseId,j.morph.donorId).catch(()=>null);if(morphDraft!==draft||!$('morph-receipt').open)return;if(m)$('morph-art').src=m.image;
+   attachGifDownload($('morph-download'),j.morph);
    $('morph-caption').textContent='#'+j.morph.baseId+' + #'+j.morph.donorId;
    morphStatus(j.superseded?'A newer saved morph is already applied.':'Morph saved. 1 $FLYZ used.','confirmed');$('morph-save').hidden=true;$('morph-cancel').textContent='Close';}
  }catch(e){if(morphDraft===draft&&$('morph-receipt').open){morphStatus(walletMessage(e,'Could not save this morph.'),'error');$('morph-save').disabled=!draft.appearance||!morphFunds().ready;$('morph-picker').hidden=false;}}
@@ -3452,7 +3524,7 @@ $('morph-donor').addEventListener('input',()=>{if(morphDraft&&!morphDraft.busy){
 $('morph-save').onclick=()=>void saveMorph();
 $('morph-cancel').onclick=()=>$('morph-receipt').close();
 
-$('morph-receipt').addEventListener('close',()=>{leaveReceipt(morphDraft);morphDraft=null;});
+$('morph-receipt').addEventListener('close',()=>{$('morph-download').hidden=true;$('morph-download').onclick=null;leaveReceipt(morphDraft);morphDraft=null;});
 async function selectFrog(id,{reveal=false}={}){if(!valid(id))return;selected=id;if(reveal)revealPreview(id,'frog');}
 document.querySelectorAll('[data-frog]').forEach(b=>{b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',b.alt);b.onclick=()=>selectFrog(Number(b.dataset.frog),{reveal:true});b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}};});
 
@@ -3676,14 +3748,23 @@ const cardCurrent=card=>card.registry.get(card.source.id)===card;
 const mainGrid=()=>$('ranking-cards')||$('thePad');
 function prepareFront(){
  const pad=$('thePad');
+ const section=$('home-staked-section'),intro=section.querySelector('.pond-heading');
+ section.classList.add('front-sections');
+ intro.classList.add('section-heading');
+ if(!$('all-stakes')){
+  const row=element('div','section-line'),heading=$('pond-heading-title');
+  heading.textContent='Staked Frogs';
+  const all=element('a','pond-stake-link','View all staked frogs');all.id='all-stakes';all.href='#vault';
+  row.append(heading,all);intro.prepend(row);
+  const note=element('p','pond-description');note.id='stake-preview-status';note.setAttribute('role','status');intro.append(note);
+ }
+ $('stake-preview-status').textContent='Loading staked frogs…';
  pad.innerHTML=`<div id="staked-cards" class="home-card-grid" aria-labelledby="pond-heading-title"></div>
- <div class="pond-heading"><p id="stake-preview-status" class="pond-description" role="status">Loading staked frogs…</p>
- <div class="pond-ranking-nav"><a href="#vault" class="pond-stake-link" id="all-stakes">View all staked frogs</a></div></div>
- <div class="pond-heading home-divider"><h2 id="shop-heading">Frog Shop</h2>
+ <div class="section-heading"><div class="section-line"><h2 id="shop-heading">Frog Shop</h2>
+ <a id="fm-open" class="pond-stake-link" href="/?shop">View all listings</a></div>
  <p class="pond-description" id="shop-preview-status" role="status">Checking listings…</p></div>
  <div id="listed-cards" class="home-card-grid" aria-labelledby="shop-heading"></div>
- <div class="pond-heading"><a id="fm-open" class="pond-stake-link" href="/?shop">View all listings</a></div>
- <div class="pond-heading home-divider"><h2 id="rank-heading">Rarity Rankings</h2>
+ <div class="section-heading"><div class="section-line"><h2 id="rank-heading">Rarity Rankings</h2></div>
  <p class="pond-description">All 4,040 Fresh Frogs, starting with the rarest.</p></div>
  <div id="ranking-cards" class="home-card-grid" aria-labelledby="rank-heading"></div>`;
  $('more').textContent='Load more rankings';
@@ -3845,7 +3926,9 @@ function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source
  const merged=saved&&EMBEDDED_META[saved.baseId]&&EMBEDDED_META[saved.donorId]?morphTraits(EMBEDDED_META[saved.baseId],EMBEDDED_META[saved.donorId]):null;
  renderProperties(card.properties,merged||attrs,meta,card.rarity,saved&&recalculatedMorphRank(saved,merged));renderMorphNote(card.properties,saved);applyCardMorph(card,meta,attrs);card.front.append(card.actions);card.actions.replaceChildren();card.actions.hidden=true;
  const me=meta.stakingKnown&&LIVE_API?account?.toLowerCase():null;const owned=me&&meta.owner?.toLowerCase()===me&&!meta.staker,staked=me&&meta.staker?.toLowerCase()===me;
- if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);if(staked)void morphRecord(meta.id).then(record=>{if(!record&&morphRecords.get(meta.id)?.until>Date.now()&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me&&canReceiveMorph(card.data,me)){card.actions.append(morph);}});if(owned){const transfer=element('button','frog_button','Transfer 🡥');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
+ if((owned||staked)&&!(isHome&&page==='home')){const action=element('button','frog_button',staked?'UnStake 🡧':'Stake 🡥');const morph=element('button','frog_button','Morph');action.type=morph.type='button';action.onclick=()=>openStakeReceipt(staked?'withdraw':'stake',meta.id);morph.onclick=()=>startMorph(meta.id);action.style.border='1px solid black';action.style.background=staked?'salmon':'lightgreen';morph.style.border='1px solid black';card.actions.hidden=false;card.actions.append(action);if(staked)void morphRecord(meta.id).then(record=>{if(record&&page==='pond'&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me){
+  const button=element('button','frog_button');button.type='button';attachGifDownload(button,record);card.actions.append(button);
+ }else if(!record&&morphRecords.get(meta.id)?.until>Date.now()&&rows.get(meta.id)===card&&card.actions.contains(action)&&account===me&&canReceiveMorph(card.data,me)){card.actions.append(morph);}});if(owned){const transfer=element('button','frog_button','Transfer 🡥');transfer.type='button';transfer.onclick=()=>openTransfer(meta.id);card.actions.append(transfer)}}
  if(card.source.offer){
   const l=card.source.offer;
   const button=element('button','frog_button',account===l.seller?'Manage listings':l.who===2?'Buy · Stakers only':l.price?'Buy Frog':'Claim a Free Frog');
