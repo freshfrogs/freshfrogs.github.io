@@ -3290,6 +3290,12 @@ function morphTraits(a,b){
 }
 async function loadMorphImage(url){const img=new Image();img.crossOrigin='anonymous';img.alt='';img.draggable=false;img.src=url;await img.decode();return img;}
 function morphLayerPath(t){
+ // The pinned archive lacks four self-pairs and stores the inverse croak in reverse order.
+ if(t.trait_type==='SpecialFrog'){
+  const key=specialMorphKey(t.value);
+  if(key?.paired&&key.name===key.body&&key.name!=='croaking')return EMBEDDED_LAYERS['SpecialFrog/'+key.name];
+  if(t.value==='croaking/SpecialFrog/inversedEyes')return MORPH_ASSETS+'SpecialFrog/inversedEyes/SpecialFrog/croaking.png';
+ }
  const parts=t.value.replace(/^\/+/,'').split('/');
  if(!parts.every(v=>/^[A-Za-z0-9()_ -]+$/.test(v)))throw Error('Invalid morph trait');
  return MORPH_ASSETS+t.trait_type+'/'+parts.map(encodeURIComponent).join('/')+'.png';
@@ -4732,19 +4738,62 @@ function traitAnimationSource(type,value){
  if(type==='SpecialFrog'&&(value==='inversedEyes/SpecialFrog/thirdEye'||value==='thirdEye/SpecialFrog/inversedEyes'))return INVERSED_THIRD_EYE_ANIMATION;
  return STAKED_GIF_TRAITS.has(type+'/'+value)?MORPH_ASSETS+type+'/animations/'+encodeURIComponent(value)+'_animation.gif':null;
 }
-function hasAnimatedTraits(attrs){return Array.isArray(attrs)&&attrs.some(t=>!!traitAnimationSource(t.trait_type,t.value));}
+// These 64px GIFs share frame geometry across color variants. Only their
+// global palette changes. Bake the trait into the animated body so a static
+// eye, hand or throat overlay can't cover moving pixels.
+const specialPacks=new Map();
+function specialMorphKey(value){
+ const [name,second,partner]=String(value).split('/');
+ if(!second||!Object.hasOwn(COLLECTION_COUNTS.SpecialFrog,name))return null;
+ const paired=second==='SpecialFrog';
+ if(!Object.hasOwn(paired?COLLECTION_COUNTS.SpecialFrog:COLLECTION_COUNTS.Frog,paired?partner:second))return null;
+ return {name,body:paired?partner:second,paired};
+}
+async function specialMorphGif(key,attrs){
+ const {name,body,paired}=key;
+ if(name===body&&name!=='croaking')return traitAnimationSource('SpecialFrog',name);
+ if(!specialPacks.has(name)){
+  const pending=fetch('/morph-gifs/'+name+'.json?v=1').then(r=>{
+   if(!r.ok)throw Error('Missing morph animation');
+   return r.json();
+  }).catch(e=>{specialPacks.delete(name);throw e});
+  specialPacks.set(name,pending);
+ }
+ const pack=await specialPacks.get(name);
+ const [gif,slots,palettes]=pack[body];
+ const tone=paired?'natural':attrs.find(t=>t.trait_type==='Trait')?.value.split('/').pop()||'natural';
+ if(tone==='natural'||!slots)return 'data:image/gif;base64,'+gif;
+ const variant=pack.tones.indexOf(tone);
+ if(variant<0)throw Error('Unknown morph palette');
+ const bytes=atob(gif).split(''),colors=atob(palettes);
+ // GIF89a global color table begins immediately after the 13-byte header.
+ slots.forEach((slot,i)=>{
+  const offset=3*(variant*slots.length+i);
+  for(let c=0;c<3;c++)bytes[13+3*slot+c]=colors[offset+c];
+ });
+ return 'data:image/gif;base64,'+btoa(bytes.join(''));
+}
+function hasAnimatedTraits(attrs){
+ return Array.isArray(attrs)&&attrs.some(t=>traitAnimationSource(t.trait_type,t.value)||(t.trait_type==='SpecialFrog'&&specialMorphKey(t.value)));
+}
 async function animatedLayerCopies(layers,attrs,className){
- let animated=false;
+ let animated=false,combined=false;
+ const allowed=animationAllowed();
  const result=await Promise.all(layers.map(async layer=>{
   const copy=layer.cloneNode(true);copy.className=className;
   const type=layer.dataset.traitType,value=layer.dataset.traitValue||attrs?.find(t=>t.trait_type===type)?.value;
-  const source=animationAllowed()?traitAnimationSource(type,value):null;
+  let source=allowed?traitAnimationSource(type,value):null;
+  const key=allowed&&!source&&type==='SpecialFrog'?specialMorphKey(value):null;
+  if(key){
+   try{source=await specialMorphGif(key,attrs)}catch{return copy}
+  }
   if(!source)return copy;
   const gif=copy.cloneNode(true);gif.crossOrigin='anonymous';
   gif.src=source;
-  try{await gif.decode();animated=true;return gif;}catch{return copy;}
+  try{await gif.decode();animated=true;if(key&&!key.paired)combined=true;return gif;}catch{return copy;}
  }));
- return {layers:result,animated};
+ // Keep the separate color layer if the GIF was unavailable or failed to decode.
+ return {layers:combined?result.filter(layer=>layer.dataset.traitType!=='Trait'):result,animated};
 }
 async function verifiedOriginalSprite(original,id,className){
  const [layers]=await Promise.all([buildInteractiveFrogLayers(id,className),original.decode()]);
