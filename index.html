@@ -2563,21 +2563,22 @@ body[data-layout-preview=gallery] #netStatus #collection-stats > #top-holders:no
 #home-staked-section #thePad .home-card-grid:empty{display:none}
 #home-staked-section #thePad .pond-heading{flex:0 0 calc(100% - 32px)}
 #morph-receipt .receipt-buttons #morph-download{background:#4d9856;color:white;border-color:#315735}
+#home-staked-section.front-sections #feed-status{color:#fff}
 #home-staked-section.front-sections .section-heading{
  box-sizing:border-box;flex:0 0 calc(100% - 32px);width:calc(100% - 32px);
- max-width:564px;margin:25px auto 3px;padding:18px 0 0;border-top:1px solid #38587580;
- text-align:left;font:14px/1.5 'Open Sans',sans-serif;color:#193852;
+ max-width:564px;margin:25px auto 3px;padding:18px 0 0;border-top:1px solid #ffffff80;
+ text-align:left;font:14px/1.5 'Open Sans',sans-serif;color:#fff;
 }
 #home-staked-section.front-sections > .section-heading{margin-top:0}
 #home-staked-section.front-sections .section-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#home-staked-section.front-sections .section-line h2{font:700 23px/1.3 'Open Sans',sans-serif;margin:0;color:#152f47;letter-spacing:-.4px}
-#home-staked-section.front-sections .section-heading .pond-stake-link{color:#163550!important;font-size:14px!important}
+#home-staked-section.front-sections .section-line h2{font:700 23px/1.3 'Open Sans',sans-serif;margin:0;color:#fff;letter-spacing:-.4px}
+#home-staked-section.front-sections .section-heading .pond-stake-link{color:#fff!important;font-size:14px!important}
 #home-staked-section.front-sections .section-heading .pond-description,
-#home-staked-section.front-sections #stake-preview-status{max-width:none;color:#193852;text-align:left;margin:6px 0 0;font-size:14px}
+#home-staked-section.front-sections #stake-preview-status{max-width:none;color:#fff;text-align:left;margin:6px 0 0;font-size:14px}
 #home-staked-section.front-sections .section-heading .pond-description strong{color:inherit!important}
-#home-staked-section.front-sections .pond-counts{display:flex;align-items:center;gap:12px;justify-content:start;width:auto;margin:8px 0 0;color:#193852}
+#home-staked-section.front-sections .pond-counts{display:flex;align-items:center;gap:12px;justify-content:start;width:auto;margin:8px 0 0;color:#fff}
 #home-staked-section.front-sections .pond-counts>div{flex:none;flex-direction:row;gap:5px;padding:0}
-#home-staked-section.front-sections .pond-counts>div+div{padding-left:12px;border-color:#38587580}
+#home-staked-section.front-sections .pond-counts>div+div{padding-left:12px;border-color:#ffffff80}
 #home-staked-section.front-sections .pond-counts :is(strong,span){color:inherit;font-size:14px}
 #home-staked-section.front-sections .section-heading :empty:is(p){display:none}
 #home-staked-section.front-sections #more{margin:16px auto;padding:8px 18px;background:antiquewhite;border:1px solid #222;border-radius:5px;font:700 13px 'Open Sans',sans-serif;color:#333;cursor:pointer}
@@ -5339,7 +5340,7 @@ async function shopPreview(){
     }
    }
   }
-  hint.textContent=free.length?free.length+' free '+(free.length===1?'frog':'frogs')+' left. One per wallet.':list.length?'Pick a frog to buy with $FLYZ or ETH.':'No frogs are listed right now.';
+  hint.textContent=free.length?'':list.length?'Pick a frog to buy with $FLYZ or ETH.':'No frogs are listed right now.';
   for(const l of list.slice(0,8)){
    if(!fresh())return;
    await drawCard({id:l.id,owner:seller,stakingKnown:true,offer:l,price:price(l)},feed,frontOffers,host);
