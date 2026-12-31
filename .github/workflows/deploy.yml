@@ -21,7 +21,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Inject Alchemy API key
-        run: sed -i "s/__ALCHEMY_KEY__/${{ secrets.ALCHEMY_KEY }}/" index.html
+        run: |
+          sed -i "s/__ALCHEMY_KEY__/${{ secrets.ALCHEMY_KEY }}/" index.html
+          if [ -f previews/pond-cleanup-interactive.html ]; then
+            sed -i "s/__ALCHEMY_KEY__/${{ secrets.ALCHEMY_KEY }}/" previews/pond-cleanup-interactive.html
+          fi
 
 
       - name: Calculate and validate rarity rankings
