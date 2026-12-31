@@ -2640,20 +2640,59 @@ body[data-home-pond] #home-staked-section.front-sections > .section-heading .pon
 body[data-home-pond] #home-staked-section.front-sections .pond-counts{width:100%;margin:0;gap:12px;align-items:center}
 #refresh-home-stakes{margin-left:auto;border:0;background:transparent;color:#fff;text-decoration:underline;text-underline-offset:2px;font:600 12px/1.4 'Open Sans',sans-serif;cursor:pointer;padding:5px 0}
 #refresh-home-stakes:disabled{opacity:.55;cursor:default}
-#home-staked-section.front-sections #thePad #staked-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:calc(100% - 32px);max-width:564px;gap:10px;justify-content:center;align-items:start;margin:0 auto}
-#home-staked-section.front-sections #staked-cards .frog_token{margin:0!important;padding:6px!important;content-visibility:auto;contain-intrinsic-size:auto 220px;box-sizing:border-box;width:100%!important;max-width:100%!important;box-shadow:none!important}
-#staked-cards .frogTokenCont .frog-card-heading{position:relative;display:block!important;padding:3px 2px!important;min-height:42px;gap:3px!important;box-sizing:border-box}
-#thePad #staked-cards .frog_token{padding:6px!important;cursor:pointer;contain-intrinsic-size:auto 195px!important;transition:box-shadow .15s}
-#thePad #staked-cards .frog_token:is(:hover,:focus-visible){box-shadow:0 3px 0 #24486244!important;outline:2px solid white;outline-offset:1px}
-#thePad #staked-cards .frogTokenCont{display:flex;flex-direction:column}
-#thePad #staked-cards .frogTokenCont .frog-card-heading{display:flex!important;align-items:center;justify-content:space-between;min-height:30px;gap:3px;margin:3px 1px 0!important;padding:0 2px!important;order:2}
-#thePad #staked-cards .frog_name{font:700 13px/1.3 'Open Sans',sans-serif!important;white-space:nowrap}
-#thePad #staked-cards .frog-rarity-value{font-size:11px!important;white-space:nowrap;flex-shrink:0}
-#thePad #staked-cards .frog_imgContainer{width:100%!important;max-width:none!important;aspect-ratio:1;height:auto!important;box-sizing:border-box;margin:0!important;border-radius:4px!important;order:1}
-#thePad #staked-cards .frog_imgContainer .frogImg3{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}
-#thePad #staked-cards :is(.frog-morph-row,.home-card-details,[id^="staked_"],.frog-card-back){display:none!important}
-#thePad #staked-cards .frogTokenCont:has(.frog-morph-row) .frog_imgContainer::after{content:'🍄';position:absolute;bottom:5px;right:5px;line-height:1;font-size:14px;filter:drop-shadow(0 1px 1px #0003)}
-@media(max-width:365px){#thePad #staked-cards .frog_name{font-size:11px!important}#thePad #staked-cards .frog-rarity-value{font-size:10px!important}}
+#home-staked-section #thePad:not(:has(#staked-cards)),#home-staked-section.front-sections #thePad #staked-cards{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:calc(100% - 32px)!important;max-width:564px!important;gap:10px;align-items:start;justify-content:center;margin:0 auto!important;padding:0!important;box-sizing:border-box}
+#home-staked-section #thePad:not(:has(#staked-cards))>:not(.frog_token){grid-column:1/-1}
+:is(#thePad,#claim-card,#fm-body) .frog_token.pond-tile{box-sizing:border-box!important;margin:0!important;width:100%!important;max-width:100%!important;min-width:0;box-shadow:none!important;background:antiquewhite;border:1px solid #222;border-radius:5px;color:#333;font:13px/1.4 'Open Sans',sans-serif;overflow:hidden;text-align:left}
+:is(#thePad,#claim-card) .pond-tile .frogTokenCont{transform:none!important;backface-visibility:visible!important;transition:none!important}
+:is(#thePad,#claim-card) .pond-tile{perspective:none!important}
+#claim-card{max-width:190px;margin:10px auto}
+#claim-card .pond-tile .frog-card-actions:not([hidden]){display:flex!important;order:4;margin:3px 0 0;padding:0}
+#claim-card .pond-tile .frog-card-actions button{width:100%;margin:0!important;white-space:normal}
+#thePad .pond-tile .frog-card-actions,#fm-body .pond-tile .frog-card-actions{display:none!important}
+#thePad .pond-tile .tile-state,#fm-body .pond-tile .tile-state{order:3;text-align:center;font:600 12px/1.35 'Open Sans',sans-serif;color:#326640;padding:3px 0;border-top:1px solid #56472c25}
+#thePad .pond-tile .tile-state:empty,#fm-body .pond-tile .tile-state:empty{display:none}
+#fm-body .fm-grid.shop-tiles{grid-template-columns:repeat(2,minmax(0,1fr));max-height:48dvh;padding:3px;gap:9px}
+#fm-body .shop-tiles .frog-card-heading{display:flex;align-items:center;justify-content:space-between;order:2;min-height:30px}
+#fm-body .shop-tiles .frog_imgContainer{border:1px solid #333;overflow:hidden}
+#fm-body .shop-tiles .frog-rarity-value{border:1px solid currentColor;border-radius:4px;padding:0 3px}
+#fm-body .shop-tiles .frog-rarity-value[data-tier=legendary]{color:#b01865}
+#fm-body .shop-tiles .frog-rarity-value[data-tier=epic]{color:#7526a6}
+#fm-body .shop-tiles .frog-rarity-value[data-tier=rare]{color:#145aa0}
+#fm-body .shop-tiles img{margin:0}
+#fm-body .shop-tiles .frog-card-back{display:none!important}
+#pond-profile #pf-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 12px}
+#pond-profile #pf-actions:empty{display:none}
+#pond-profile #pf-actions button{flex:1;min-height:36px;border:1px solid #315735;border-radius:5px;background:#c5e7ba;color:#243c29;font-size:13px;font-weight:600;padding:6px 10px}
+#pond-profile #pf-actions button:disabled{opacity:.55;cursor:default}
+#pond-profile #pf-actions button[data-kind="Unstake"]{background:#ffd5c9;border-color:#854636;color:#623424}
+#pond-profile #pf-actions button[data-kind="Transfer"]{background:#fff8ef;border-color:#8c806e;color:#423527}
+#pond-profile #pf-actions button[data-kind="Morph"]{background:#e7dcff;border-color:#725696;color:#402c59}
+#pond-profile #pf-sale{font-weight:600}
+#netStatus #home-staked-section.rank-view{margin-top:10px!important}
+#netStatus #home-staked-section.rank-view .pond-heading{max-width:564px;margin:0 auto 12px;padding:0;border:0;text-align:center}
+#netStatus .rank-view #pond-heading-title,#netStatus .rank-view #morph-back-nav,#netStatus .rank-view .pond-counts{display:none!important}
+#netStatus .rank-view .pond-description{margin:0 auto!important;color:white!important;font-size:13px}
+#netStatus #site-nav{grid-template-columns:1fr 1.15fr .9fr}
+#netStatus #site-nav a{box-sizing:border-box}
+body[data-pond-view] #netStatus #site-nav{margin-top:12px}
+body[data-pond-view] #netStatus #collection-stats>div:not(.pond-wallet-stat){display:none!important}
+body[data-pond-view] #netStatus #collection-stats{background:transparent!important;box-shadow:none!important;border:0!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px;padding:0!important}
+body[data-pond-view] #netStatus #collection-stats .pond-wallet-stat:not([hidden]){display:flex;flex-direction:column;align-items:center;border:0!important;gap:2px}
+body[data-pond-view] #netStatus #collection-stats .pond-wallet-address{grid-column:1/-1}
+body[data-pond-view] #netStatus #collection-stats :is(dt,dd,a){color:white!important;text-shadow:0 1px 1px #1c5b8755}
+body[data-pond-view] #netStatus #collection-stats .pond-wallet-address a{white-space:normal;overflow-wrap:anywhere}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog_token{padding:6px!important;cursor:pointer;contain-intrinsic-size:auto 195px!important;transition:box-shadow .15s}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog_token:is(:hover,:focus-visible){box-shadow:0 3px 0 #24486244!important;outline:2px solid white;outline-offset:1px}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frogTokenCont{display:flex;flex-direction:column}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frogTokenCont .frog-card-heading{display:flex!important;align-items:center;justify-content:space-between;min-height:30px;gap:3px;margin:3px 1px 0!important;padding:0 2px!important;order:2}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog_name{font:700 13px/1.3 'Open Sans',sans-serif!important;white-space:nowrap}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog-rarity-value{font-size:11px!important;white-space:nowrap;flex-shrink:0}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog_imgContainer{width:100%!important;max-width:none!important;aspect-ratio:1;height:auto!important;box-sizing:border-box;margin:0!important;border-radius:4px!important;order:1}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog_imgContainer .frogImg3{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) :is(.frog-morph-row,.home-card-details,[id^="staked_"],.frog-card-back){display:none!important}
+:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frogTokenCont:has(.frog-morph-row) .frog_imgContainer::after{content:'🍄';position:absolute;bottom:5px;right:5px;line-height:1;font-size:14px;filter:drop-shadow(0 1px 1px #0003)}
+@media(max-width:365px){:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog_name{font-size:11px!important}:is(#thePad,#claim-card,#fm-body):has(.pond-tile) .frog-rarity-value{font-size:10px!important}}
 html:has(#pond-profile[open]){overflow:hidden}
 #pond-profile{position:fixed;inset:0;width:min(550px,calc(100vw - 24px));max-width:calc(100vw - 24px)!important;height:fit-content;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;box-sizing:border-box;border:1px solid #29251f;border-radius:9px;background:#faebd7;color:#302b25;box-shadow:0 14px 45px #0004;font:14px/1.45 'Open Sans',sans-serif;text-align:left}
 #pond-profile::backdrop{background:#0c2336aa}
@@ -2707,8 +2746,9 @@ html:has(#pond-profile[open]){overflow:hidden}
  #netStatus #site-nav{width:calc(100% - 20px)}
  #netStatus #site-nav a{font-size:12px;min-height:44px}
  body[data-home-pond] #home-staked-section.front-sections > .section-heading{width:calc(100% - 20px)}
- #home-staked-section.front-sections #thePad #staked-cards{grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 20px);gap:8px}
- }
+ #home-staked-section #thePad:not(:has(#staked-cards)),#home-staked-section.front-sections #thePad #staked-cards{grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 20px)!important;gap:8px}
+}
+@media(max-width:365px){#fm-body .shop-tiles .frog_name{font-size:10px!important}#fm-body .shop-tiles .frog-rarity-value{font-size:9px!important}}
 </style>
 </head>
 <body class="bodyb" data-layout-preview="gallery"><div class="preview-notice">Interactive preview · transactions and signatures disabled</div>
@@ -2905,6 +2945,7 @@ dialog#ff-wallet{width:318px;padding:16px;color:#332e28;border-radius:6px}
   <div><div class="pf-tabs"><button id="pf-properties" aria-pressed="true">Properties</button><button id="pf-activity" aria-pressed="false">Activity</button></div>
   <div id="pf-traits"></div><div id="pf-history" hidden></div></div>
  </div>
+ <div id="pf-actions"></div>
  <div class="pf-links"><a id="pf-market" target="_blank" rel="noopener">OpenSea ↗︎</a><a id="pf-chain" target="_blank" rel="noopener">Etherscan ↗︎</a></div>
 </dialog>
 <dialog id="frog-viewer" aria-labelledby="viewer-id">
@@ -3052,6 +3093,9 @@ if(!isHome){
  }
  const stats=document.querySelector('#original-layout #collection-stats');
  stats.insertAdjacentHTML('beforeend','<div class="pond-wallet-stat pond-wallet-address" hidden><dt>Connected wallet</dt><dd><a id="pond-wallet-address" target="_blank" rel="noopener">—</a></dd></div><div class="pond-wallet-stat" hidden><dt>Owned</dt><dd id="wallet-owned">—</dd></div><div class="pond-wallet-stat" hidden><dt>Staked</dt><dd id="wallet-counts">—</dd></div><div class="pond-wallet-stat" hidden><dt>Soft $FLYZ balance</dt><dd id="wallet-flyz">—</dd></div>');
+ const browse=home.querySelector('#site-nav').cloneNode(true);
+ document.getElementById('home-staked-section').prepend(browse);
+ if(location.hash==='#vault')browse.querySelector('#browse-staked').setAttribute('aria-current','page');
  const stakeLink=document.getElementById('my-pond-link');
  if(stakeLink){stakeLink.href='#home';stakeLink.dataset.route='home';stakeLink.textContent='The Pond';}
 }
@@ -3959,7 +4003,7 @@ function switchLayout(name){
 }
 function routeFromLocation(){const q=location.hash.slice(1);return ['home','pond','vault'].includes(q)?q:directPond?'pond':'home'}
 async function go(next,push=true,refreshStats=true){
- page=next;seq++;const version=seq;morphBase=null;if(frogViewer.open)frogViewer.close();frontOffers.clear();homeStakeObserver.disconnect();frontStakes.clear();rows.clear();items=[];displayed=0;nextKey=null;nextBusy=false;$('more').hidden=true;$('thePad').replaceChildren();setNav();if(push||location.hash==='#collection')history.replaceState({},'','#'+next);
+ if(profile.open)profile.close();page=next;seq++;const version=seq;morphBase=null;if(frogViewer.open)frogViewer.close();frontOffers.clear();homeStakeObserver.disconnect();frontStakes.clear();rows.clear();items=[];displayed=0;nextKey=null;nextBusy=false;$('more').hidden=true;$('thePad').replaceChildren();setNav();if(push||location.hash==='#collection')history.replaceState({},'','#'+next);
  if(page==='home'){
   if(refreshStats)refreshCollectionStats();
   if(morphFeed){
@@ -3985,7 +4029,7 @@ async function go(next,push=true,refreshStats=true){
   status('');
   if(rankingsFeed){
    const section=$('home-staked-section');
-   document.title='Rarity Rankings | Fresh Frogs';
+   section.classList.add('rank-view');document.title='Rarity Rankings | Fresh Frogs';
    $('all-rankings')?.setAttribute('aria-current','page');
    $('pond-heading-title').textContent='Rarity Rankings';
    section.querySelector('.pond-description').textContent='All 4,040 Fresh Frogs, starting with the rarest.';
@@ -4113,9 +4157,15 @@ function updateCard(card,data,attrs){card.attrs=attrs;const meta={...card.source
  if(card.source.offer){
   const l=card.source.offer;
   const button=element('button','frog_button',account===l.seller?'Manage listings':l.who===2?'Buy · Stakers only':l.price?'Buy Frog':'Claim a Free Frog');
-  button.type='button';button.onclick=()=>frontShop.openOffer(l);card.actions.hidden=false;card.actions.append(button);
+  button.type='button';
+  if(card.source.onReview){button.textContent=account===l.seller?'Manage listings':!account?'Connect Wallet':'Review purchase';button.onclick=card.source.onReview;}
+  else button.onclick=()=>frontShop.openOffer(l);card.actions.hidden=false;card.actions.append(button);
  }
- if(card.activityList&&card.article.classList.contains('is-flipped'))renderFrogActivity(card);
+ if(card.state){
+  const stake=!!(meta.staker||meta.vault);
+  card.state.textContent=meta.shopLabel||(page==='pond'?(stake?'Staked':'In wallet'):'');
+ }
+ if(card===profileCard)renderFrogActivity(card);
 }
 const cardDetailJobs=[];let cardDetailsActive=0;
 function scheduleCardDetails(card,attrs,version){
@@ -4284,13 +4334,20 @@ function syncProfileArt(c){
 function syncProfileText(c){
  $('pf-rank').textContent='Rarity '+c.rarity.textContent;
  $('pf-rank').title=c.rarity.title;
- $('pf-stake').textContent=c.progress.querySelector('.frog_level')?.textContent||'Staked';
- const owner=c.owner.cloneNode(true);owner.removeAttribute('id');
- $('pf-owner').replaceChildren('Owned by ',owner);
+ $('pf-stake').textContent=c.progress.querySelector('.frog_level')?.textContent||(c.data.staker||c.data.vault?'Staked':page==='pond'?'In wallet':'');
+ $('pf-owner').replaceChildren();
+ if(c.owner){const owner=c.owner.cloneNode(true);owner.removeAttribute('id');$('pf-owner').append('Owned by ',owner);}
+ const actions=$('pf-actions');actions.replaceChildren();
+ for(const original of c.actions.querySelectorAll('button:not([hidden])')){
+  const label=original.textContent.replace(/[🡧🡥]/gu,'').trim().replace('UnStake','Unstake');
+  const b=element('button','',label);b.type='button';b.dataset.kind=label;b.disabled=original.disabled;
+  b.onclick=()=>{if(!original.isConnected||original.disabled||profileCard!==c)return;if(!label.includes('GIF'))profile.close();original.click()};
+  actions.append(b);
+ }
  const note=c.front.querySelector('.frog-morph-link');
  const partner=$('pf-morph');partner.replaceChildren();
  if(note){const b=element('button','',note.textContent);b.onclick=()=>selectFrog(Number(note.textContent.split('#')[1]),{reveal:true});partner.append('Morphed with ',b,' 🍄');}
- $('pf-sale').textContent=c.front.querySelector('.frog_price')?.textContent||'';
+ $('pf-sale').textContent=c.source.shopLabel||c.front.querySelector('.frog_price')?.textContent||'';
  $('pf-traits').replaceChildren(...Array.from(c.properties.childNodes,n=>n.cloneNode(true)));
  $('pf-history').replaceChildren(...Array.from(c.activityList.childNodes,n=>n.cloneNode(true)));
 }
@@ -4306,15 +4363,27 @@ function openProfile(c){
  $('pf-name').textContent='Frog #'+id;
  $('pf-chain').href='https://etherscan.io/nft/'+NFT+'/'+id;
  $('pf-market').href=market(id);
- if(!c.homeVisible)c.article.scrollIntoView({block:'nearest'});
- profileObserver.observe(c.article,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['src','href','title']});
+ if(c.registry===frontStakes&&!c.homeVisible)c.article.scrollIntoView({block:'nearest'});
+ const single=c.article.parentElement.querySelectorAll(':scope > .pond-tile').length<2;
+ $('pf-prev').hidden=single;$('pf-next').hidden=single;
+ profileObserver.observe(c.article,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['src','href','title','disabled','hidden']});
  syncProfileArt(c);syncProfileText(c);profileTab(active);
  if(!profile.open){profile.showModal();$('pf-close').focus({preventScroll:true});}
  profile.scrollTop=0;
 }
-function stepProfile(step){
- const cards=[...frontStakes.values()],idx=cards.indexOf(profileCard);
- if(idx>=0)openProfile(cards[(idx+step+cards.length)%cards.length]);
+async function stepProfile(step){
+ if(!profileCard?.article.isConnected)return;
+ const cards=Array.from(profileCard.article.parentElement.querySelectorAll(':scope > .pond-tile'),n=>n.pondCard).filter(Boolean),idx=cards.indexOf(profileCard);
+ if(idx<0)return;
+ if(step===1&&idx===cards.length-1&&profileCard.registry===rows&&!$('more').hidden){
+  const current=profileCard;
+  if(nextBusy)return;
+  await $('more').onclick();
+  if(!profile.open||profileCard!==current)return;
+  const next=current.article.nextElementSibling?.pondCard;
+  if(next){openProfile(next);return;}
+ }
+ openProfile(cards[(idx+step+cards.length)%cards.length]);
 }
 $('pf-prev').onclick=()=>stepProfile(-1);$('pf-next').onclick=()=>stepProfile(1);
 $('pf-close').onclick=()=>profile.close();
@@ -4337,25 +4406,21 @@ function attachFrogActivity(card){
  link.href='https://etherscan.io/nft/'+NFT+'/'+id;link.target='_blank';link.rel='noopener';footer.append(link);
  back.append(header,list,footer);article.append(back);
  Object.assign(card,{back,backButton,activityList:list});
- if(card.registry===frontStakes){
+ {
   card.picture=card.front.querySelector('.frog_imgContainer');
   card.picture.removeAttribute('tabindex');card.picture.removeAttribute('role');card.picture.removeAttribute('aria-label');
   card.picture.onclick=null;card.picture.onkeydown=null;
-  article.tabIndex=0;article.setAttribute('role','button');article.setAttribute('aria-haspopup','dialog');
-  article.setAttribute('aria-label','View Frog #'+id+' properties and activity');
-  article.onclick=()=>openProfile(card);
-  article.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfile(card);}};
-  return;
+  const target=article.closest('#claim-card')?card.picture:article;
+  target.tabIndex=0;target.setAttribute('role','button');target.setAttribute('aria-haspopup','dialog');
+  target.setAttribute('aria-label','View Frog #'+id+' properties and activity');
+  article.onclick=e=>{if(!e.target.closest('button,a'))openProfile(card)};
+  target.onkeydown=e=>{if(e.target===target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openProfile(card);}};
+  card.state=element('div','tile-state');card.front.append(card.state);
  }
- card.flipButton.setAttribute('aria-controls',back.id);card.flipButton.setAttribute('aria-expanded','false');
- card.flipButton.tabIndex=0;card.flipButton.setAttribute('role','button');card.flipButton.setAttribute('aria-label','Show activity for Frog #'+id);
- card.flipButton.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setFrogCardFlipped(card,true);}};
- card.front.addEventListener('click',e=>{if(!e.target.closest('.frog_imgContainer,button,a,input,select,textarea,summary,details')&&!window.getSelection()?.toString())setFrogCardFlipped(card,true);});
- back.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,textarea')&&!window.getSelection()?.toString())setFrogCardFlipped(card,false);});backButton.onclick=()=>setFrogCardFlipped(card,false);
 }
 
 async function drawCard(source,version,registry=rows,host=mainGrid()){const id=source.id;if(!valid(id)||registry.has(id))return;
- const article=element('div','frog_token');article.id='card-'+id;
+ const article=element('div','frog_token pond-tile');article.id='card-'+id;
  const frog_id=id,frog_name='Frog #'+id,recent_sale='',owner='';
     article.innerHTML =
       '<div class="frogTokenCont">'+
@@ -4375,30 +4440,30 @@ async function drawCard(source,version,registry=rows,host=mainGrid()){const id=s
  article.querySelector('#price_'+id).textContent=(source.price==='—'||source.price==='-'?'':source.price||'');const picture=article.querySelector('#cont_'+id);
  picture.removeAttribute('onclick');picture.tabIndex=0;picture.setAttribute('role','button');picture.setAttribute('aria-label','Display Frog #'+id);
  picture.style.position='relative';
- const pic=originalImage(id);pic.className='frogImg3';pic.loading=registry===frontStakes?'lazy':'eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
+ const pic=originalImage(id);pic.className='frogImg3';pic.loading=registry===frontStakes||source.shopLabel?'lazy':'eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
  picture.onclick=()=>selectFrog(id,{reveal:true});picture.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFrog(id,{reveal:true})}};
  const progress=article.querySelector('#staked_'+id),ownerNode=article.querySelector('#owner_'+id),rarityNode=article.querySelector('#rarity_'+id),props=article.querySelector('#prop_'+id);
  const actions=element('div','frog-card-actions');actions.hidden=true;
  if(ownerNode&&$('mint-topbar'))addHomeFrogMarketLinks(article,id);
- if(registry===frontStakes){
+ {
   const details=element('div','home-card-details');details.hidden=true;
   const propList=article.querySelector('.trait_list'),footer=article.querySelector('.frog-card-footer');
   details.append(propList);if(footer)details.append(footer);
   article.querySelector('.frogTokenCont').append(details);
  }
  host.append(article);
- const card={registry,source,data:source,article,owner:ownerNode,rarity:rarityNode,progress,properties:props,actions};registry.set(id,card);attachFrogActivity(card);
+ const card={registry,source,data:source,article,owner:ownerNode,rarity:rarityNode,progress,properties:props,actions};registry.set(id,card);article.pondCard=card;attachFrogActivity(card);
  if(registry!==rows){
   const suffix='-'+host.id;article.id+=suffix;
   for(const n of article.querySelectorAll('[id]'))n.id+=suffix;
-  if(registry!==frontStakes)card.flipButton.setAttribute('aria-controls',card.back.id);
+  
  }
  if(registry!==frontStakes&&!source.offer)schedulePrice(card,id,version);
  const attrs=await traits(id);if(version!==seq||!cardCurrent(card))return;updateCard(card,source,attrs);
  if(registry===frontStakes){visibleStakeCards.set(article,card);homeStakeObserver.observe(article);}
- else if(LIVE_API)scheduleCardDetails(card,attrs,version);
+ else if(LIVE_API&&!source.offer)scheduleCardDetails(card,attrs,version);
 }
-async function appendPage(version){if(version!==seq)return;const part=items.filter(x=>!rows.has(x.id)).slice(0,8);displayed=rows.size+part.length;for(const x of part)void morphRecord(x.id);for(let i=0;i<part.length;i+=3){if(version!==seq)return;await Promise.allSettled(part.slice(i,i+3).map(x=>drawCard(x,version)))}if(version!==seq)return;displayed=rows.size;if(morphIndexRecords?.size&&(page==='home'||page==='vault'||page==='pond'))reorderMorphCards();$('more').hidden=displayed>=items.length&&!nextKey;$('more').disabled=false;}
+async function appendPage(version){if(version!==seq)return;const part=items.filter(x=>!rows.has(x.id)).slice(0,12);displayed=rows.size+part.length;for(const x of part)void morphRecord(x.id);for(let i=0;i<part.length;i+=3){if(version!==seq)return;await Promise.allSettled(part.slice(i,i+3).map(x=>drawCard(x,version)))}if(version!==seq)return;displayed=rows.size;if(morphIndexRecords?.size&&(page==='home'||page==='vault'||page==='pond'))reorderMorphCards();$('more').hidden=displayed>=items.length&&!nextKey;$('more').disabled=false;}
 $('more').onclick=async()=>{if(nextBusy)return;nextBusy=true;const version=seq;$('more').disabled=true;try{if(displayed>=items.length&&nextKey){const publicVault=page==='vault'||page==='home';const r=publicVault?await api('vault?pageKey='+encodeURIComponent(nextKey)):await api('wallet?address='+account+'&pageKey='+encodeURIComponent(nextKey));if(version!==seq)return;const ids=r.ids??r.owned??[];const previousKey=nextKey;const seen=new Set(items.map(x=>x.id));items.push(...[...new Set(ids)].filter(id=>valid(id)&&!seen.has(id)).map(id=>publicVault?{id,vault:true}:{id}));nextKey=r.pageKey??r.next??null;if(nextKey===previousKey)nextKey=null}await appendPage(version)}catch{status('Could not load more frogs. Please retry.')}finally{nextBusy=false;$('more').disabled=false}};
 const pager=new IntersectionObserver(entries=>{if(!$('ranking-cards')&&entries.some(e=>e.isIntersecting)&&!$('more').hidden&&!nextBusy)$('more').click()},{rootMargin:'0px 0px 180px 0px'});pager.observe($('more'));
 async function search(id){if(!valid(id))return;seq++;const version=seq;page='collection';items=[{id}];displayed=0;nextKey=null;rows.clear();$('thePad').replaceChildren();setNav();$('feed-title').textContent='Frog #'+id;status('Token lookup');await appendPage(version);selectFrog(id,{ignoreMorph:true});const card=rows.get(id);if(card)try{const live=await lookup(id);const attrs=await traits(id);if(version===seq&&cardCurrent(card)){updateCard(card,live,attrs);if(live.staker&&live.hours===null){const result=await api('stake-time?id='+id+'&staker='+live.staker);if(version===seq&&cardCurrent(card))updateCard(card,{...live,hours:result.hours,durationChecked:true},attrs)}}}catch{if(version===seq)status('Token metadata shown. Live ownership lookup unavailable.')}}
@@ -4511,7 +4576,7 @@ async function refreshStakingApproval(who=account){
  catch{if(version===approvalVersion&&account===who)renderApprovalStatus('unknown');}
 }
 function setAccount(a){
- if(a!==account&&walletBox.open)walletBox.close();
+ if(a!==account&&profile.open)profile.close();if(a!==account&&walletBox.open)walletBox.close();
  if($('action-receipt').open&&a!==account)$('action-receipt').close();
  if($('mint-receipt').open&&a!==account&&!mintReceiptSession?.sending)closeMintReceipt();
  if($('morph-receipt').open&&a!==account)$('morph-receipt').close();
@@ -5675,8 +5740,11 @@ function render(){
   add('p',claimed?'You already claimed a frog in this giveaway.':'One random frog per wallet. You pay Ethereum gas.');
   if(account&&account!==seller&&!claimed)btn('Claim a Free Frog',()=>review(list[Math.floor(Math.random()*list.length)]),'green');
  }else{
-  const grid=add('div',undefined,'fm-grid');
-  for(const l of list){const b=btn('#'+l.id+' · '+offerLabel(l),()=>review(l),'',grid);b.prepend(originalImage(l.id));b.disabled=!account||account===seller}
+  const grid=add('div',undefined,'fm-grid shop-tiles'),cards=new Map();grid.id='shop-listings';
+  for(const l of list){
+   const onReview=()=>{if(!account)return shopConnect();if(account===seller)return changeView(true);return review(l)};
+   void drawCard({id:l.id,owner:seller,stakingKnown:true,offer:l,shopLabel:offerLabel(l),price:price(l),onReview},seq,cards,grid);
+  }
  }
 
 }
