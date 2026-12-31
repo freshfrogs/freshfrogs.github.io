@@ -2611,6 +2611,27 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
  margin-top:16px!important;
 }
 </style>
+<style id="home-pond-cleanup">
+body:not([data-pond-view]) #netStatus .intro-copy :is(.intro-market,.intro-stake,.intro-separator){display:none!important}
+body:not([data-pond-view])[data-layout-preview=gallery] #netStatus .intro-copy p{margin-bottom:2px}
+body:not([data-pond-view]) #thisheader.mint-station #mintingTray,
+body:not([data-pond-view]) #thisheader.mint-station #sold-notice{display:none!important}
+body[data-home-pond] #netStatus #mobile-mint-host{margin:6px auto 0!important}
+body[data-home-pond] #thisheader.mint-station .downloads.pre{min-height:0;height:auto;padding-bottom:0!important}
+#site-nav{box-sizing:border-box;display:grid;grid-template-columns:1.05fr 1.12fr 1fr;gap:6px;width:min(422px,calc(100% - 24px));margin:8px auto 0;text-align:center;align-items:stretch}
+#site-nav a{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;min-height:40px;width:auto!important;height:auto!important;margin:0!important;padding:6px 3px!important;border:1px solid #333;border-radius:5px;background:#faebd7;color:#333!important;font:700 12px/1.25 'Open Sans',sans-serif;text-decoration:none!important;white-space:normal;box-shadow:2px 2px rgb(122 122 122 / 18%)}
+#site-nav a:hover{background:#fff5e7}
+#site-nav #my-pond-link[data-connected=true]{background:#4d9856;border-color:#315735;color:#fff!important}
+#site-nav a:focus-visible,#refresh-home-stakes:focus-visible{outline:2px solid #202820;outline-offset:2px}
+#site-nav a[aria-current=page]{background:#fff}
+body[data-home-pond][data-layout-preview=gallery] #netStatus #home-staked-section{margin:20px auto 0!important}
+#home-staked-section.front-sections .section-heading{padding-top:14px;margin-bottom:7px}
+#refresh-home-stakes{border:0;background:transparent;color:#fff;text-decoration:underline;text-underline-offset:2px;font:600 13px/1.4 'Open Sans',sans-serif;cursor:pointer;padding:5px 0}
+#refresh-home-stakes:disabled{opacity:.55;cursor:default}
+#home-staked-section.front-sections #staked-cards{align-items:flex-start}
+#home-staked-section.front-sections #staked-cards .frog_token{content-visibility:auto;contain-intrinsic-size:auto 380px}
+@media(max-width:360px){#site-nav{gap:4px}#site-nav a{font-size:11px;min-height:40px}}
+</style>
 </head>
 <body class="bodyb" data-layout-preview="gallery">
 <template id="pond-layout"><div class="wrapper">
@@ -2689,9 +2710,9 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
         <div class="downloads pre">
           <div id="netStatus" class="netStatus">
             <div class="front-intro"><div class="collection-banner" aria-label="Fresh Frogs collection artwork"><img class="collection-emblem" src="data:image/png;base64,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" alt="Fresh Frogs black and white logo" width="104" height="104"></div><div class="intro-copy"><h1 style="color: white !important;">FreshFrogsNFT</h1>
-            <p style="padding: 10%; padding-top: 0%; padding-bottom: 0%;">Fresh Frogs NFT is a collection of 4,040 randomly generated frogs that are each unique with thousands of different color combinations, traits, accessories, and more!</p>
-            opensea.io/collection/fresh-frogs<a class="pointer" href="https://opensea.io/collection/fresh-frogs" target="_blank"><b id="connected">Shop on OpenSea ⛵</b></a>
-            <hr class="hr2"><span id="stake-intro-label">already own a Frog?</span><a class="pointer" href="#pond" data-route="pond"><b>Stake and Earn Rewards! 🐸</b></a>
+            <p style="padding: 10%; padding-top: 0%; padding-bottom: 0%;">4,040 unique frogs on Ethereum. Stake to earn $FLYZ and unlock animated traits.</p>
+            <a class="pointer intro-market" href="https://opensea.io/collection/fresh-frogs" target="_blank" rel="noopener"><b id="connected">Shop on OpenSea ⛵</b></a>
+            <hr class="hr2 intro-separator"><a class="pointer intro-stake" href="#pond" data-route="pond"><b>My Pond 🐸</b></a>
             
             </div></div>
 <div id="pre" class="mintingTextWhite2"><div id="account-controls">
@@ -2706,10 +2727,15 @@ body:not([data-pond-view])[data-layout-preview=gallery] #thisheader.mint-station
  </div>
  </div>
             <div id="mobile-mint-host"></div>
+            <nav id="site-nav" aria-label="Fresh Frogs navigation">
+              <a id="my-pond-link" href="/pond/" data-route="pond">My Pond</a>
+              <a id="all-rankings" href="/#rankings" data-route="rankings">Rarity Rankings</a>
+              <a id="fm-open" href="/?shop">Frog Shop</a>
+            </nav>
             <section id="home-staked-section" aria-labelledby="pond-heading-title">
               <div class="pond-heading">
                 <h2 id="pond-heading-title">The Pond</h2>
-                <p class="pond-description">Stake your Fresh Frogs to earn <strong>$FLYZ</strong> over time. Visit <a class="pond-stake-link" href="#pond" data-route="pond">My Pond</a> to stake, claim rewards, or return your frogs to your wallet.</p>
+                <p class="pond-description"></p>
                 <div class="pond-counts" aria-label="Live staking totals"><div><strong id="stat-staked">—</strong><span>Frogs staked</span></div><div><strong id="stat-stakers">—</strong><span>Stakers</span></div></div>
                 <div class="pond-ranking-nav" id="morph-back-nav" hidden><a class="pond-stake-link" href="#home" data-route="home">The Pond</a></div>
               </div>
@@ -2926,6 +2952,7 @@ const directPond=/\/pond\/?$/.test(location.pathname)&&!location.hash;
 const isHome=!directPond&&(morphFeed||rankingsFeed||location.hash==='#home'||!location.hash||legacyCollection);
 document.querySelector('#historical-style').textContent=originalHomeCSS;
 if(!isHome)document.body.dataset.pondView='true';
+if(isHome&&!rankingsFeed&&!morphFeed)document.body.dataset.homePond='true';
 document.querySelector('#original-layout').append(document.querySelector(isHome?'#home-layout':'#pond-layout').content.cloneNode(true));
 if(!isHome){
  // These are the exact same source nodes and styles as the homepage, so
@@ -3377,6 +3404,7 @@ async function drawEffectiveViewer(box,original,id){
  stack.append(...rendered.layers);box.append(stack);box.classList.add('viewer-layered');box.classList.toggle('viewer-animated',rendered.animated);box.tabIndex=0;
 }
 function applyCardMorph(card,meta,attrs){
+ if(card.registry===frontStakes&&!card.homeVisible)return;
  const version=(card.morphVersion||0)+1;card.morphVersion=version;const im=card.article.querySelector('.frogImg3');
  if(!confirmedStaked(meta))im?.parentElement?.querySelector('.frog-animated-stack')?.remove();
  void effectiveMorph(meta.id,meta).then(m=>{
@@ -3587,16 +3615,31 @@ async function verifyPondSummary(){
  for(let i=0;i<100;i++){const page=await cachedVaultPage(cursor);if(!Array.isArray(page.ids))throw Error('Vault index unavailable');for(const id of page.ids)if(valid(id))ids.add(id);cursor=page.pageKey;if(!cursor){completed=true;break}if(seen.has(cursor))break;seen.add(cursor)}
  if(!completed)throw Error('Incomplete vault inventory');
  const block=await pondRpc('eth_blockNumber',[]);if(!/^0x[0-9a-f]+$/i.test(block))throw Error('Invalid block');
- const owners=new Set(),stakerCounts={},tokens=[...ids];let active=0,balance=null;
+ const owners=new Set(),stakerCounts={},tokens=[...ids],stakes=[];let active=0,balance=null;
  for(let at=0;at<tokens.length||at===0;at+=75){
   const batch=tokens.slice(at,at+75),calls=[];
   if(at===0)calls.push([NFT,SIG.balance+word(PAD)]);
   for(const id of batch)calls.push([NFT,SIG.owner+word(id)],[PAD,SIG.staker+word(id)]);
   const values=await pondMulticall(calls,block);
   if(at===0){balance=asNumber(values.shift());if(balance!==ids.size)throw Error('Vault inventory changed; retry');}
-  for(let i=0;i<batch.length;i++){const owner=asAddress(values[i*2]),staker=asAddress(values[i*2+1]);if(owner!==PAD)throw Error('Vault inventory changed; retry');const id=batch[i],old=liveCache.get(id);if(!old||old.value?.owner!==owner||old.value?.staker!==(staker!==ZERO?staker:null))liveCache.set(id,{time:Date.now(),value:{id,owner,staker:staker!==ZERO?staker:null,stakingKnown:true,hours:null}});if(staker!==ZERO){owners.add(staker);stakerCounts[staker]=(stakerCounts[staker]||0)+1;active++;}}
+  for(let i=0;i<batch.length;i++){const owner=asAddress(values[i*2]),staker=asAddress(values[i*2+1]);if(owner!==PAD)throw Error('Vault inventory changed; retry');const id=batch[i],old=liveCache.get(id);if(!old||old.value?.owner!==owner||old.value?.staker!==(staker!==ZERO?staker:null))liveCache.set(id,{time:Date.now(),value:{id,owner,staker:staker!==ZERO?staker:null,stakingKnown:true,hours:null}});if(staker!==ZERO){owners.add(staker);stakerCounts[staker]=(stakerCounts[staker]||0)+1;active++;stakes.push({id,owner,staker,stakingKnown:true,hours:null,vault:true});}}
  }
- return {balance,active,stakers:owners.size,stakerCounts,block,at:Date.now()};
+ return {balance,active,stakers:owners.size,stakerCounts,block,at:Date.now(),stakes};
+}
+let pondSnapshotFlight=null,pondSnapshotGeneration=-1;
+function readPondSnapshot(){
+ if(pondSnapshotFlight&&pondSnapshotGeneration===pondGeneration)return pondSnapshotFlight;
+ const generation=pondGeneration;
+ pondSnapshotGeneration=generation;
+ const work=verifyPondSummary().then(snapshot=>{
+  if(generation!==pondGeneration)throw Error('Staking inventory changed');
+  const {stakes,...summary}=snapshot;
+  pondSummary=summary;
+  try{localStorage.setItem(POND_SUMMARY_KEY,JSON.stringify(summary))}catch{}
+  collectionStats.staked=summary.balance;collectionStats.stakedSource='chain';displayCollectionStats();
+  return snapshot;
+ }).finally(()=>{if(pondSnapshotFlight===work)pondSnapshotFlight=null});
+ pondSnapshotFlight=work;return work;
 }
 function refreshPondSummary(balance){
  if(!isHome||!$('stat-stakers'))return;
@@ -3605,7 +3648,7 @@ function refreshPondSummary(balance){
  if(pondSummaryPromise||Date.now()-pondAttemptAt<120000)return;
  const generation=pondGeneration;pondAttemptAt=Date.now();
  const node=$('stat-stakers');node.title='Verifying unique staking wallets on Ethereum';
- const task=verifyPondSummary().then(s=>{if(generation!==pondGeneration)return;pondSummary=s;try{localStorage.setItem(POND_SUMMARY_KEY,JSON.stringify(s))}catch{}collectionStats.staked=s.balance;collectionStats.stakedSource='chain';displayCollectionStats()}).catch(()=>{if(generation===pondGeneration)node.title='Unique staker count temporarily unavailable; automatically retries'}).finally(()=>{if(pondSummaryPromise===task)pondSummaryPromise=null});
+ const task=readPondSnapshot().catch(()=>{if(generation===pondGeneration)node.title='Unique staker count temporarily unavailable; automatically retries'}).finally(()=>{if(pondSummaryPromise===task)pondSummaryPromise=null});
  pondSummaryPromise=task;
 }
 function validStatCount(value,max=TOTAL){
@@ -3752,52 +3795,60 @@ function randomizedHomeFrogs(){
 const frontStakes=new Map(),frontOffers=new Map();
 const cardCurrent=card=>card.registry.get(card.source.id)===card;
 const mainGrid=()=>$('ranking-cards')||$('thePad');
-function prepareFront(){
- const pad=$('thePad');
- const section=$('home-staked-section'),intro=section.querySelector('.pond-heading');
- section.classList.add('front-sections');
- intro.classList.add('section-heading');
- if(!$('all-stakes')){
-  const row=element('div','section-line'),heading=$('pond-heading-title');
-  heading.textContent='Staked Frogs';
-  const all=element('a','pond-stake-link','View all staked frogs');all.id='all-stakes';all.href='#vault';
-  row.append(heading,all);intro.prepend(row);
-  const note=element('p','pond-description');note.id='stake-preview-status';note.setAttribute('role','status');intro.append(note);
- }
- $('stake-preview-status').textContent='Loading staked frogs…';
- pad.innerHTML=`<div id="staked-cards" class="home-card-grid" aria-labelledby="pond-heading-title"></div>
- <div class="section-heading"><div class="section-line"><h2 id="shop-heading">Frog Shop</h2>
- <a id="fm-open" class="pond-stake-link" href="/?shop">View all listings</a></div>
- <p class="pond-description" id="shop-preview-status" role="status">Checking listings…</p></div>
- <div id="listed-cards" class="home-card-grid" aria-labelledby="shop-heading"></div>
- <div class="section-heading"><div class="section-line"><h2 id="rank-heading">Rarity Rankings</h2>
- <a id="all-rankings" class="pond-stake-link" href="#rankings">View all rankings</a></div>
- <p class="pond-description">All 4,040 Fresh Frogs, starting with the rarest.</p></div>
- <div id="ranking-cards" class="home-card-grid" aria-labelledby="rank-heading"></div>`;
- $('more').textContent='Load more rankings';
- $('all-stakes').onclick=e=>{e.preventDefault();switchLayout('vault')};
- $('fm-open').onclick=e=>{e.preventDefault();frontShop.open()};
-}
-async function recentStakes(version){
- const current=()=>seq===version&&!!$('staked-cards');
- const seen=new Set();
- async function fill(ids){
-  for(let i=0;current()&&i<ids.length&&frontStakes.size<8;i+=12){
-   const batch=ids.slice(i,i+12).filter(id=>valid(id)&&!seen.has(id)&&seen.add(id));
-   const live=await Promise.allSettled(batch.map(morphLive));
-   if(!current())return;
-   for(const r of live){
-    if(frontStakes.size===8)break;
-    if(r.status==='fulfilled'&&confirmedStaked(r.value))await drawCard({...r.value,vault:true},version,frontStakes,$('staked-cards'));
+const visibleStakeCards=new WeakMap();
+const homeStakeObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const card=visibleStakeCards.get(entry.target);
+  if(!card||!cardCurrent(card))continue;
+  if(!entry.isIntersecting){
+   card.homeVisible=false;card.morphVersion=(card.morphVersion||0)+1;
+   card.article.querySelector('.frog-animated-stack')?.remove();
+   continue;
+  }
+  card.homeVisible=true;
+  if(card.attrs!==undefined){
+   updateCard(card,card.data,card.attrs);
+   if(!card.homeDetailsQueued){
+    card.homeDetailsQueued=true;schedulePrice(card,card.source.id,seq);
+    if(LIVE_API)scheduleCardDetails(card,card.attrs,seq);
    }
   }
  }
+},{rootMargin:'400px 0px'});
+function prepareFront(){
+ const pad=$('thePad'),section=$('home-staked-section'),intro=section.querySelector('.pond-heading');
+ section.classList.add('front-sections');
+ intro.classList.add('section-heading');
+ if(!$('refresh-home-stakes')){
+  const row=element('div','section-line'),heading=$('pond-heading-title');
+  heading.textContent='Staked Frogs';
+  const refresh=element('button','','Refresh');refresh.type='button';refresh.id='refresh-home-stakes';
+  refresh.onclick=()=>{invalidatePondCache();void go('home',false)};
+  row.append(heading,refresh);intro.prepend(row);
+  const note=element('p','pond-description');note.id='stake-preview-status';note.setAttribute('role','status');intro.append(note);
+ }
+ $('refresh-home-stakes').disabled=true;
+ $('stake-preview-status').textContent='Loading staked frogs…';
+ pad.innerHTML='<div id="staked-cards" class="home-card-grid" aria-labelledby="pond-heading-title"></div><div id="listed-cards" hidden></div><span id="shop-preview-status" hidden></span>';
+ $('more').hidden=true;
+}
+async function recentStakes(version){
+ const host=$('staked-cards'),hint=$('stake-preview-status'),refresh=$('refresh-home-stakes');
+ const current=()=>seq===version&&host?.isConnected;
  try{
-  const recent=await rpc('alchemy_getAssetTransfers',[{fromBlock:'0x0',toBlock:'latest',toAddress:PAD,contractAddresses:[NFT],category:['erc721'],withMetadata:true,order:'desc',maxCount:'0x30'}],5000).catch(()=>null);
-  await fill((recent?.transfers||[]).map(x=>asNumber(x.erc721TokenId||x.tokenId)));
-  if(current()&&frontStakes.size<8)await fill((await cachedVaultPage()).ids);
-  if(current())$('stake-preview-status').textContent=frontStakes.size?'':'No staked frogs to show right now.';
- }catch{if(current())$('stake-preview-status').textContent=frontStakes.size?'':'Staked frogs are temporarily unavailable.'}
+  const [snapshot]=await Promise.all([readPondSnapshot(),getMorphIndex()]);
+  if(!current())return;
+  const cards=sortFrogCards(snapshot.stakes.slice());
+  hint.textContent=cards.length?'':'No frogs are staked right now.';
+  for(let i=0;i<cards.length;i+=20){
+   if(!current())return;
+   await Promise.all(cards.slice(i,i+20).map(source=>drawCard(source,version,frontStakes,host)));
+   // Yield between batches so the browser can paint and remain responsive.
+   if(i+20<cards.length)await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+ }catch{
+  if(current())hint.textContent='Staked frogs are temporarily unavailable. Please refresh.';
+ }finally{if(current())refresh.disabled=false;}
 }
 let frontShop;
 function setNav(){
@@ -3808,12 +3859,13 @@ function setNav(){
  $('frog-search').hidden=true;
 }
 function switchLayout(name){
- try{sessionStorage.removeItem('freshfrogs-route-wallet');if(account)sessionStorage.setItem('freshfrogs-route-wallet',JSON.stringify({account,remote:!!mmClient&&walletProvider===mmClient.getProvider(),target:name,at:Date.now()}))}catch{}
- location.hash=name;location.reload()
+ try{sessionStorage.removeItem('freshfrogs-route-wallet');if(account)sessionStorage.setItem('freshfrogs-route-wallet',JSON.stringify({account,remote:!!mmClient&&walletProvider===mmClient.getProvider(),target:['rankings','morphs'].includes(name)?'home':name,at:Date.now()}))}catch{}
+ const url=new URL(location.href);url.searchParams.delete('shop');url.searchParams.delete('manage');url.hash=name;
+ if(url.href!==location.href)history.pushState({},'',url.href);location.reload()
 }
 function routeFromLocation(){const q=location.hash.slice(1);return ['home','pond','vault'].includes(q)?q:directPond?'pond':'home'}
 async function go(next,push=true,refreshStats=true){
- page=next;seq++;const version=seq;morphBase=null;if(frogViewer.open)frogViewer.close();frontOffers.clear();frontStakes.clear();rows.clear();items=[];displayed=0;nextKey=null;nextBusy=false;$('more').hidden=true;$('thePad').replaceChildren();setNav();if(push||location.hash==='#collection')history.replaceState({},'','#'+next);
+ page=next;seq++;const version=seq;morphBase=null;if(frogViewer.open)frogViewer.close();frontOffers.clear();homeStakeObserver.disconnect();frontStakes.clear();rows.clear();items=[];displayed=0;nextKey=null;nextBusy=false;$('more').hidden=true;$('thePad').replaceChildren();setNav();if(push||location.hash==='#collection')history.replaceState({},'','#'+next);
  if(page==='home'){
   if(refreshStats)refreshCollectionStats();
   if(morphFeed){
@@ -3840,6 +3892,7 @@ async function go(next,push=true,refreshStats=true){
   if(rankingsFeed){
    const section=$('home-staked-section');
    document.title='Rarity Rankings | Fresh Frogs';
+   $('all-rankings')?.setAttribute('aria-current','page');
    $('pond-heading-title').textContent='Rarity Rankings';
    section.querySelector('.pond-description').textContent='All 4,040 Fresh Frogs, starting with the rarest.';
    section.querySelector('.pond-counts').style.display='none';
@@ -3849,7 +3902,7 @@ async function go(next,push=true,refreshStats=true){
    if(refreshStats)requestAnimationFrame(()=>section.scrollIntoView({block:'start'}));
   }else{
    prepareFront();
-   void recentStakes(version);void frontShop.shopPreview();
+   void frontShop.shopPreview();await recentStakes(version);return;
   }
   items=sortFrogCards(Array.from({length:TOTAL},(_,i)=>({id:i+1})));
   await appendPage(version);return;
@@ -3933,7 +3986,7 @@ function setCardOwner(card,owner){
  card.owner.textContent=mine?'You':who?truncateAddress(who):'—';card.owner.title=who||'Owner not yet available';
  if(!who){card.owner.removeAttribute('href');return;}
  card.owner.href='https://etherscan.io/address/'+who;
- if(mine)return;
+ if(mine||card.registry===frontStakes&&!card.homeVisible)return;
  void publicProfileName(who).then(name=>{
   if(!name||card.owner.dataset.address!==who||account===who)return;
   card.owner.textContent=name;card.owner.title=name+' · '+who;
@@ -4146,7 +4199,7 @@ async function drawCard(source,version,registry=rows,host=mainGrid()){const id=s
  article.querySelector('#price_'+id).textContent=(source.price==='—'||source.price==='-'?'':source.price||'');const picture=article.querySelector('#cont_'+id);
  picture.removeAttribute('onclick');picture.tabIndex=0;picture.setAttribute('role','button');picture.setAttribute('aria-label','Display Frog #'+id);
  picture.style.position='relative';
- const pic=originalImage(id);pic.className='frogImg3';pic.loading='eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
+ const pic=originalImage(id);pic.className='frogImg3';pic.loading=registry===frontStakes?'lazy':'eager';pic.style.left='0';pic.style.top='0';picture.append(pic);
  picture.onclick=()=>selectFrog(id,{reveal:true});picture.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFrog(id,{reveal:true})}};
  const progress=article.querySelector('#staked_'+id),ownerNode=article.querySelector('#owner_'+id),rarityNode=article.querySelector('#rarity_'+id),props=article.querySelector('#prop_'+id);
  const actions=element('div','frog-card-actions');actions.hidden=true;
@@ -4158,9 +4211,10 @@ async function drawCard(source,version,registry=rows,host=mainGrid()){const id=s
   for(const n of article.querySelectorAll('[id]'))n.id+=suffix;
   card.flipButton.setAttribute('aria-controls',card.back.id);
  }
- if(!source.offer)schedulePrice(card,id,version);
+ if(registry!==frontStakes&&!source.offer)schedulePrice(card,id,version);
  const attrs=await traits(id);if(version!==seq||!cardCurrent(card))return;updateCard(card,source,attrs);
- if(LIVE_API)scheduleCardDetails(card,attrs,version);
+ if(registry===frontStakes){visibleStakeCards.set(article,card);homeStakeObserver.observe(article);}
+ else if(LIVE_API)scheduleCardDetails(card,attrs,version);
 }
 async function appendPage(version){if(version!==seq)return;const part=items.filter(x=>!rows.has(x.id)).slice(0,8);displayed=rows.size+part.length;for(const x of part)void morphRecord(x.id);for(let i=0;i<part.length;i+=3){if(version!==seq)return;await Promise.allSettled(part.slice(i,i+3).map(x=>drawCard(x,version)))}if(version!==seq)return;displayed=rows.size;if(morphIndexRecords?.size&&(page==='home'||page==='vault'||page==='pond'))reorderMorphCards();$('more').hidden=displayed>=items.length&&!nextKey;$('more').disabled=false;}
 $('more').onclick=async()=>{if(nextBusy)return;nextBusy=true;const version=seq;$('more').disabled=true;try{if(displayed>=items.length&&nextKey){const publicVault=page==='vault'||page==='home';const r=publicVault?await api('vault?pageKey='+encodeURIComponent(nextKey)):await api('wallet?address='+account+'&pageKey='+encodeURIComponent(nextKey));if(version!==seq)return;const ids=r.ids??r.owned??[];const previousKey=nextKey;const seen=new Set(items.map(x=>x.id));items.push(...[...new Set(ids)].filter(id=>valid(id)&&!seen.has(id)).map(id=>publicVault?{id,vault:true}:{id}));nextKey=r.pageKey??r.next??null;if(nextKey===previousKey)nextKey=null}await appendPage(version)}catch{status('Could not load more frogs. Please retry.')}finally{nextBusy=false;$('more').disabled=false}};
@@ -4285,6 +4339,7 @@ function setAccount(a){
  connectButton.hidden=false;connectButton.disabled=connecting;
  connectButton.replaceChildren(element('strong','',a?sh(a):'Connect Wallet'));
  if(a)connectButton.append(element('span','wallet-disconnect-label','My Wallet'));
+ if($('my-pond-link'))$('my-pond-link').dataset.connected=String(!!a);
  connectButton.title=a?'My Wallet '+a:'Connect Ethereum wallet';
  connectButton.setAttribute('aria-label',a?'My Wallet '+a:'Connect Wallet');
  $('mint-controls').hidden=!isHome||!a;$('wallet-detail').hidden=isHome||!a;
@@ -4351,6 +4406,7 @@ function showWallet(error=''){
   catch{copy.textContent=who;copy.style.userSelect='all';copy.dataset.copy='';const range=document.createRange();range.selectNodeContents(copy);getSelection().removeAllRanges();getSelection().addRange(range)}
  },true);
  copy.dataset.copy='Copy';copy.title=who;copy.setAttribute('aria-label','Copy address '+who);
+ if(isHome)walletOption('My Pond',()=>{walletBox.close();switchLayout('pond')},true);
  walletOption('Etherscan','https://etherscan.io/address/'+who);
  walletOption('OpenSea','https://opensea.io/'+who);
  walletOption('Disconnect Wallet',disconnectWallet);return
@@ -5360,6 +5416,7 @@ async function shopPreview(){
    }
   }
   hint.textContent=free.length?'':list.length?'Pick a frog to buy with $FLYZ or ETH.':'No frogs are listed right now.';
+  if(host.hidden)return;
   for(const l of list.slice(0,8)){
    if(!fresh())return;
    await drawCard({id:l.id,owner:seller,stakingKnown:true,offer:l,price:price(l)},feed,frontOffers,host);
@@ -5375,6 +5432,7 @@ async function openOffer(l){
  await load(l);
 }
 frontShop={open,openOffer,shopPreview};
+$('fm-open')?.addEventListener('click',e=>{e.preventDefault();managing=false;open()});
 
 let shopAccount=account;
 window.addEventListener('ff-account',()=>{
